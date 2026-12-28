@@ -43,6 +43,7 @@ header button{white-space:nowrap;background:none;padding:10px 0;font-weight:600;
 #say{margin-top:6px;height:62px;display:flex;align-items:center}
 #say p{width:100%;background:var(--sno);color:var(--ink);border-radius:12px;padding:8px 14px;line-height:1.3;font-weight:600}
 #say p:empty{visibility:hidden}
+#brett{position:relative}
 canvas{display:block;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #c,#k{width:100%;cursor:pointer}
 #c{touch-action:manipulation}#k{touch-action:none;margin-top:4px}
@@ -76,8 +77,8 @@ dialog .book img{width:84px}
   <div id="str" role="group" aria-label="Vel styrke"></div>
   <div id="stat"><b id="tid">0:00</b><div id="ovn" aria-hidden="true"><i></i></div><span id="n"></span></div>
   <div id="say"><p id="line" aria-live="polite"></p></div>
-  <canvas id="c" tabindex="0" role="application" aria-label="Vedskjulet, åtte gonger åtte ruter. Vel vedstykke med 1, 2 eller 3, flytt med piltastane og legg med Enter."></canvas>
-  <canvas id="k" aria-hidden="true"></canvas>
+  <div id="brett"><canvas id="c" tabindex="0" role="application" aria-label="Vedskjulet, åtte gonger åtte ruter. Vel vedstykke med 1, 2 eller 3, flytt med piltastane og legg med Enter."></canvas>
+  <canvas id="k" aria-hidden="true"></canvas></div>
   <div id="tools"><button id="hint">Bestemor</button><button id="again">Start på nytt</button></div>
 </main>
 <section id="books"><div>
@@ -200,7 +201,7 @@ function start(mode,keep){
   Q=rekke(M.f,M.s);b=Q.b;farge=Array(64).fill(4);n=0;runde=0;brukt=[false,false,false];valg=-1;mark=null;brann=[];fall=null;drag=null;$('dra').hidden=true;
   for(const[k,x,y]of G.log)sett(k,x,y);
   say(G.log.length?'Veden ligg der du la han. Det er meir enn ein kan seie om hammaren.':G.mode==='day'?`Dagens skjul, ${dayTxt(G.key)}. Alle får den same veden.`:M.s===0&&G.i===0?'Dra veden inn i skjulet. Fulle rader går rett i omnen, på langs og på tvers.':['Småved. Han går inn nesten av seg sjølv.','Bjørk. Den finaste veden, og han veit det.','Kvistete gran. Ingenting passar med noko.','Livsfarleg. Her har kløyvemaskina gitt opp.'][M.s],!G.log.length&&G.mode!=='day'&&M.s===0&&G.i===0);
-  layout();ui();save();gjet.hent(oppg());if(n>=mal())return seier();if(umulig(b,kurven()))fullt();
+  layout();ui();save();gjet.start($('brett'),oppg(),G.mode==='day'?'Dagens skjul':oppgNavn(),!G.over&&!G.sec&&!G.log.length,!(G.mode==='day'&&A.done[G.key]));if(n>=mal())return seier();if(umulig(b,kurven()))fullt();
 }
 function ui(){
   $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');$('tLev').textContent='Øving: '+STR[A.s]+' '+(A.at[A.s]+1);
@@ -277,7 +278,7 @@ function seier(){
   save();ui();[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.3,'sine',.13,i*.13));
   const navn=oppgNavn(),t=`${mal()} rader brende på ${clock(G.sec)}, med ${G.log.length} vedstykke.${G.hints?` Bestemor hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''} ${dag?'Ny ved i morgon.':'Naboen nikkar. Det er sjeldan vare.'}`;
   visD('Vinteren er berga!',t,dag?'Øv i skjulet':'Neste skjul',()=>start('lev'),`Vedskjulet, ${dag?'dagens skjul '+dayTxt(G.key)+', '+STR[M.s].toLowerCase():navn}\n🪵 ${mal()} rader på ${clock(G.sec)}${G.hints?'\n👵 × '+G.hints:''}${SHARE_URL?'\n'+SHARE_URL:''}`,bookHTML(bok(),bok().win));
-  gjet.resultat($('gj'),oppg(),tid,dag?'dagens skjul':navn);
+  gjet.resultat($('gj'),oppg(),tid,dag?'dagens skjul':navn);gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]}));
 }
 function fullt(){G.over=true;ui();save();tone(300,70,.6,'sawtooth',.07);visD('Skjulet er fullt',`${n} av ${mal()} rader vart brende, og resten passar ingen stader. Naboen har sett det. Klokka går vidare når du prøver att.`,'Rydd og prøv att',igjen,'',bookHTML(bok(),'Medan du ventar på vedkløyvaren'))}
 function tips(){
@@ -323,6 +324,7 @@ $('dlg').addEventListener('close',()=>{if(G.over&&!G.vant)igjen()});
 $('dShare').onclick=async()=>{try{await navigator.clipboard.writeText(shareTxt);$('dShare').textContent='Kopiert'}catch{$('dShare').textContent='Fekk ikkje kopiert'}};
 if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://claude.ai/artifact/TqDAsRLuXTzwmsVrieYexL';$('hjem').target='_blank'}
 setInterval(()=>{if(!stopp()&&!document.hidden&&!document.querySelector('dialog[open]')){G.sec++;$('tid').textContent=clock(G.sec);if(G.sec%5===0)save()}},1000);
+addEventListener('pagehide',save); // klokka skal ikke gå tilbake når siden lastes på nytt
 $('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
 const c=A.cur;c&&c.v===2&&!c.over&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');

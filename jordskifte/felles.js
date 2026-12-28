@@ -63,8 +63,9 @@ window.Spel=function(o){
   function start(mode,keep){
     const key=day();G=keep||fortsett({v:o.v,mode,s:A.s,i:A.at[A.s],key,st:null,n:0,sec:0,hints:0,over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);
     const[s,def]=brettet(G);F.s=s;F.G=G;o.lag(def,s,G.st);o.plan($('brett').clientWidth||360);
-    if(G.st)say(o.attende);else if(G.mode==='day')say(`${o.dagNamn}, ${dayTxt(G.key)}. Alle får ${o.same}.`);else if(s===0&&G.i===0)say(o.oppskrift,true);else say(o.start[s]);
-    ui();save();gjet.hent(oppg());if(o.ferdig())seier();
+    const ny=!G.over&&!G.sec&&!G.n; // ny oppgave: startkortet med Gjetordslista ligger over brettet til spilleren trykker «Start»
+    if(G.st&&!ny)say(o.attende);else if(G.mode==='day')say(`${o.dagNamn}, ${dayTxt(G.key)}. Alle får ${o.same}.`);else if(s===0&&G.i===0)say(o.oppskrift,true);else say(o.start[s]);
+    ui();save();gjet.start($('brett'),oppg(),G.mode==='day'?o.dagNamn:oppgNavn(),ny,!(G.mode==='day'&&A.done[G.key]));if(o.ferdig())seier();
     // Får ikke brettet plass, ruller siden fram til det når spilleren har valgt en oppgave
     if(klar&&$('tools').getBoundingClientRect().bottom>innerHeight)setTimeout(()=>scrollTo({top:$('stat').getBoundingClientRect().top+scrollY-6,behavior:calm?'auto':'smooth'}));
   }
@@ -89,7 +90,7 @@ window.Spel=function(o){
     visD(v.t,`${v.p}${G.hints?` Bestemor hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''}${dag?' '+o.iMorgon:''}`,dag?o.ovKnapp:o.nesteKnapp,()=>start('lev'),
       `${o.namn}, ${dag?o.dagNamn.toLowerCase()+' '+dayTxt(G.key)+', '+STR[F.s].toLowerCase():oppgNavn()}\n${v.del} på ${clock(G.sec)}${G.hints?'\n👵 × '+G.hints:''}\n${SHARE_URL}`,bookHTML(BOOKS[bi],o.bokwin[bi]));
     if(v.bilde)$('dBilde').append(v.bilde);
-    gjet.resultat($('gj'),oppg(),tid,dag?o.dagNamn.toLowerCase():oppgNavn());
+    gjet.resultat($('gj'),oppg(),tid,dag?o.dagNamn.toLowerCase():oppgNavn());gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]})); // lista til neste oppgave er klar når spilleren går videre
   }
   const F={calm,tone,say,tier,pick,clock,$,get fast(){return fast},stopp,ui,
     // Et trekk er gjort: beskjeden forsvinner, tilstanden lagres, og spillet avsluttes når oppgaven er løst

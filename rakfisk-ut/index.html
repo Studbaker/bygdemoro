@@ -233,7 +233,7 @@ function start(mode,keep){
   G=keep||fortsett({v:8,mode,level:A.level,key,gone:[],miss:0,log:'',sec:0,tries:1,hints:0,over:false});
   A.cur=G;if(!G.over)huskOppgave(A.paa,oppg(),G,key);B=make(G.mode,G.level,G.key);gone=new Set(G.gone);anim.clear();shake.clear();hintF=sel=press=-1;slepp();nyttSyn();
   say(G.over?LAST:G.gone.length||G.miss?'Tønna står slik du gjekk frå ho. Det gjer lukta òg.':G.mode==='day'?'Dagens tønne, '+dayTxt(G.key)+'. Alle får den same.':G.level===1?'Trykk på ein fisk som har fri veg ut. Hovudet viser retninga.':['Mild tønne. Ho kan serverast til byfolk.','Mogen tønne. Hald på ein fisk, så ser du vegen ut.','Sterk butt. Hald på ein fisk, så ser du vegen ut.','Livsfarleg butt. '+NAER,'Galskap. Dra for å snu kassa. Lukta er på alle seks sidene.'][rung(G.level)]);
-  layout();ui();save();gjet.hent(oppg());
+  layout();ui();save();gjet.start($('wrap'),oppg(),G.mode==='day'?'Dagens tønne':navn(G.level),!G.over&&!G.sec&&!G.gone.length&&!G.miss);
   if(klar&&B.strek)setTimeout(()=>scrollTo({top:cv.getBoundingClientRect().top+scrollY-50,behavior:calm?'auto':'smooth'})); // store brett trenger hele skjermen
 }
 const retry=()=>start(G.mode,forfra(G));
@@ -521,7 +521,7 @@ function show(t,p,log,main,fn,share){
   $('dMain').textContent=main;act=fn;$('dShare').hidden=!share;$('dShare').textContent='Kopier resultatet';shareTxt=share||'';
   const b=BOOKS[(G.mode==='day'?G.key:G.level-1)%3];$('dBook').innerHTML=bookHTML(b,share?b.win:'Medan lukta legg seg');
   $('gj').innerHTML='';if(share)gjet.resultat($('gj'),oppg(),teller,G.mode==='day'?'dagens tønne':navn(G.level));
-  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;if(share)gjet.hent(oppg({mode:'lev',level:A.level})); // lista til neste tønne er klar når spilleren går videre
 }
 const crashes=n=>n===0?'utan eit einaste krasj':n===1?'med eitt krasj':'med '+n+' krasj';
 function dayResult(r,k){
@@ -576,6 +576,7 @@ $('dShare').onclick=async()=>{
 $('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
 if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://claude.ai/artifact/TqDAsRLuXTzwmsVrieYexL';$('hjem').target='_blank'}
 setInterval(()=>{if(G&&!G.over&&!document.hidden&&!document.querySelector('dialog[open]')){G.sec++;$('tid').textContent=clock(G.sec);if(G.sec%5===0)save()}},1000);
+addEventListener('pagehide',save); // klokka skal ikke gå tilbake når siden lastes på nytt
 
 function boot(d){
   try{const s=d?.A||JSON.parse(localStorage.getItem(KEY));if(s){A={...A,...s};if(A.v===5){A.v=6;A.done={};A.cur=null}else if(A.v!==6){ // ny stige: gamle nivåer flyttes, og dagens tønne kan tas på nytt

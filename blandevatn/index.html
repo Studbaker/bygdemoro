@@ -41,6 +41,7 @@ header button{white-space:nowrap;background:none;color:var(--ink);padding:10px 0
 #say{margin-top:8px;height:64px;display:flex;align-items:center}
 #say p{width:100%;background:var(--blek);border-radius:12px;padding:8px 14px;line-height:1.3;font-weight:600}
 #say p:empty{visibility:hidden}
+#brett{position:relative}
 #b{display:block;overflow:visible;position:relative;width:100%;height:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #b g[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
 #b g[role=button] rect{fill:transparent}
@@ -75,7 +76,7 @@ dialog .book img{width:84px}
   <div id="str" role="group" aria-label="Vel styrke"></div>
   <div id="stat"><b id="tid">0:00</b><span id="n"></span><span id="par"></span></div>
   <div id="say"><p id="line" aria-live="polite"></p></div>
-  <svg id="b" role="group" aria-label="Flasker på hyllene i kjellaren"></svg>
+  <div id="brett"><svg id="b" role="group" aria-label="Flasker på hyllene i kjellaren"></svg></div>
   <div id="tools"><button id="undo">Angre</button><button id="hint">Bestemor</button><button id="bok" aria-pressed="false">Bokstavar</button><button id="again">Start på nytt</button></div>
 </main>
 <section id="books"><div>
@@ -187,7 +188,7 @@ function start(mode,keep){
   const key=day();G=keep||fortsett({v:1,mode,s:A.s,i:A.at[A.s],key,log:[],n:0,sec:0,hints:0,sett:[],over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);V=[];sel=-1;
   M=make(G.mode,G.s,G.i,G.key);spol();
   say(G.log.length?'Der er du att. Ingen har rydda medan du var borte.':G.mode==='day'?'Dagens kjellar, '+dayTxt(G.key)+'. Alle får den same.'+(M.s===3?' Du ser berre det øvste laget.':''):M.s===0&&G.i===0?'Onkel har blanda alt. Trykk på ei flaske, og så på den du vil helle i.':['Berre å sortere. Lik farge kan hellast på lik farge.','Heimlaga. Her har fleire hatt trakta.','Sterk. Det er lett å måle seg inn i eit hjørne.','Livsfarleg. Ingen veit kva som ligg under.'][M.s],!G.log.length&&G.mode!=='day'&&M.s===0&&G.i===0);
-  ui();save();gjet.hent(oppg());if(won(B,M.h)&&!G.over){G.over=true;seier()}
+  ui();save();gjet.start($('brett'),oppg(),G.mode==='day'?'Dagens kjellar':oppgNavn(),!G.over&&!G.sec&&!G.n&&!G.log.length,!(G.mode==='day'&&A.done[G.key]));if(won(B,M.h)&&!G.over){G.over=true;seier()}
 }
 function ui(){
   $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');
@@ -319,7 +320,7 @@ function seier(){
   $('dP').textContent=`${clock(G.sec)} og ${G.n} trekk. Rekorden til bestemor er ${M.par}. ${dom}${G.hints?` Ho hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''}${dag?' Ny kjellar i morgon.':''}`;
   $('dMain').textContent=dag?'Øv i kjellaren':'Neste kjellar';act=()=>{$('dlg').close();start('lev')};
   shareTxt=`Blandevatn, ${dag?'dagens kjellar '+dayTxt(G.key):STR[M.s]+' '+(G.i+1)}\n⏱ ${clock(G.sec)}\n🍾 ${G.n} trekk (bestemor: ${M.par})${G.hints?'\n👵 × '+G.hints:''}${SHARE_URL?'\n'+SHARE_URL:''}`;$('dShare').textContent='Kopier resultatet';
-  const b=BOOKS[(dag?G.key:G.i)%3];$('dBook').innerHTML=bookHTML(b,b.win);$('gj').innerHTML='';gjet.resultat($('gj'),oppg(),teller,dag?'dagens kjellar':oppgNavn());$('dlg').showModal();$('dlg').scrollTop=0;
+  const b=BOOKS[(dag?G.key:G.i)%3];$('dBook').innerHTML=bookHTML(b,b.win);$('gj').innerHTML='';gjet.resultat($('gj'),oppg(),teller,dag?'dagens kjellar':oppgNavn());gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]}));$('dlg').showModal();$('dlg').scrollTop=0;
 }
 
 // ---------- Knapper ----------
@@ -336,6 +337,7 @@ $('str').onclick=e=>{const b=e.target.closest('button');if(b){A.s=+b.dataset.i;s
 $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+'. Kvart råd frå bestemor kostar 30 sekund.');
 if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://claude.ai/artifact/TqDAsRLuXTzwmsVrieYexL';$('hjem').target='_blank'}
 setInterval(()=>{if(!G.over&&!won(B,M.h)&&!document.hidden&&!document.querySelector('dialog[open]')){G.sec++;$('tid').textContent=clock(G.sec);if(G.sec%5===0)save()}},1000);
+addEventListener('pagehide',save); // klokka skal ikke gå tilbake når siden lastes på nytt
 $('dMain').onclick=()=>act();$('dClose').onclick=()=>$('dlg').close();
 $('dShare').onclick=async()=>{try{await navigator.clipboard.writeText(shareTxt);$('dShare').textContent='Kopiert'}catch{$('dShare').textContent='Fekk ikkje kopiert'}};
 addEventListener('resize',draw);
