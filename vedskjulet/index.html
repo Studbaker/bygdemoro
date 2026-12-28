@@ -127,10 +127,11 @@ function rekke(seed,s){ // samme frø gir samme ved i samme rekkefølge
   const ved=[];return{b,ved:i=>{while(ved.length<=i){let q=r()*sum,k=0;while((q-=S.v[k])>=0)k++;ved.push(L[k][Math.floor(r()*L[k].length)])}return ved[i]}};
 }
 const passer=(b,p,x,y)=>{if(x<0||y<0||x+p.w>8||y+p.h>8)return false;for(let i=0;i<p.h;i++)if(b[y+i]&p.r[i]<<x)return false;return true};
-function legg(b,p,x,y){ // gir nytt skjul og hvilke rader og kolonner som ble fulle
+function legg(b,p,x,y){ // gir nytt skjul, og hvilke rader og kolonner som brant (slik de lå før veden falt)
   const o=b.slice();for(let i=0;i<p.h;i++)o[y+i]|=p.r[i]<<x;
   let kol=255;const rad=[];for(let i=0;i<8;i++){kol&=o[i];if(o[i]===255)rad.push(i)}
-  for(const i of rad)o[i]=0;if(kol)for(let i=0;i<8;i++)o[i]&=~kol;
+  if(kol)for(let i=0;i<8;i++)o[i]&=~kol;
+  for(const i of rad){o.splice(i,1);o.unshift(0)} // raden brenner, og veden over faller ned
   let n=rad.length;for(let k=kol;k;k&=k-1)n++;return{b:o,rad,kol,n};
 }
 const umulig=(b,l)=>!l.some(p=>{if(p)for(let y=0;y<=8-p.h;y++)for(let x=0;x<=8-p.w;x++)if(passer(b,p,x,y))return true;return false});
@@ -163,13 +164,13 @@ function finnVei(b,i,brukt,n,ved,mal){
   }
   return fra?{t:fra,ok:false}:null;
 }
-const LISTE=[[113,142,200,391,122,123,140,160,203,207],[1090,1057,1041,1298,1199,1125,1108,1098,1093,1086,1071,1031,1019,1007,1308,1265,1172,1085,1009,1141],[2001,2005,2007,2012,2016,2024,2025,2026,2037,2050,2060,2074,2078,2079,2085,2089,2090,2092,2093,2097,2101,2110,2118,2119,2126,2132,2137,2138,2141,2143,2152,2159,2161,2169,2171,2173,2178,2179,2180,2183],[3004,3005,3010,3013,3015,3016,3017,3022,3024,3025,3026,3029,3031,3032,3034,3036,3039,3043,3044,3046,3048,3049,3054,3055,3057,3059,3061,3062,3063,3064,3066,3067,3070,3071,3072,3073,3074,3076,3078,3080]],DAG=[[2191,2195,2196,2201,2203,2211,2213,2218,2225,2226,2240,2253,2254,2258,2259,2265,2269,2272,2273,2276,2281,2285,2290,2293,2305,2313,2314,2315,2322,2325,2327,2331,2334,2341,2342,2350,2352,2360,2362,2363],[3081,3082,3084,3085,3086,3089,3090,3091,3093,3095,3097,3098,3099,3101,3103,3104,3105,3106,3107,3108,3111,3112,3115,3119,3120,3122,3124,3125,3126,3129,3133,3134,3136,3137,3139,3142,3146,3147,3149,3150]];
+const LISTE=[[498,484,480,474,469,467,449,445,416,465],[1752,1719,1689,1678,1628,1560,1495,1731,1729,1566,1477,1428,1750,1749,1612,1736,1554,1410,1404,1802],[2412,2415,2439,2443,2445,2465,2483,2506,2507,2528,2531,2547,2615,2636,2642,2652,2714,2725,2726,2732,2738,2749,2759,2776,2787,2801,2827,2860,2863,2869,2891,2906,2909,2912,2921,2924,2931,2946,2953,2955],[4000,4001,4002,4004,4014,4015,4018,4019,4020,4028,4029,4030,4036,4037,4039,4044,4049,4050,4051,4052,4053,4059,4060,4061,4062,4064,4067,4068,4070,4072,4078,4081,4085,4086,4088,4089,4092,4093,4094,4095]],DAG=[[2988,2990,2400,2406,2414,2426,2428,2429,2434,2435,2444,2463,2466,2480,2495,2510,2521,2550,2566,2567,2590,2597,2605,2620,2624,2631,2724,2729,2747,2761,2788,2809,2829,2830,2840,2848,2874,2886,2901,2905],[4096,4097,4102,4105,4109,4110,4111,4112,4115,4118,4125,4126,4127,4128,4133,4135,4137,4139,4140,4143,4150,4152,4155,4156,4157,4158,4159,4165,4172,4174,4175,4176,4177,4179,4183,4186,4187,4190,4192,4194]];
 const dagNr=k=>Math.round(Date.UTC(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100)/864e5),dagStr=k=>dagNr(k)%2?2:3;
 const make=(mode,s,i,key)=>{if(mode==='day'){s=dagStr(key);const l=DAG[s-2];return{s,f:l[Math.floor(dagNr(key)/2)%l.length]}}return{s,f:LISTE[s][i%LISTE[s].length]}};
 
 // ---------- Tilstand ----------
 const $=i=>document.getElementById(i),KEY='vedskjulet-1';
-let A={s:0,at:[0,0,0,0],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,M,Q,b,farge,n,runde,brukt,valg=-1,mark=null,brann=[],drag=null;
+let A={s:0,at:[0,0,0,0],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,M,Q,b,farge,n,runde,brukt,valg=-1,mark=null,brann=[],fall=null,drag=null; // fall: hvilken rad hver rad falt fra, og når
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -185,6 +186,8 @@ const mal=()=>SLAG[M.s].mal,kurven=()=>[0,1,2].map(k=>brukt[k]?null:Q.ved(runde*
 function sett(k,x,y,vis){ // legger vedstykke k og brenner fulle rader
   const p=Q.ved(runde*3+k),r=legg(b,p,x,y),f=sort(k);for(let i=0;i<p.h;i++)for(let j=0;j<p.w;j++)if(p.r[i]>>j&1)farge[(y+i)*8+x+j]=f;
   if(vis&&r.n&&!calm){const t=performance.now();for(let q=0;q<64;q++)if(r.rad.includes(q>>3)||r.kol>>(q&7)&1)brann.push([q,farge[q],t+((q&7)+(q>>3))*14])}
+  const fra=[0,1,2,3,4,5,6,7];for(const i of r.rad){fra.splice(i,1);fra.unshift(-1);farge.splice(i*8,8);farge.unshift(4,4,4,4,4,4,4,4)}
+  fall=vis&&!calm&&r.b.some((v,y)=>v&&fra[y]!==y)?{fra,t:performance.now()+200}:null;
   b=r.b;n+=r.n;brukt[k]=true;if(brukt.every(Boolean)){runde++;brukt=[false,false,false]}
   return r.n;
 }
@@ -194,8 +197,8 @@ const forfra=g=>({...g,log:[],sec:g.vant?0:g.sec,hints:0,tips:'',over:false,vant
 const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v?ny:g.over?forfra(g):g};
 const igjen=()=>start(G.mode,forfra(G));
 function start(mode,keep){
-  const key=day();G=keep||fortsett({v:1,mode,s:A.s,i:A.at[A.s],key,log:[],sec:0,hints:0,over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);M=make(G.mode,G.s,G.i,G.key);
-  Q=rekke(M.f,M.s);b=Q.b;farge=Array(64).fill(4);n=0;runde=0;brukt=[false,false,false];valg=-1;mark=null;brann=[];drag=null;$('dra').hidden=true;
+  const key=day();G=keep||fortsett({v:2,mode,s:A.s,i:A.at[A.s],key,log:[],sec:0,hints:0,over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);M=make(G.mode,G.s,G.i,G.key);
+  Q=rekke(M.f,M.s);b=Q.b;farge=Array(64).fill(4);n=0;runde=0;brukt=[false,false,false];valg=-1;mark=null;brann=[];fall=null;drag=null;$('dra').hidden=true;
   for(const[k,x,y]of G.log)sett(k,x,y);
   say(G.log.length?'Veden ligg der du la han. Det er meir enn ein kan seie om hammaren.':G.mode==='day'?`Dagens skjul, ${dayTxt(G.key)}. Alle får den same veden.`:M.s===0&&G.i===0?'Dra veden inn i skjulet. Fulle rader går rett i omnen, på langs og på tvers.':['Småved. Han går inn nesten av seg sjølv.','Bjørk. Den finaste veden, og han veit det.','Kvistete gran. Ingenting passar med noko.','Livsfarleg. Her har kløyvemaskina gitt opp.'][M.s],!G.log.length&&G.mode!=='day'&&M.s===0&&G.i===0);
   layout();ui();save();gjet.hent(oppg());if(n>=mal())return seier();if(umulig(b,kurven()))fullt();
@@ -239,7 +242,8 @@ function draw(){
   cx.fillStyle='#4a2d18';cx.fillRect(ox-24,oy-18,B+48,18);
   cx.fillStyle='#f7fbfd';cx.beginPath();cx.moveTo(ox-28,oy-14);const m=9,w=(B+56)/m;for(let i=0;i<m;i++)cx.quadraticCurveTo(ox-28+w*(i+.5),oy-14+[9,4,11,6,8,3,10,5,9][i],ox-28+w*(i+1),oy-14);cx.quadraticCurveTo(ox+B+30,oy-34,ox+B,oy-36);cx.lineTo(ox,oy-38);cx.quadraticCurveTo(ox-32,oy-34,ox-28,oy-14);cx.fill();
   cx.strokeStyle='rgba(255,226,180,.1)';cx.lineWidth=1;for(let i=1;i<8;i++){cx.beginPath();cx.moveTo(ox+i*S,oy);cx.lineTo(ox+i*S,oy+B);cx.moveTo(ox,oy+i*S);cx.lineTo(ox+B,oy+i*S);cx.stroke()}
-  for(let q=0;q<64;q++)if(b[q>>3]>>(q&7)&1)kubbe(cx,ox+(q&7)*S,oy+(q>>3)*S,S,farge[q]);
+  const e=fall?Math.min(1,Math.max(0,(t-fall.t)/210)):1;if(e===1)fall=null; // veden faller fortere og fortere
+  for(let q=0;q<64;q++)if(b[q>>3]>>(q&7)&1){const y=q>>3,h=fall?(y-fall.fra[y])*(1-e*e):0;kubbe(cx,ox+(q&7)*S,oy+(y-h)*S,S,farge[q])}
   if(mark){const p=kurven()[mark.k];if(p){const ok=passer(b,p,mark.x,mark.y);
     if(ok){const r=legg(b,p,mark.x,mark.y);cx.fillStyle='rgba(240,128,43,.45)';for(const i of r.rad)cx.fillRect(ox,oy+i*S,B,S);for(let i=0;i<8;i++)if(r.kol>>i&1)cx.fillRect(ox+i*S,oy,S,B);stykke(cx,p,ox+mark.x*S,oy+mark.y*S,S,sort(mark.k),.6)}
     if(!ok||mark.fast){cx.strokeStyle=ok?'#f5bd3b':'#ff6b4a';cx.lineWidth=3;for(let i=0;i<p.h;i++)for(let j=0;j<p.w;j++)if(p.r[i]>>j&1)cx.strokeRect(ox+(mark.x+j)*S+2,oy+(mark.y+i)*S+2,S-4,S-4)}}}
@@ -248,7 +252,7 @@ function draw(){
   kx.setTransform(P,0,0,P,0,0);kx.clearRect(0,0,W,KH);const sw=W/3;
   kurven().forEach((p,i)=>{const x=i*sw+6;kx.fillStyle=i===valg?'#3f658b':'#1b3048';kx.beginPath();kx.roundRect(x,4,sw-12,KH-8,12);kx.fill();if(i===valg){kx.strokeStyle='#f5bd3b';kx.lineWidth=3;kx.stroke()}
     if(!p||drag?.k===i&&drag.flyttet)return;const s=Math.min(S*.66,(KH-22)/p.h,(sw-24)/p.w),kan=!umulig(b,[p]);stykke(kx,p,x+(sw-12-p.w*s)/2,(KH-p.h*s)/2,s,sort(i),kan?1:.28)});
-  if(brann.length)raf=requestAnimationFrame(draw);
+  if(brann.length||fall)raf=requestAnimationFrame(draw);
 }
 
 // ---------- Spill ----------
@@ -256,7 +260,7 @@ function legge(k,x,y){
   const p=kurven()[k];if(G.over||!p)return false;
   if(!passer(b,p,x,y)){say('Der er det ikkje plass. Slegge er ikkje lov.');tone(150,90,.15,'sawtooth',.06);return false}
   tier(true);const r=sett(k,x,y,true);G.log.push([k,x,y]);valg=-1;mark=null;dunk();
-  if(r){for(let i=0;i<Math.min(4,r+1);i++)tone(330+i*110,360+i*120,.22,'sine',.12,.06+i*.08);say(r>1?pick('s',STOROVN):pick('o',OVN))}else if(G.log.length%4===1)say(pick('l',LEGG));
+  if(r){for(let i=0;i<Math.min(4,r+1);i++)tone(330+i*110,360+i*120,.22,'sine',.12,.06+i*.08);if(fall)tone(150,70,.12,'triangle',.3,.4);say(r>1?pick('s',STOROVN):pick('o',OVN))}else if(G.log.length%4===1)say(pick('l',LEGG));
   if(n>=mal()){G.sluttet=true;ui();save();const g=G;setTimeout(()=>{if(G===g)seier()},calm?0:650);return true}
   ui();save();if(umulig(b,kurven())){const g=G;setTimeout(()=>{if(G===g)fullt()},700)}
   return true;
@@ -322,7 +326,7 @@ if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://clau
 setInterval(()=>{if(!stopp()&&!document.hidden&&!document.querySelector('dialog[open]')){G.sec++;$('tid').textContent=clock(G.sec);if(G.sec%5===0)save()}},1000);
 $('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
-const c=A.cur;c&&c.v===1&&!c.over&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
+const c=A.cur;c&&c.v===2&&!c.over&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
 new ResizeObserver(()=>{if(cv.clientWidth!==W)layout()}).observe(cv);
 window.__v={finnVei,make,rekke,LISTE,DAG,SLAG,legge,kurven,get S(){return S},get O(){return O},get b(){return b},get n(){return n},get G(){return G},vei:()=>finnVei(b,runde*3,brukt,n,Q.ved,mal())};
 }
