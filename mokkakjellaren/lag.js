@@ -1,0 +1,71 @@
+/* Bygdelag på Bygdemoro: laget har si eiga liste ved siden av Gjetordslista, i alle spillene og på samlesiden.
+   Kopier fila til alle spillmappene og samlesiden ved endring. Lastes før gjetord.js. Vinduene for å lage lag og invitere ligger i samleside/bygdelag.js.
+
+   Et lag er en kode på åtte tegn og et navn. Den som har koden (i lenka eller QR-koden), kan bli med. Tidene ligger i et skript hos Google
+   (lag-skript.txt), som svarer med {navn, m: [kallenavn], t: {'spill|oppgave': [medlem, sekunder, dag, medlem, sekunder, dag ...]}}.
+   I nettleseren ligger lagene (valdres-lag), siste svar fra skriptet (valdres-lagdata-<kode>) og hva laget har fått av spillerens tider (valdres-lagsendt-<kode>).
+   Tidene til spilleren hentes fra listene i alle spillene (gjetord-<spill>), så laget får også de han hadde før han ble med. */
+
+// Adressen til skriptet for lagene. Er den tom, finnes ikke bygdelag på siden
+window.LAG_URL??=/(^|\.)bygdemoro\.no$/.test(location.hostname)?'https://script.google.com/macros/s/AKfycbwAiNFkXY30kuIE49H8TIbALgSx6JG2HTS4X5QcGPpLIq9_co3CtK8lcJD-fQUw08lr/exec':'';
+
+window.Lag=function({spill=''}={}){
+  const LAGER='valdres-lag',DATA='valdres-lagdata-',SENDT='valdres-lagsendt-',NAVN='valdres-kallenavn',KODE=/^[a-z0-9]{8}$/;
+  const les=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},skriv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+  const rens=(s,n)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,n),lik=(a,b)=>!!a&&!!b&&a.toLowerCase()===b.toLowerCase();
+  const url=window.LAG_URL,paa=!!url,lytt=new Set,meld=()=>lytt.forEach(f=>f());
+  let S,data,nede=false;const opne=()=>{const x=les(LAGER,{});S={l:(Array.isArray(x.l)?x.l:[]).filter(x=>KODE.test(x?.k)&&x.n),vis:x.vis||''};data={}};opne(); // l: lagene, vis: laget som er valgt over listene ('' er Gjetordslista)
+  addEventListener('pageshow',e=>{if(e.persisted){opne();meld()}}); // tilbake til siden med tilbakeknappen
+  const lagre=()=>skriv(LAGER,S),hentet={},opptatt={},svarFraa=k=>data[k]??=les(DATA+k,null),spor=async p=>(await fetch(url+'?'+new URLSearchParams(p))).json();
+  const taImot=(k,r)=>{if(!Array.isArray(r?.m)||!r.t)return false;data[k]=r;skriv(DATA+k,r);hentet[k]=Date.now();const x=S.l.find(x=>x.k===k);if(x&&r.navn&&x.n!==r.navn){x.n=r.navn;lagre()}return true};
+
+  async function hent(k=S.vis,no=false){ // no: også når det er kort tid siden sist
+    if(!paa||!KODE.test(k)||!no&&Date.now()-(hentet[k]||0)<30e3)return;hentet[k]=Date.now();
+    try{if(!taImot(k,await spor({lag:k})))throw 0;nede=false}catch{nede=true;delete hentet[k]}meld();
+  }
+  // Tidene som står på dette kallenavnet i alle spillene her i nettleseren. Av dagsoppgavene teller bare dagens
+  function egne(n){
+    const ut={},d=new Date,dag='d'+(d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate());
+    if(n)try{for(let i=0;i<localStorage.length;i++){const m=/^gjetord-([a-z]{2,12})$/.exec(localStorage.key(i)),l=m?les(m[0],{}):{};
+      for(const o in l){const e=(o[0]!=='d'||o===dag)&&Array.isArray(l[o])&&l[o].find(e=>lik(e.n,n));if(e)ut[m[1]+'|'+o]=e}}}catch{}
+    return ut;
+  }
+  // Melder spilleren inn i laget og fører tidene laget mangler. Er han uten nett, blir det gjort neste gang. Gir en feil fra skriptet, eller ''
+  async function synk(k){
+    const n=les(NAVN,''),x=S.l.find(x=>x.k===k);if(!paa||!n||!x||opptatt[k])return'';
+    let s=les(SENDT+k,{});if(!lik(s.n,n))s={n:'',t:{}};const e=egne(n),nye=Object.keys(e).filter(o=>!(s.t[o]<=e[o].t));if(s.n&&!nye.length)return'';
+    opptatt[k]=true;try{
+      do{const del=nye.splice(0,60),r=await spor({h:'med',lag:k,g:x.n,n,tider:del.map(o=>o.replace('|','.')+'.'+e[o].t).join('_')});
+        if(r.feil)return r.feil;if(!taImot(k,r))throw 0;s.n=n;for(const o of del)s.t[o]=e[o].t;for(const o in s.t)if(/\|d/.test(o)&&!e[o])delete s.t[o];skriv(SENDT+k,s)}while(nye.length);
+      nede=false}catch{nede=true}finally{opptatt[k]=false;meld()}
+    return'';
+  }
+  // Det laget har, med spillerens egne tider på plass med en gang
+  function full(k){
+    const r=svarFraa(k),n=les(NAVN,''),m=[...(r?.m||[])],t={...(r?.t||{})},e=egne(n);
+    if(n){let i=m.findIndex(x=>lik(x,n));if(i<0)i=m.push(n)-1;
+      for(const o in e){const l=[...(t[o]||[])],j=l.findIndex((v,q)=>q%3===0&&v===i),ny=[i,e[o].t,Math.floor((e[o].w-Date.UTC(2026,0,1))/864e5)];if(j<0)l.push(...ny);else if(e[o].t<l[j+1])l.splice(j,3,...ny);t[o]=l}}
+    return{m,t};
+  }
+  const rader=(r,o)=>{const l=r.t[o]||[],ut=[];for(let i=0;i<l.length;i+=3)if(r.m[l[i]])ut.push({n:r.m[l[i]],t:l[i+1],w:Date.UTC(2026,0,1,12)+l[i+2]*864e5});return ut.sort((a,b)=>a.t-b.t||a.w-b.w)};
+
+  if(paa&&S.l.length)setTimeout(()=>S.l.forEach(x=>synk(x.k)),1200); // noe kan være spilt uten nett
+  return{paa,hent,synk,full,rader,navn:()=>les(NAVN,''),lytt:f=>lytt.add(f),
+    rad:o=>rader(full(S.vis),spill+'|'+o),har:(o,n,t)=>S.l.every(x=>rader(full(x.k),spill+'|'+o).some(e=>lik(e.n,n)&&e.t<=t)),
+    synkAlle(){S.l.forEach(x=>synk(x.k))},svar:k=>svarFraa(k),
+    get lag(){return S.l},get nede(){return nede},get vald(){return paa&&S.l.some(x=>x.k===S.vis)?S.vis:''},set vald(k){S.vis=k;lagre();hent()},
+    // Hvem som er raskest på flest oppgaver, og hvor mange hver har løst. med(o): om oppgaven skal telles
+    tavle(k,med=()=>true){
+      const r=full(k),ut=r.m.map(n=>({n,forst:0,loyst:0}));
+      for(const o in r.t){const l=r.t[o];let best=1e9;if(!med(o))continue;for(let i=1;i<l.length;i+=3)best=Math.min(best,l[i]);for(let i=0;i<l.length;i+=3){const x=ut[l[i]];if(x){x.loyst++;if(l[i+1]===best)x.forst++}}}
+      return ut.filter(x=>x.n!=='-').sort((a,b)=>b.forst-a.forst||b.loyst-a.loyst||a.n.localeCompare(b.n,'nn'));
+    },
+    kode:()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join(''), // til et nytt lag
+    // Blir med i laget med koden k. Laget blir til når den første blir med. Gir {k, feil}
+    async bli(k,g,n){
+      skriv(NAVN,rens(n,16));const ny=!S.l.some(x=>x.k===k),for_=S.vis;if(ny)S.l=[...S.l,{k,n:rens(g,24)||'Bygdelaget'}];S.vis=k;lagre();
+      const feil=await synk(k);if(feil&&ny){S.l=S.l.filter(x=>x.k!==k);S.vis=for_;lagre()}meld();return{k,feil};
+    },
+    // Går ut av laget. Kallenavnet og tidene blir slettet fra lista til laget. Gir false når skriptet ikke svarer, og da er spilleren fortsatt med
+    async ut(k){const n=les(NAVN,'');try{if(n&&!Array.isArray((await spor({h:'ut',lag:k,n})).m))return false}catch{return false}S.l=S.l.filter(x=>x.k!==k);if(S.vis===k)S.vis=S.l[0]?.k||'';lagre();delete data[k];try{localStorage.removeItem(DATA+k);localStorage.removeItem(SENDT+k)}catch{}meld();return true}};
+};

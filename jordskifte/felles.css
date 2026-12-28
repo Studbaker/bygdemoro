@@ -23,6 +23,7 @@ header button{white-space:nowrap;background:none;color:inherit;padding:10px 0;fo
 #str [aria-pressed=true]{background:var(--gul);color:var(--ink)}
 #stat{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-weight:600}
 #tid{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+#stat button{flex:none;display:grid;place-items:center;width:46px;min-height:36px;margin-block:-6px;padding:0}
 #say{margin-top:6px;height:62px;display:flex;align-items:center}
 #say p{width:100%;background:var(--lys);color:var(--ink);border-radius:12px;padding:8px 14px;line-height:1.3;font-weight:600}
 #say p:empty{visibility:hidden}

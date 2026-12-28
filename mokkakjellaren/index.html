@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<title>Møkkakjellaren</title>
+<meta name="claude:search" content="Lite norsk fallspel på nynorsk: tre kyr må på do samstundes over møkkakjellaren. Dra kua dit møkka skal falle, fyll radene så dei blir pumpa ut på jordet framfor hyttefolket, og finn gebiss, gifteringar og traktornøklar som er mista der nede. Dagens møkk, øving i fire styrkar frå kalv til livsfarleg, klokke og Gjetordslista. Jurrosa side, fjøs, steinmur, traktor og hytter til sals, tørr bygdehumor, og humorbøker frå Valdres nedst.">
+<meta name="description" content="Slepp møkka jamt i kjellaren, pump henne ut på jordet og finn gebisset til bestefar. Ny møkk kvar dag, heilt gratis.">
+<meta property="og:title" content="Møkkakjellaren">
+<meta property="og:description" content="Slepp møkka jamt i kjellaren, pump henne ut på jordet og finn gebisset til bestefar. Ny møkk kvar dag, heilt gratis.">
+<meta property="og:url" content="https://bygdemoro.no/mokkakjellaren/">
+<meta property="og:image" content="https://bygdemoro.no/img/mokkakjellaren.jpg">
+<meta property="og:locale" content="nn_NO">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐄</text></svg>">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bitter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="felles.css">
+<style>:root{--bg:#a23b5e;--bg2:#6a1f3b;--lys:#fff1ea;--ink:#2b1018;--gul:#ffd04a;--lenke:#97254b}h1{font-size:clamp(17px,5.4vw,40px)}#stat{white-space:nowrap;gap:10px;font-size:clamp(14px,4.3vw,17px)}@media(max-width:350px){header{flex-wrap:wrap;gap:0 10px}}</style>
+</head>
+<body>
+<h1>Møkkakjellaren</h1><p>Slepp møkka jamt i kjellaren, pump henne ut på jordet og finn gebisset til bestefar. Ny møkk kvar dag, heilt gratis.</p>
+<script src="lag.js"></script>
+<script src="gjetord.js"></script>
+<script src="felles.js"></script>
+<script>
+{
+// ---------- Tekster ----------
+const NAMN=['Dagros','Stjerna','Staslin'];
+// Det som er mistet: [kortnavn, beskjed når oppgaven begynner, beskjed når tingen er funnet]
+const TING=[
+ ['gebisset','Bestefar har mista gebisset her nede. Han et graut inntil vidare.','Gebisset er funne. Bestefar tok det rett i munnen.'],
+ ['gifteringen','Odd har mista gifteringen her nede. Kona veit det ikkje.','Gifteringen er funnen. Kona til Odd visste ikkje at han var borte.'],
+ ['traktornøkkelen','Traktornøkkelen ligg her nede. Traktoren står midt i vegen.','Nøkkelen er funnen. Traktoren vart seld i 1998.'],
+ ['mobilen','Ordføraren har mista mobilen her nede. Han ringjer.','Mobilen er funnen. Han har 43 tapte anrop frå hyttefolket.'],
+ ['støvelen','Den venstre støvelen står her nede. Den høgre er einsam.','Støvelen er funnen. Han er framleis full.'],
+ ['brillene','Bestemor har mista brillene her nede. Ho trur det er sjokolade.','Brillene er funne. No ser bestemor kva det er.'],
+ ['skøytet','Skøytet på garden ligg her nede. Jordskifteretten ventar.','Skøytet er funne. Garden er visst naboen sin.'],
+ ['høyreapparatet','Høyreapparatet til bestefar ligg her nede. Det nyttar ikkje å seie det til han.','Høyreapparatet er funne. Bestefar høyrer at det boblar.'],
+ ['fjernkontrollen','Fjernkontrollen ligg her nede. Dei har sett på ski sidan i går.','Fjernkontrollen er funnen. Ingen vil trykkje på han.'],
+ ['lefsekjevlet','Lefsekjevlet ligg her nede. Bakinga er utsett.','Kjevlet er funne. Det blir lefse på laurdag. Ikkje spør.'],
+ ['sølja','Bunadssølja ligg her nede. Ho skal brukast på 17. mai.','Sølja er funnen. Ho er klar til 17. mai. Nesten.'],
+ ['trekkspelet','Trekkspelet ligg her nede. Ingen vil seie kven som kasta det.','Trekkspelet er funne. Bygda hadde håpa på noko anna.'],
+ ['lommeklokka','Lommeklokka frå 1905 ligg her nede. Ho går framleis.','Lommeklokka er funnen. Ho går. Det gjorde hyttefolket òg.'],
+ ['sølvskeia','Ei sølvskei ligg her nede. Bestemor har talt dei.','Sølvskeia er funnen. Ho blir brukt til desserten på søndag.'],
+ ['røystesetelen','Ein røystesetel ligg her nede. Han avgjer kommunevalet.','Røystesetelen er funnen. Han var blank.'],
+ ['lottokupongen','Ein lottokupong ligg her nede. Han har sju rette.','Lottokupongen er funnen. Fristen gjekk ut i 2012.'],
+ ['prestehatten','Hatten til presten ligg her nede. Ingen seier noko.','Prestehatten er funnen. Preika på søndag handlar om tilgjeving.']];
+const KLAGE=['Hytteforeininga har sendt brev. Brevet luktar òg.','Hyttefolket grillar inne i dag.','Nokon ringde Mattilsynet. Mattilsynet lo.','Ein elbil snudde ved bommen.','Yogatimen på terrassen vart kort.','Kommunen seier lufta er god. Kommunen ligg i motvind.','Dei på nabohytta trur det er kloakken deira.','Meklaren skreiv «frisk fjelluft». Han angrar.','Hyttefolket har kravd møte. Bonden kjem rett frå jobb.','Vinden snudde. Det gjorde hyttefolket òg.','Vinsmakinga på nabohytta er avlyst.','Nokon har klaga på utsikta òg, sidan dei først var i gang.','Hyttefolket har kjøpt lufteviftar. No luktar det raskare.','Leigehytta har fått si første stjerne.','Ein mann frå Bærum spør om det er lov.','Hyttefolket spør når det er over. Svaret er oktober.','Graset er takksamt. Det er det einaste.','Dei har hengt opp duftlys. Det hjelpte flugene.'];
+const TO=['To rader på ein gong. Hyttefolket reiste heim til Oslo.','Dobbelt lass. Fuglane tok ein annan veg.','To rader! Bommen måtte stengje.'],TRE=['Tre rader på ein gong! Dei kjenner det i Sverige.','Tre rader! Fylkesmannen har evakuert seg sjølv.'];
+const KNEIP=['# kunne ikkje vente.','# sa ifrå. Du høyrde ikkje.','# såg deg rett i augo medan ho gjorde det.','# hadde bruka opp tolmodet.','# er ikkje lei seg for det.'];
+const TYNN='# har vore på vårbeite. Den møkka renn ned i hola.';
+const ROP=['Æsj!','Uff!','Nei!','Fy!','Hjelp!','Klage!','Pust ut!','Å nei!','Igjen?!'];
+
+// Oppgavene, ett sett per styrke, og dagens oppgaver for sterk og livsfarlig. Tallet først er nøkkelen på Gjetordslista, så det må ikke endres eller brukes om igjen. Lagd av verktoy/mokkakjellaren
+// «bredde synlige sekunder|posen|frøet|hullene i hver rad ovenfra|tingene: rad fra toppen, kolonne, slag»
+const LISTE=[
+ [[1,"6 2 74|aabbbccddf|1021|45.234.015|2,3,0"],[2,"6 3 55|aabbbccddf|1000|23.4.12.04.23|4,4,4"],[3,"6 2 74|aabbbccddf|1013|35.13|1,5,7"],[4,"6 2 66|aabbbccddf|1088|012.345.012.345|3,1,1"],[5,"6 3 57|aabbbccddf|1007|1.3.01.3.01.4|5,1,12"],[6,"6 3 55|aabbbccddf|1001|3.12.3.15.0|4,4,0"],[7,"6 3 59|aabbbccddf|1065|12.123.01.345.01|4,3,10"],[8,"6 3 55|aabbbccddf|1041|23.3.23.5.13|4,4,13"],[9,"6 3 62|aabbbccddf|1097|023.01.123.045.12|4,4,11"],[10,"6 3 57|aabbbccddf|1076|5.1.2.5.01|4,5,3"],[11,"6 3 56|aabbbccddf|1215|5.4.1.34.0.2|5,0,16"],[12,"6 3 56|aabbbccddf|1020|1.01.4.12.03.4|5,0,9"],[13,"6 3 43|aabbbccddf|1054|45.34.3.0.1.3.12|6,3,8"],[14,"6 3 55|aabbbccddf|1016|12.12.4.5.4.01|5,3,5"],[15,"6 3 58|aabbbccddf|1207|24.0.0.5.04|4,5,14"],[16,"6 3 47|aabbbccddf|1004|23.45.12.0.3.2.45|6,3,2"],[17,"6 3 50|aabbbccddf|1014|34.34.2.1.4.1|5,5,6"],[18,"6 3 50|aabbbccddf|1147|2.4.5.12.5.34.05|6,1,15"],[19,"6 3 44|aabbbccddf|1040|0.45.23.0.2.1.34|6,5,1"],[20,"6 3 48|aabbbccddf|1077|3.0.24.01.25.4|5,1,3"]],
+ [[1,"7 3 43|aabbccddeffggz|1066|56.01.012.456.3.12|5,6,13"],[2,"7 3 39|aabbccddeffggz|1005|2.6.2.0.45.0.2|6,6,15"],[3,"7 4 35|aabbccddeffggz|1001|12.0.45.2.3.5.0.23|6,4,8.7,1,6"],[4,"7 3 44|aabbccddeffggz|1085|23.015.146.3.06.345|5,6,2"],[5,"7 3 36|aabbccddeffggz|1077|5.6.01.34.1.56.1.23|4,5,11.7,1,14"],[6,"7 3 38|aabbccddeffggz|1064|5.03.6.5.0.15.2|2,4,12.6,1,10"],[7,"7 3 41|aabbccddeffggz|1028|35.0.26.34.1.23.56|6,3,4"],[8,"7 3 37|aabbccddeffggz|1155|6.01.6.45.2.03.45|4,6,9.6,2,7"],[9,"7 4 34|aabbccddeffggz|1088|1.1.6.15.3.5.23.15|3,6,0.7,3,16"],[10,"7 4 32|aabbccddeffggz|1056|56.26.1.2.5.12.04.1|1,3,5.7,5,2"],[11,"7 4 32|aabbccddeffggz|1053|23.6.3.1.36.4.01.6|0,6,3.7,4,10"],[12,"7 4 26|aabbccddeffggz|1021|0.6.6.4.23.6.23.45.12.6|4,4,13.9,3,16"],[13,"7 4 32|aabbccddeffggz|1047|16.56.4.34.15.2.34.0|0,5,12.7,5,4"],[14,"7 4 26|aabbccddeffggz|1008|6.34.34.23.56.0.4.6.45|7,3,9.8,3,7"],[15,"7 4 30|aabbccddeffggz|1007|56.23.0.2.3.1.0.6.0|7,1,1.8,5,8"],[16,"7 4 33|aabbccddeffggz|1042|1.46.3.23.6.12.4.23|4,5,14.7,6,5"],[17,"7 4 34|aabbccddeffggz|1009|5.36.56.12.34.56.4.23|1,0,6.7,5,11"],[18,"7 4 31|aabbccddeffggz|1369|56.5.45.01.4.0.2.6.3|0,2,15.8,0,0"],[19,"7 4 28|aabbccddeffggz|1211|56.12.2.23.5.23.56.0.25.04|2,4,13.9,6,8"],[20,"7 3 36|aabbccddeffggz|1249|2.13.5.4.13.56.2.34|0,3,10.7,1,0"]],
+ [[1,"8 4 20|aabbccddeffggz|1165|67.23.6.7.12.6.23.67|6,6,15.7,5,12"],[2,"8 4 19.5|aabbccddeffggz|1171|14.1.0.1.34.0.23.01.56|4,2,6.8,2,7"],[3,"8 4 19|aabbccddeffggz|1154|56.2.01.4.6.34.02.14.23|6,4,11.8,0,4"],[4,"8 4 19.5|aabbccddeffggz|1117|67.3.67.5.3.56.3.4.12|0,0,5.8,5,8"],[5,"8 4 17.5|aabbccddeffggz|1061|0.2.2.6.2.57.12.3.47|3,1,16.8,6,0"],[6,"8 4 19|aabbccddeffggz|1099|45.6.45.12.45.6.07.14.0|7,5,14.8,6,13"],[7,"8 4 18.5|aabbccddeffggz|1062|34.56.25.56.7.12.67.1.67|3,0,9.8,0,1"],[8,"8 4 18.5|aabbccddeffggz|1070|1.7.56.3.6.1.45.23.67|0,4,2.8,3,7"],[9,"8 4 16.5|aabbccddeffggz|1057|56.57.5.34.17.3.45.6.45.12|1,3,2.9,4,16"],[10,"8 4 17|aabbccddeffggz|1110|6.6.45.3.12.0.12.67.3.7|4,3,11.9,1,15"],[11,"8 4 19.5|aabbccddeffggz|1121|2.01.12.23.56.3.0.1.45|1,7,8.8,3,9"],[12,"8 4 16.5|aabbccddeffggz|1178|6.6.45.56.4.1.7.04.67.0|6,2,1.9,7,10"],[13,"8 4 19|aabbccddeffggz|1068|6.23.1.23.1.0.56.7.2|7,2,6.8,5,13"],[14,"8 4 17|abbccddeeffgghijkz|1137|23.34.01.2.1.6.7.3.02.56|4,6,0.9,3,12"],[15,"8 4 18.5|abbccddeeffgghijkz|1188|56.36.5.7.3.45.12.5.0|4,2,14.8,3,4"],[16,"8 4 18|aabbccddeffggz|1098|6.1.4.45.01.45.01.56.4.23|8,7,3.9,7,5"],[17,"8 4 15.5|abbccddeeffgghijkz|1103|0.34.67.6.45.23.6.07.34.2|1,2,14.9,1,0"],[18,"8 4 17|aabbccddeffggz|1011|67.01.23.5.0.17.06.34.01.67|6,5,2.9,5,7"],[19,"8 4 16|aabbccddeffggz|1051|7.3.01.12.45.06.5.3.4.56|7,4,3.9,3,13"],[20,"8 4 16.5|abbccddeeffgghijkz|3036|0.04.7.7.0.1.67.34.2|4,6,16.8,3,9"],[21,"8 4 18.5|abbccddeeffgghijkz|1183|5.12.4.3.5.01.3.24.67|2,5,8.8,5,15"],[22,"8 4 16|aabbccddeffggz|1128|7.04.7.01.34.12.3.7.6.4|1,3,4.9,7,1"],[23,"8 4 16|abbccddeeffgghijkz|2013|67.7.6.6.7.26.34.7.5.34|2,7,11.9,5,12"],[24,"8 4 19.5|abbccddeeffgghijkz|1009|01.45.05.45.23.1.7.1.6|7,5,5.8,4,10"],[25,"8 4 16|abbccddeeffgghijkz|4047|67.36.34.34.56.4.56.4.23.5|2,2,6.9,4,3"],[26,"8 4 16.5|abbccddeeffgghijkz|1142|23.1.1.6.45.02.56.2.56.1|0,7,15.9,7,2"],[27,"8 4 16.5|abbccddeeffgghijkz|1093|07.67.67.0.34.01.2.4.2.67|5,6,13.9,4,10"],[28,"8 4 17.5|abbccddeeffgghijkz|2069|34.56.34.3.12.34.12.45.1|4,3,8.8,7,14"],[29,"8 4 19.5|abbccddeeffgghijkz|2011|1.26.37.56.12.5.4.6.12|1,5,4.8,7,16"],[30,"8 4 19.5|abbccddeeffgghijkz|1054|5.0.2.3.4.1.3.24.56|7,6,5.8,0,1"],[31,"8 4 19.5|abbccddeeffgghijkz|2006|0.14.45.34.1.7.56.14.56|4,5,12.8,1,7"],[32,"8 4 17|abbccddeeffgghijkz|1087|34.01.7.2.3.6.12.06.1.56|8,7,9.9,2,0"],[33,"8 4 15|abbccddeeffgghijkz|1167|56.47.5.23.5.12.05.23.45.2.01|9,4,6.10,2,11"],[34,"8 4 15|abbccddeeffgghijkz|1031|7.0.3.56.37.6.45.2.01.3.0|0,5,0.10,6,7"],[35,"8 4 17|abbccddeeffgghijkz|1015|2.5.2.6.3.1.2.4.67.4|4,4,8.9,7,14"],[36,"8 4 17|abbccddeeffgghijkz|4067|13.5.0.7.2.4.57.12.6.0|0,4,13.9,5,3"],[37,"8 4 14.5|abbccddeeffgghijkz|1116|7.0.4.13.67.1.34.2.01.23|4,3,1.9,7,4"],[38,"8 4 15.5|abbccddeeffgghijkz|1125|5.34.2.12.45.12.56.01.23.01.7|4,0,11.10,3,2"],[39,"8 4 14.5|abbccddeeffgghijkz|1047|34.3.3.4.0.2.56.4.27.56.0|5,6,15.10,3,5"],[40,"8 4 15|abbccddeeffgghijkz|2063|23.2.4.16.4.3.12.6.7.35|5,6,12.9,4,9"]],
+ [[1,"8 4 13|abbccddeeffgghijkz|5051|45.56.67.12.56.12.56.23.45.12.34|1,4,5.3,4,6.10,2,10"],[2,"8 4 14.5|abbccddeeffgghijkz|3058|67.7.36.4.5.23.5.12.4.67.23|1,3,13.6,2,11.10,7,4"],[3,"8 4 14.5|abbccddeeffgghijkz|3035|6.3.6.23.5.1.45.67.12.56|4,7,0.8,5,3.9,0,10"],[4,"8 4 13|abbccddeeffgghijkz|3134|1.5.3.4.2.56.34.56.12.0.6|1,0,3.2,7,6.10,5,11"],[5,"8 4 14.5|abbccddeeffgghijkz|1011|4.5.67.12.34.1.67.5.17.6|1,7,4.7,7,13.9,1,5"],[6,"8 4 14|abbccddeeffgghijkz|2035|45.4.1.4.6.1.67.34.05.7.1|0,3,1.1,7,0.10,4,6"],[7,"8 4 12.5|abbccddeeffgghijkz|4012|3.56.2.12.6.01.45.01.4.5.6.12|1,4,0.4,5,11.11,7,5"],[8,"8 4 15|abbccddeeffgghijkz|5021|47.23.03.23.56.0.12.4.3.2|1,7,3.3,1,4.9,6,10"],[9,"8 4 14.5|abbccddeeffgghijkz|4064|04.25.01.1.2.01.34.12.4.5|5,5,1.8,5,13.9,3,5"],[10,"8 4 12.5|abbccddeeffgghijkz|3009|45.34.01.56.7.1.23.01.67.4.56|2,3,11.5,0,10.10,7,13"],[11,"8 4 13|abbccddeeffgghijkz|1253|06.12.1.4.12.0.4.12.56.23.5|3,7,6.7,3,1.10,4,4"],[12,"8 4 11.5|abbccddeeffgghijkz|2087|45.5.6.56.23.01.2.0.67.04.7.23|5,5,3.8,2,0.11,6,4"],[13,"8 4 13.5|abbccddeeffgghijkz|3062|45.0.1.45.2.67.1.34.6.45.01|6,6,0.9,2,13.10,5,11"],[14,"8 4 13.5|abbccddeeffgghijkz|1030|45.0.6.34.07.2.0.13.7.2.1|0,7,10.8,4,6.10,3,1"],[15,"8 4 13.5|abbccddeeffgghijkz|3115|6.15.67.07.56.01.6.45.6.0.5|0,5,3.4,1,5.10,3,1"],[16,"8 4 14.5|abbccddeeffgghijkz|2160|0.23.6.1.23.1.3.16.57.12|3,3,6.5,0,11.9,5,5"],[17,"8 4 12.5|abbccddeeffgghijkz|3026|56.67.27.5.01.3.25.17.6.23.56.1|1,2,0.4,5,4.11,7,10"],[18,"8 4 15|abbccddeeffgghijkz|4101|5.45.56.34.12.7.01.34.7.3|1,1,13.5,3,3.9,6,0"],[19,"8 4 13|abbccddeeffgghijkz|3140|45.7.5.2.0.23.01.34.12.5.01|5,5,13.8,6,3.10,2,1"],[20,"8 4 15|abbccddeeffgghijkz|1121|12.7.67.56.2.04.2.3.46.03|6,1,11.7,4,4.9,5,5"],[21,"8 4 14.5|abbccddeeffgghijkz|1192|45.1.45.23.47.01.36.2.34.01|2,7,6.5,5,10.9,5,13"],[22,"8 4 12.5|abbccddeeffgghijkz|1135|56.01.0.14.67.1.2.5.2.6.4.56|3,7,10.7,7,3.11,0,11"],[23,"8 4 13|abbccddeeffgghijkz|1223|01.6.0.34.27.5.01.67.5.0.3|1,0,1.8,7,4.10,0,0"],[24,"8 4 14.5|abbccddeeffgghijkz|1097|5.35.3.6.23.57.3.57.12.6|0,3,5.1,1,6.9,4,3"],[25,"8 4 13.5|abbccddeeffgghijkz|1147|7.67.0.67.4.1.6.5.7.14.5|0,6,11.7,0,5.10,2,6"],[26,"8 4 12.5|abbccddeeffgghijkz|2052|3.12.01.2.3.06.2.01.7.25.3|2,3,13.9,7,10.10,5,0"],[27,"8 4 12.5|abbccddeeffgghijkz|3053|45.7.06.0.2.3.2.01.37.6.01.34|2,3,4.5,0,1.11,1,0"],[28,"8 4 14|abbccddeeffgghijkz|3181|24.56.34.01.7.5.46.03.5.16|4,1,3.5,2,10.9,7,1"],[29,"8 4 14|abbccddeeffgghijkz|1023|56.12.3.0.6.5.2.67.45.3.5|6,3,6.9,7,5.10,3,11"],[30,"8 4 15|abbccddeeffgghijkz|3006|23.14.0.4.3.17.56.12.46.0|1,0,4.6,0,13.9,6,3"],[31,"8 4 13|abbccddeeffgghijkz|3127|45.1.12.6.34.15.46.23.67.34.01|2,6,6.4,2,11.10,6,1"],[32,"8 4 11.5|abbccddeeffgghijkz|2046|7.01.4.12.3.12.34.27.4.56.23.01|1,6,5.5,0,0.11,3,13"],[33,"8 4 12|abbccddeeffgghijkz|2091|3.7.7.23.0.56.02.34.12.34.7.3|0,1,10.8,4,4.11,1,6"],[34,"8 4 15|abbccddeeffgghijkz|4008|1.56.07.2.1.45.37.56.7.3.56|5,0,3.8,6,0.10,1,10"],[35,"8 4 12.5|abbccddeeffgghijkz|4113|23.45.1.1.3.57.01.67.2.01.27|2,2,11.8,7,13.10,4,5"],[36,"8 4 12|abbccddeeffgghijkz|2084|12.5.45.23.7.56.0.1.0.34.2.67|6,2,1.8,4,4.11,4,3"],[37,"8 4 13.5|abbccddeeffgghijkz|3017|1.05.12.5.12.67.03.4.5.12.67|2,7,4.9,5,1.10,5,13"],[38,"8 4 13.5|abbccddeeffgghijkz|1161|45.4.5.3.56.0.67.1.02.4.7|1,7,5.2,7,0.10,2,10"],[39,"8 4 14|abbccddeeffgghijkz|1096|04.1.5.1.47.01.23.0.2.45.6|6,5,6.9,0,11.10,5,1"],[40,"8 4 12|abbccddeeffgghijkz|2065|34.56.3.6.02.45.23.7.45.6.45.12|4,7,6.9,3,11.11,5,0"],[41,"8 4 13.5|abbccddeeffgghijkz|4139|0.12.56.56.3.5.4.07.5.2.04|0,7,4.2,7,10.10,5,3"],[42,"8 4 12.5|abbccddeeffgghijkz|2009|6.01.5.0.6.01.45.01.56.1.25.7|5,5,5.10,1,13.11,4,3"],[43,"8 4 12|abbccddeeffgghijkz|1129|67.7.5.23.05.4.0.6.23.56.0.34|0,3,5.5,2,11.11,6,10"],[44,"8 4 11.5|abbccddeeffgghijkz|2049|0.45.02.3.0.36.45.2.3.57.12.5|7,3,1.10,7,0.11,3,6"],[45,"8 4 13|abbccddeeffgghijkz|2016|3.56.0.67.3.45.12.4.56.1.07|2,1,4.6,7,13.10,6,3"],[46,"8 4 15|accdeeffgghijklmnoqz|1114|23.2.7.23.7.0.7.1.0.45|2,4,4.7,2,5.9,3,6"],[47,"8 4 13|abbccddeeffgghijkz|2018|1.3.1.56.7.01.3.7.25.34.01|5,6,10.8,3,1.10,3,0"],[48,"8 4 14|abbccddeeffgghijkz|1256|3.01.12.37.0.45.67.3.67.3.0|6,3,13.9,7,11.10,3,4"],[49,"8 4 12.5|abbccddeeffgghijkz|1222|7.67.01.3.7.1.3.4.67.23.67.0|2,2,6.5,7,5.11,4,0"],[50,"8 4 12.5|accdeeffgghijklmnoqz|2038|47.4.46.56.4.5.6.12.67.0.34|6,7,13.9,2,1.10,0,3"],[51,"8 4 14|abbccddeeffgghijkz|1013|5.0.7.67.23.17.3.5.3.45.1|3,5,10.5,6,11.10,4,0"],[52,"8 4 12.5|abbccddeeffgghijkz|3120|34.12.0.3.2.7.1.67.12.0.4.17|4,7,1.8,7,3.11,6,4"],[53,"8 4 14|abccdeeffgghijklnz|1152|6.1.56.0.2.01.2.14.26.0.12|6,3,5.8,1,6.10,0,11"],[54,"8 4 13.5|abbccddeeffgghijkz|1185|4.5.23.6.02.4.56.23.7.4.12|7,0,10.9,3,13.10,4,4"],[55,"8 4 10.5|abbccddeeffgghijkz|3146|7.5.23.0.5.3.1.67.3.4.12.7.1|1,0,11.5,1,3.12,2,1"],[56,"8 4 13|abccdeeffgghijklnz|1260|4.4.1.01.6.45.0.3.4.56.4|7,7,5.8,5,6.10,1,0"],[57,"8 4 12.5|abbccddeeffgghijkz|3019|1.23.4.7.01.45.23.56.3.5.13.56|0,7,10.2,3,13.11,1,3"],[58,"8 4 14|abbccddeeffgghijkz|1203|5.07.15.4.3.12.7.3.6.4|3,3,13.8,4,10.9,0,4"],[59,"8 4 11|abbccddeeffgghijkz|1241|1.1.4.2.7.1.0.6.1.6.2.3.2|5,5,6.7,5,11.12,5,1"],[60,"8 4 12.5|abbccddeeffgghijkz|3068|3.12.03.45.3.56.7.01.67.0.7.3|4,5,5.7,4,0.11,2,1"]]];
+const DAG=[
+ [[3001,"8 4 16.5|aabbccddeffggz|2014|4.1.5.6.3.01.45.67.35.16|6,3,5.9,3,1"],[3002,"8 4 16.5|aabbccddeffggz|1132|67.45.06.5.23.5.1.2.56.01|8,1,6.9,6,11"],[3003,"8 4 18.5|aabbccddeffggz|1173|45.34.7.2.7.05.6.07.45|3,0,3.8,6,4"],[3004,"8 4 16.5|aabbccddeffggz|2015|0.0.56.67.2.03.7.6.01.56|3,4,6.9,2,10"],[3005,"8 4 17|aabbccddeffggz|1101|5.35.35.0.2.5.34.2.3.7|2,2,0.9,0,3"],[3006,"8 4 18|abbccddeeffgghijkz|3078|23.56.5.02.57.01.34.1.6.13|8,0,11.9,6,4"],[3007,"8 4 18|abbccddeeffgghijkz|2101|3.34.2.5.2.3.67.5.7|4,7,1.8,0,13"],[3008,"8 4 17.5|abbccddeeffgghijkz|1135|67.35.3.23.4.5.06.4.67|3,1,5.8,4,3"],[3009,"8 4 16|abbccddeeffgghijkz|1006|56.4.4.24.5.23.7.12.34.67|3,1,13.9,4,6"],[3010,"8 4 16.5|aabbccddeffggz|1090|45.45.4.03.45.67.1.45.07.6|1,3,11.9,7,10"],[3011,"8 4 15.5|aabbccddeffggz|1153|67.5.34.2.1.3.12.6.34.2.34|4,3,4.10,0,1"],[3012,"8 4 19.5|abbccddeeffgghijkz|2089|12.56.1.7.2.3.6.45.23|7,3,0.8,0,5"],[3013,"8 4 17.5|aabbccddeffggz|1008|67.23.0.5.67.2.6.23.4.67|3,1,3.9,1,11"],[3014,"8 4 16.5|abbccddeeffgghijkz|1176|0.1.2.2.5.01.4.57.4.12|7,4,1.9,7,0"],[3015,"8 4 17|aabbccddeffggz|1088|67.2.4.3.7.03.67.4.6.2|3,0,13.9,1,6"],[3016,"8 4 19|abbccddeeffgghijkz|1114|6.0.4.6.01.34.5.34.5|5,6,5.8,7,4"],[3017,"8 4 17.5|aabbccddeffggz|2031|34.1.0.24.35.01.7.0.34.6|8,0,10.9,1,4"],[3018,"8 4 18|aabbccddeffggz|1145|0.17.2.23.6.01.4.2.47.01|7,1,6.9,5,10"],[3019,"8 4 17|abbccddeeffgghijkz|2070|26.01.56.6.34.5.12.67.04|7,3,0.8,7,5"],[3020,"8 4 16.5|aabbccddeffggz|1159|3.5.35.01.35.1.47.1.34.56|3,2,1.9,2,11"],[3021,"8 4 20.5|aabbccddeffggz|1029|5.27.01.01.46.23.7.5.04|3,7,13.8,3,3"],[3022,"8 4 17.5|aabbccddeffggz|1024|4.0.45.3.02.4.5.3.6.1|7,4,13.9,2,0"],[3023,"8 4 17.5|aabbccddeffggz|1148|45.7.56.7.3.56.4.0.56|7,6,1.8,1,10"],[3024,"8 4 16.5|aabbccddeffggz|1189|02.7.23.5.67.2.4.12.67.0|3,1,11.9,6,5"],[3025,"8 4 19|aabbccddeffggz|1122|1.56.45.4.2.3.5.34.06|4,1,6.8,1,4"],[3026,"8 4 16.5|aabbccddeffggz|1104|02.56.3.02.13.6.5.7.23.1|8,6,3.9,4,1"],[3027,"8 4 16.5|aabbccddeffggz|2085|01.23.5.5.01.5.23.45.0.5|8,6,4.9,7,10"],[3028,"8 4 16.5|abbccddeeffgghijkz|1196|5.67.4.56.2.45.6.34.16.45|8,2,6.9,2,3"],[3029,"8 4 19|aabbccddeffggz|1028|2.45.12.6.15.3.12.07.3|7,5,11.8,7,5"],[3030,"8 4 17.5|aabbccddeffggz|1027|34.67.0.67.45.1.6.12.6.2|3,0,13.9,0,0"],[3031,"8 4 16|aabbccddeffggz|1179|5.01.03.2.6.34.2.3.4.1|5,2,3.9,7,10"]],
+ [[4001,"8 4 14.5|abbccddeeffgghijkz|3108|7.56.17.04.5.14.67.2.67.23.1|0,2,10.2,2,6.10,2,5"],[4002,"8 4 12|abbccddeeffgghijkz|1014|4.12.67.34.7.1.0.5.12.34.0.7|5,4,0.10,5,10.11,3,13"],[4003,"8 4 12|abbccddeeffgghijkz|3110|12.02.45.56.02.67.23.01.2.34.1.5|5,3,4.9,2,1.11,1,11"],[4004,"8 4 13|abccdeeffgghijklnz|1254|2.6.6.13.45.12.0.45.3.01.34|0,7,3.1,2,6.10,0,5"],[4005,"8 4 14|abbccddeeffgghijkz|3071|5.6.7.2.56.4.27.0.23.56.07|1,2,4.9,7,10.10,6,0"],[4006,"8 4 14.5|abbccddeeffgghijkz|4136|34.0.6.4.3.01.5.06.4.1|6,7,6.7,3,11.9,7,1"],[4007,"8 4 12|abccdeeffgghijklnz|3065|4.4.01.6.2.7.3.0.23.01.23.1|0,1,13.2,5,3.11,4,1"],[4008,"8 4 13|abbccddeeffgghijkz|3016|04.34.01.47.12.67.15.06.15.2.56|0,1,3.7,1,11.10,1,0"],[4009,"8 4 11|abbccddeeffgghijkz|3130|5.12.3.3.56.34.7.25.34.2.67.23.56|5,2,6.6,4,4.12,3,5"],[4010,"8 4 14.5|abbccddeeffgghijkz|2030|06.5.1.56.17.3.01.56.01.56|2,3,13.4,4,10.9,3,11"],[4011,"8 4 14.5|abbccddeeffgghijkz|4107|5.12.7.67.4.12.5.4.67.12.0|0,2,0.5,5,1.10,7,6"],[4012,"8 4 11|abbccddeeffgghijkz|2066|34.34.01.2.01.23.57.0.3.12.3.0|5,7,5.7,6,3.11,5,10"],[4013,"8 4 15|abbccddeeffgghijkz|2073|34.7.4.2.45.6.12.0.34.0|2,1,4.5,0,13.9,1,0"],[4014,"8 4 13.5|abbccddeeffgghijkz|4183|5.56.34.67.4.56.01.3.12.04.15|6,2,13.7,5,5.10,6,10"],[4015,"8 4 12.5|abbccddeeffgghijkz|2145|0.7.2.23.45.01.2.67.12.4.56|1,2,1.3,4,6.10,0,3"],[4016,"8 4 13|abbccddeeffgghijkz|1054|4.5.45.2.45.06.34.67.4.5.12|4,6,4.9,7,11.10,7,5"],[4017,"8 4 14|abbccddeeffgghijkz|1035|23.1.5.1.0.56.23.56.03.2|5,1,11.6,6,10.9,7,3"],[4018,"8 4 14|abbccddeeffgghijkz|4131|07.0.6.01.45.0.2.06.12.7.12|4,1,4.5,4,0.10,4,6"],[4019,"8 4 12|abbccddeeffgghijkz|2122|1.0.7.67.45.3.6.12.45.36.1.45|4,1,1.8,7,13.11,0,5"],[4020,"8 4 13.5|abbccddeeffgghijkz|1224|34.23.3.5.24.5.34.7.1.7.23|2,7,11.7,1,4.10,4,6"],[4021,"8 4 13.5|abbccddeeffgghijkz|1025|12.16.4.23.4.1.34.5.23.07|2,7,3.7,2,10.9,1,1"],[4022,"8 4 12|abbccddeeffgghijkz|3126|5.01.12.12.67.4.1.47.01.3.67.23|5,5,0.6,3,13.11,1,5"],[4023,"8 4 12|abbccddeeffgghijkz|1031|4.0.7.24.7.2.3.45.0.2.4.2|3,3,13.8,5,11.11,0,0"],[4024,"8 4 12.5|abbccddeeffgghijkz|2132|0.7.6.56.34.7.5.1.67.5.67.3|4,6,4.8,0,1.11,6,6"],[4025,"8 4 13.5|abbccddeeffgghijkz|2076|06.23.1.7.56.13.0.12.56.3.0|0,3,10.3,2,3.10,5,4"],[4026,"8 4 13.5|abccdeeffgghijklnz|1033|4.56.2.2.45.7.6.3.56.34|7,7,1.8,3,0.9,5,6"],[4027,"8 4 13.5|abbccddeeffgghijkz|3171|4.3.56.7.45.67.1.45.01.46.12|5,4,11.8,3,3.10,7,10"],[4028,"8 4 14.5|abbccddeeffgghijkz|2147|5.2.5.45.0.7.0.4.12.34|2,6,5.5,4,13.9,0,3"],[4029,"8 4 12|abbccddeeffgghijkz|1006|67.12.3.5.1.56.7.3.4.01.35.46|6,6,6.7,1,13.11,2,1"],[4030,"8 4 14|abbccddeeffgghijkz|2037|23.3.4.1.45.1.7.34.67.45|6,2,4.8,4,0.9,7,10"],[4031,"8 4 11.5|abbccddeeffgghijkz|1134|2.01.4.5.34.5.34.01.4.7.0.4.12|0,6,11.2,0,5.12,5,1"]]];
+
+// <kjerne>
+// Lassene kyrne slipper. Radene ovenfra og ned, bit 0 er lengst til venstre. Ingen har fire ruter: de sju brikkene med fire hører til et annet spill.
+// z er tynn møkk: like mange dråper som tallet sier, og de renner ned i hullene
+const FORM={a:[1],b:[3],c:[1,1],d:[7],e:[1,1,1],f:[1,3],g:[3,1],h:[1,3,3],i:[3,3,1],j:[3,7],k:[7,3],l:[5,7],m:[7,5],n:[1,1,7],o:[7,1,1],p:[2,7,2],q:[7,2,2],s:[1,3,6],t:[3,2,6],z:3};
+const vid=r=>32-Math.clz32(r.reduce((a,b)=>a|b,0)),speil=(r,w=vid(r))=>r.map(m=>{let u=0;for(let i=0;i<w;i++)if(m>>i&1)u|=1<<w-1-i;return u});
+// Rekka med lass er den samme for alle som tar oppgaven. Posen blandes på nytt når den er tom, så ingen må vente lenge på et lite lass. Stor bokstav betyr at kua er snudd
+function rekke(pose,fro){
+  let a=fro|0;const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},l=[];
+  return i=>{while(l.length<=i){const p=[...pose];for(let k=p.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[p[k],p[j]]=[p[j],p[k]]}for(const f of p)l.push(R()<.5&&f!=='z'&&speil(FORM[f]).join()!==FORM[f].join()?f.toUpperCase():f)}return l[i]};
+}
+const former={};for(const f in FORM)if(f!=='z'){former[f]=FORM[f];former[f.toUpperCase()]=speil(FORM[f])}
+const breidd=f=>f==='z'?1:vid(former[f]);
+// Slipper lasset f med venstre kant i kolonne k. rad er radene i kjelleren ovenfra, som biter. Gir rutene som blir fylt, vegen til hver dråpe, og om det kom opp gjennom gulvet
+function fall(rad,W,f,k){
+  const H=rad.length,ut=[]; // rader under vinduet har aldri hull rett under hullet i raden over, så ingenting faller ned dit spilleren ikke ser
+  if(f==='z'){const r=[...rad],tom=(y,x)=>x>=0&&x<W&&y<H&&!(r[y]>>x&1);
+    const stig=[];for(let n=0;n<FORM.z;n++){let y=-1,x=k;if(!tom(0,x))return{ut,stig,over:true};const v=[[-1,k]];
+      for(;;){while(tom(y+1,x))y++;v.push([y,x]);let b=0;for(let d=1;d<W&&!b;d++)for(const s of[-1,1]){let fri=true;for(let e=1;e<=d&&fri;e++)fri=tom(y,x+s*e);if(fri&&tom(y+1,x+s*d)){b=s*d;break}}if(!b)break;x+=b;v.push([y,x])}
+      r[y]|=1<<x;ut.push([y,x]);stig.push(v)}
+    return{ut,stig,over:false}}
+  const s=former[f],h=s.length;let y=-h;
+  for(;;){let ok=y+h<H;for(let i=0;ok&&i<h;i++){const q=y+1+i;if(q>=0&&rad[q]&s[i]<<k)ok=false}if(!ok)break;y++}
+  for(let i=0;i<h;i++)for(let x=0;x<W;x++)if(s[i]<<k>>x&1)ut.push([y+i,x]);
+  return{ut,over:y<0};
+}
+// Fyller rutene og pumper ut de fulle radene. rad kan være lengre enn de H radene som synes: kjelleren er djup, og nye rader stiger opp nedenfra når noe er pumpet ut.
+// fulle er radnumrene før pumpinga, og flytt(y) gir den nye plassen til rad y
+function pump(rad,W,H,ut){
+  const alt=(1<<W)-1,r=[...rad];for(const[y,x]of ut)r[y]|=1<<x;const fulle=[];r.forEach((m,y)=>{if(m===alt)fulle.push(y)});
+  const att=r.filter(m=>m!==alt),inn=Math.max(0,H-att.length);for(let i=0;i<inn;i++)att.unshift(0);
+  return{rad:att,fulle,flytt:y=>y-fulle.filter(q=>q<y).length+inn};
+}
+// </kjerne>
+// Setter opp kjelleren fra teksten i lista
+function lesBrett(t){const[m,pose,fro,hol,ting]=t.split('|'),[W,syn,T]=m.split(' ').map(Number),H=W+1,alt=(1<<W)-1,rader=hol.split('.').map(r=>[...r].reduce((a,k)=>a&~(1<<+k),alt));
+  return{W,H,T,pose,fro:+fro,rad:[...Array(H-syn).fill(0),...rader],ting:ting.split('.').map(q=>{const[r,k,s]=q.split(',').map(Number);return[H-syn+r,k,s]}),R:rader.length}}
+
+const F=Spel({id:'mokk',mappe:'mokkakjellaren',namn:'Møkkakjellaren',v:1,dagNamn:'Dagens møkk',same:'den same kjellaren',styrkar:['Kalv','Kvige','Okse','Livsfarleg'],liste:LISTE,dag:DAG,par:0,
+  oppskrift:'Dra ei ku dit møkka skal, og slepp. Full rad blir pumpa ut. Finn gebisset!',knappar:[{id:'pause',oppe:true,namn:'Pause',t:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z" fill="currentColor"/></svg>',fn:()=>F.pause(),av:()=>F.stopp()}],opning:()=>opning(),
+  start:['','','',''],
+  attende:'Kyrne har halde seg medan du var borte. Det set dei ikkje pris på.',urort:'Ingen har gjort noko enno. Det kjem.',sikker:'Då kjem all møkka attende. Klokka går vidare.',
+  reglar:'Kyrne har vindauge i magen, så du ser kva som er på veg. Dra ei ku dit møkka skal falle, og slepp. Du kan òg trykkje rett i kjellaren, så spring den valde kua dit. Trykk på ei ku for å velje ho, og ein gong til for å snu ho. Når ringen rundt vindauget er tom, kan ho ikkje vente lenger. Fulle rader blir pumpa ut på jordet framfor hyttene. Finn alt som er mista, før kjellaren er full. På tastatur vel du ku med 1, 2 og 3, flyttar med piltastane, snur med pil opp og slepper med mellomrom. P er pause.',
+  bokTekst:'Hytteforeininga på det eine omslaget har klaga på lukta.',fot:'Ingen kyr måtte halde seg lenger enn dei ville.',attendeKnapp:'Tilbake til fjøset',iMorgon:'Ny møkk i morgon.',ovKnapp:'Øv på fleire kjellarar',nesteKnapp:'Neste kjellar',
+  bokwin:['Kjellaren er tom. Lukta sit i.','Kjellaren er tom. No vil hytteforeininga melde seg ut av Noreg.','Kjellaren er tom. Dei er framleis usamde om kven som eig møkka.'],
+  lag(def,s,st){DEF=def;B=lesBrett(def[1]);NY=rekke(B.pose,B.fro);n0=B.ting.length;B.pumpa=0;vald=0;
+    if(st){B.rad=[...st.r];B.ting=st.y.map(q=>[...q]);B.i=st.i;B.pumpa=st.p;vald=st.v;B.kyr=st.k.map(([f,snu,t])=>({f,snu:!!snu,t}))}else{B.i=3;B.kyr=[0,1,2].map(i=>({f:NY(i),snu:i===2,t:B.T*[1,1.35,1.7][i]}))}
+    B.kyr.forEach(k=>Object.assign(k,{mage:1,lette:0,pos:null}));R=B.rad.map((m,y)=>Array.from({length:B.W},(_,k)=>m>>k&1?{g:Math.random(),ny:-9,t:0}:0));A=null;sikte=null;drag=null;sky=[];sprut=[];spreie=boble=-9;rop=null;traktor=null;siTil=0;sett=0},
+  tilstand:()=>({r:B.rad,y:B.ting,k:B.kyr.map(k=>[k.f,k.snu?1:0,Math.round(k.t*10)/10]),i:B.i,p:B.pumpa,v:vald}),ferdig:()=>!B.ting.length,
+  stat:()=>{const a=attRad(),dag=F.G.mode==='day';return[a?a===1?'1 rad att':a+(dag?' rader':' rader att'):'Tomt',`${n0-B.ting.length} av ${n0}${dag?'':' ting'}`]}, // dagens har styrken i tillegg, så der er det trangt om plassen
+  plan:w=>plan(w),teikn:()=>{maal();vekk()},
+  vunne(){const n=F.G.n,l=funne();return{t:n0>1?'Alt er funne!':TING[lesBrett(DEF[1]).ting[0][2]][2].split('.')[0]+'!',p:`Kyrne gjekk på do ${n} gonger, og ${B.pumpa} ${B.pumpa===1?'rad':'rader'} ligg på jordet. Alle hyttene er til sals.`,del:`Fann ${ramse(l)} etter ${n} kuruker`,bilde:kopi()}}});
+
+// ---------- Tilstand. B er kjelleren, R er de samme radene slik de tegnes, og A er animasjonen som går ----------
+let B,DEF,NY,R=[],A=null,vald=0,sikte=null,drag=null,n0=1,sky=[],sprut=[],spreie=-9,rop=null,boble=-9,traktor=null,siTil=0,sett=0,full=0,tast=false;
+const ramse=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' og '+l.at(-1);
+const funne=()=>lesBrett(DEF[1]).ting.map(q=>TING[q[2]][0]);
+const attRad=()=>B.ting.length?Math.max(...B.ting.map(q=>q[0]))+1-B.rad.findIndex(m=>m):0;
+function opning(){if(F.G.mode==='day')return`Finn ${ramse(B.ting.map(q=>TING[q[2]][0]))}.`;if(F.s===0&&F.G.i===1)return'Trykk på ei ku for å velje ho. Trykk ein gong til, så snur ho seg.';if(F.s===0&&F.G.i===2)return'Når ringen i magen er tom, kan ikkje kua vente lenger.';
+  const t=B.ting.map(q=>TING[q[2]]);const l=`Her nede ligg ${ramse(t.map(q=>q[0]))}.`;return t.length===1?t[0][1]:l.length<52?l+' Finn alt saman.':l}
+const spelar=()=>!F.stopp()&&!document.hidden&&!document.querySelector('dialog[open]');
+// En vits får stå i to sekunder før den neste tar plassen, så spilleren rekker å lese den
+function si(t,viktig){const n=performance.now();if(n<siTil&&!viktig)return;F.say(t);siTil=n+(viktig?2800:2000)}
+const heim=(i,f)=>Math.max(0,Math.min(B.W-breidd(f),Math.round((i+.5)*B.W/3-breidd(f)/2)));
+
+// ---------- Trekk ----------
+function velg(i){if(vald===i)return;vald=i;F.tone(i===1?150:175,i===1?120:140,.2,'sawtooth',.045)}
+function snu(i){const k=B.kyr[i];k.snu=!k.snu;if(k.f!=='z'){const f=k.f===k.f.toUpperCase()?k.f.toLowerCase():k.f.toUpperCase();if(former[f].join()!==former[k.f].join())k.f=f}F.tone(320,420,.07,'triangle',.08)}
+// Kua i slipper i kolonne k. nodd: hun kunne ikke vente
+function slepp(i,k,nodd){
+  const ku=B.kyr[i],f=ku.f,r=fall(B.rad,B.W,f,k),t=performance.now()/1000;
+  ku.lette=1;ku.pos??=0;ku.pos=X+(k+breidd(f)/2)*c;F.tone(f==='z'?420:190,f==='z'?160:62,f==='z'?.3:.16,'sine',.17);if(former[f]&&r.ut.length>3)F.tone(92,58,.26,'sawtooth',.05);
+  if(r.over){A=null;for(const[y,x]of r.ut)if(y>=0)R[y][x]={g:Math.random(),ny:t,t:1};full=t;vekk();return F.tapt('Kjellaren er full!',`${nodd?NAMN[i]+' kunne ikkje vente, og n':'N'}o kjem det opp gjennom golvet. Kyrne ser på deg.`,'Prøv att','Dei her luktar betre')}
+  const p=pump(B.rad,B.W,B.H,r.ut),gml=R.map(q=>q.slice());for(const[y,x]of r.ut)gml[y][x]={g:Math.random(),ny:t,t:f==='z'?2:1};
+  R=gml.filter((_,y)=>!p.fulle.includes(y));while(R.length<p.rad.length)R.unshift(Array(B.W).fill(0));
+  const djup=Math.max(...r.ut.map(q=>q[0])),f1=F.calm?.01:f==='z'?.34:.07+.02*djup,n=p.fulle.length;A={t,f:f1,s:n?F.calm?.01:.3:0,m:n?F.calm?.01:.15:0,gml,fulle:p.fulle,flytt:p.flytt,lass:f,k,ut:r.ut,stig:r.stig,ting:B.ting};
+  setTimeout(()=>{F.tone(120,70,.09,'triangle',.16);if(n){F.tone(110,480,.36,'sawtooth',.045,.04);F.tone(200,820,.36,'sine',.06,.04)}},f1*1000);
+  const gjekk=B.ting.filter(q=>p.fulle.includes(q[0]));B.rad=p.rad;B.ting=B.ting.filter(q=>!p.fulle.includes(q[0])).map(([y,x,s])=>[p.flytt(y),x,s]);B.pumpa+=n;
+  ku.f=NY(B.i++);ku.t=B.T;ku.mage=F.calm?1:0;ku.snu=ku.f!=='z'&&ku.f!==ku.f.toLowerCase()?!ku.snu:ku.snu;
+  if(i===vald){let b=0;B.kyr.forEach((q,j)=>{if(q.t<B.kyr[b].t)b=j});vald=b}
+  if(gjekk.length){si(TING[gjekk.at(-1)[2]][2],true);sky.push(...gjekk.map((q,j)=>({t:t+f1+j*.25,x:X+(q[1]+.5)*c,y:Y+(q[0]+.5)*c,s:q[2]})));F.tone(880,860,.4,'triangle',.1,f1+.1);F.tone(1318,1300,.4,'sine',.07,f1+.22)}
+  else if(n>1)si(F.pick(n>2?'tre':'to',n>2?TRE:TO),true);else if(nodd)si(F.pick('kneip',KNEIP).replace('#',NAMN[i]),true);else if(n&&Math.random()<.6)si(F.pick('klage',KLAGE));else if(ku.f==='z'&&!sett){sett=1;si(TYNN.replace('#',NAMN[i]),true)}
+  if(n){spreie=t+f1+.35;rop={t:spreie+.25,s:F.pick('rop',ROP),h:Math.floor(Math.random()*3)};boble=t+f1+.1}
+  sikte=null;F.trekk(1,F.calm?300:2300);vekk();
+}
+// Tida går. Kua som har minst tid att, slepp først
+function tikk(dt){for(const k of B.kyr){const f=k.t;k.t-=dt;if(f>B.T*.25&&k.t<=B.T*.25)F.tone(135,205,.34,'sawtooth',.055)}
+  const l=B.kyr.map((k,i)=>[k.t,i]).filter(q=>q[0]<=0).sort((a,b)=>a[0]-b[0]);for(const[,i]of l){if(!spelar())return;const k=B.kyr[i],mi=sikte&&sikte.i===i?sikte.k:heim(i,k.f);if(drag?.i===i){drag=null}slepp(i,mi,true)}}
+
+// ---------- Mål og bilder ----------
+const L=F.lerret('Fjøset med tre kyr over møkkakjellaren. Vel ku med 1, 2 og 3, flytt med piltastane, snu med pil opp og slepp med mellomrom.'),x=L.x;L.c.style.touchAction='none';L.c.style.cursor='pointer';
+let W=360,c=40,X=10,Y=170,S=1,sH=50,bH=100,gH=16,hoyde=560,bileta={};
+function plan(w){W=w;const rom=Math.max(430,innerHeight-(innerHeight<740?112:168));S=Math.min(w/3/123,1.5,rom*.2/98);sH=Math.round(Math.max(44,Math.min(82,w*.14,rom*.1)));bH=Math.round(99*S+3);gH=Math.round(9*S+8);
+  c=Math.floor(Math.min((w-38)/B.W,(rom-sH-bH-gH-6)/(B.H+.3),66));X=Math.round((w-16-c*B.W)/2);Y=sH+bH+gH;hoyde=Y+Math.round(c*(B.H+.3))+6;L.set(w,hoyde);bileta={};for(const k of B.kyr)k.pos=null}
+function bilde(namn,b,h,fn){let s=bileta[namn];if(!s){const p=Math.min(3,devicePixelRatio||1);s=document.createElement('canvas');s.width=Math.ceil(b*p);s.height=Math.ceil(h*p);const q=s.getContext('2d');q.scale(s.width/b,s.height/h);fn(q);bileta[namn]=s}return s}
+const INK='#2b1710',el=(q,a,b,r,s=r,v=0)=>{q.beginPath();q.ellipse(a,b,r,s,v,0,7)},strek=(q,f,l,...p)=>{q.strokeStyle=f;q.lineWidth=l;q.beginPath();q.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)q.lineTo(p[i],p[i+1]);q.stroke()};
+const blott=t=>1-(1-t)**3,mjuk=t=>t*t*(3-2*t),klem=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+
+// Møkk: ruter som henger sammen, flyter i hverandre. har(y,k) sier om ruta er full
+function klatt(q,ruter,har,X0,Y0,c,farge,ut=0){
+  const r=c*.34,o=.6;q.fillStyle=farge;q.beginPath();
+  for(const[y,k]of ruter){const n=har(y-1,k),s=har(y+1,k),v=har(y,k-1),h=har(y,k+1),i=c*.035-ut,a=X0+k*c+(v?-o:i),b=Y0+y*c+(n?-o:i),u=X0+(k+1)*c+(h?o:-i),w=Y0+(y+1)*c+(s?o:-i);
+    q.roundRect(a,b,u-a,w-b,[n||v?0:r,n||h?0:r,s||h?0:r,s||v?0:r])}
+  q.fill();
+  // møkka flyter litt ut i krokene
+  const f=c*.17+ut,j=c*.035-ut;q.beginPath();for(const[y,k]of ruter)for(const[dy,dk]of[[1,1],[1,-1],[-1,1],[-1,-1]])if(har(y+dy,k)&&har(y+dy,k+dk)&&!har(y,k+dk)){const a=X0+(k+(dk>0?1:0))*c-dk*j,b=Y0+(y+(dy>0?1:0))*c+dy*j;q.moveTo(a,b-dy*f);q.quadraticCurveTo(a,b,a+dk*f,b);q.lineTo(a-dk*2,b+dy*2);q.closePath()}
+  q.fill();
+}
+function pynt(q,ruter,har,X0,Y0,c,lys,mork){
+  q.lineCap='round';q.strokeStyle=lys;q.lineWidth=Math.max(1.5,c*.07);q.beginPath();for(const[y,k]of ruter)if(!har(y-1,k)){const v=har(y,k-1)&&!har(y-1,k-1),h=har(y,k+1)&&!har(y-1,k+1);q.moveTo(X0+(k+(v?0:.3))*c,Y0+(y+.13)*c);q.lineTo(X0+(k+(h?1:.62))*c,Y0+(y+.13)*c)}q.stroke();
+  q.strokeStyle=mork;q.beginPath();for(const[y,k]of ruter)if(!har(y+1,k)){const v=har(y,k-1),h=har(y,k+1);q.moveTo(X0+(k+(v?0:.32))*c,Y0+(y+.91)*c);q.lineTo(X0+(k+(h?1:.68))*c,Y0+(y+.91)*c)}q.stroke();
+}
+const FARGE=[['#4b311b','#6d4c2c','#38230f'],['#6b451d','#94672f','#4c2f10'],['#6f661b','#9b9130','#4f4810']]; // gammel, fersk og tynn møkk
+
+// Tingene, tegnet i en rute på 24 ganger 24
+const IKON=[
+ q=>{q.fillStyle='#e8737f';q.beginPath();q.roundRect(3,5,18,6,3);q.roundRect(3,14,18,6,3);q.fill();q.fillStyle='#fff';for(let i=0;i<5;i++){q.beginPath();q.roundRect(4.2+i*3.2,9,2.8,3,.8);q.roundRect(4.2+i*3.2,12.8,2.8,3,.8);q.fill();q.strokeStyle='#8a5a5a';q.lineWidth=.5;q.stroke()}},
+ q=>{q.strokeStyle='#8a5a00';q.lineWidth=4.4;el(q,12,14.5,6);q.stroke();q.strokeStyle='#ffc928';q.lineWidth=2.8;q.stroke();q.fillStyle='#bfefff';q.strokeStyle='#2a6a86';q.lineWidth=1;q.beginPath();q.moveTo(12,9);q.lineTo(8,4.6);q.lineTo(10,2.2);q.lineTo(14,2.2);q.lineTo(16,4.6);q.closePath();q.fill();q.stroke()},
+ q=>{q.fillStyle='#c9281c';q.beginPath();q.roundRect(2.5,7,9,10,3);q.fill();q.fillStyle='#fff3dc';el(q,6,12,1.6);q.fill();q.fillStyle='#8d959c';q.fillRect(11,10.4,10.5,3.4);q.fillRect(15,13,2,2.8);q.fillRect(18.6,13,2,3.6)},
+ q=>{q.fillStyle='#22282f';q.beginPath();q.roundRect(6,2,12,20,2.6);q.fill();q.fillStyle='#7fd0f0';q.fillRect(7.6,4.6,8.8,12.6);q.fillStyle='#fff';el(q,12,19.6,1.1);q.fill();q.fillStyle='#c9281c';el(q,17.4,4,3.6);q.fill();q.fillStyle='#fff';q.fillRect(16.9,2,1.2,2.6);q.fillRect(16.9,5.2,1.2,1.1)},
+ q=>{q.fillStyle='#1f6a3a';q.beginPath();q.moveTo(7,2);q.lineTo(14.6,2);q.lineTo(14.6,13);q.quadraticCurveTo(21.5,14,21.5,18.5);q.lineTo(21.5,20);q.lineTo(7,20);q.closePath();q.fill();q.fillStyle='#103d20';q.fillRect(6.4,19.4,15.6,2.4);q.fillStyle='#f4e27a';q.fillRect(7,4.4,7.6,2)},
+ q=>{q.strokeStyle='#22282f';q.lineWidth=2;q.fillStyle='rgba(170,220,240,.8)';for(const a of[6.4,17.6]){el(q,a,13,4.6,4.4);q.fill();q.stroke()}q.beginPath();q.moveTo(10.8,12);q.quadraticCurveTo(12,10.4,13.2,12);q.moveTo(2,12);q.lineTo(3.4,7);q.moveTo(22,12);q.lineTo(20.6,7);q.stroke()},
+ q=>{q.fillStyle='#fff6d8';q.strokeStyle='#8a6a30';q.lineWidth=1;q.beginPath();q.roundRect(4,2.5,16,19,1.5);q.fill();q.stroke();q.strokeStyle='#6b5a3a';q.beginPath();for(const b of[7,10,13]){q.moveTo(7,b);q.lineTo(17,b)}q.stroke();q.fillStyle='#c9281c';el(q,15.6,17.4,2.8);q.fill()},
+ q=>{q.strokeStyle='#b57d4f';q.lineWidth=4;q.beginPath();q.arc(11,10,6.4,-2.6,1.2);q.quadraticCurveTo(12,18,10,21);q.stroke();q.fillStyle='#8a6242';el(q,10,11.4,3.6,4.6);q.fill();q.fillStyle='#e9eef0';el(q,10,12,2,2.8);q.fill()},
+ q=>{q.fillStyle='#2b3138';q.beginPath();q.roundRect(7,1.6,10,21,3);q.fill();q.fillStyle='#e0402f';el(q,12,5.4,1.7);q.fill();q.fillStyle='#f2f2ea';for(let i=0;i<9;i++){el(q,9.3+i%3*2.7,9.8+Math.floor(i/3)*3.2,.95);q.fill()}},
+ q=>{q.save();q.translate(12,12);q.rotate(-.7);q.fillStyle='#8a5526';q.fillRect(-11.6,-1.4,23.2,2.8);q.fillStyle='#e0ab66';q.beginPath();q.roundRect(-7.6,-3.8,15.2,7.6,2);q.fill();q.strokeStyle='#a87436';q.lineWidth=.8;for(const a of[-4,-1.4,1.4,4]){q.beginPath();q.moveTo(a,-3.4);q.lineTo(a,3.4);q.stroke()}q.restore()},
+ q=>{q.fillStyle='#dfe6ea';q.strokeStyle='#6a757c';q.lineWidth=.9;el(q,12,10.6,7.6);q.fill();q.stroke();q.fillStyle='#f4c22e';for(let i=0;i<6;i++){el(q,12+Math.cos(i*1.047)*5,10.6+Math.sin(i*1.047)*5,1.3);q.fill()}q.fillStyle='#c9281c';el(q,12,10.6,2);q.fill();q.fillStyle='#f4c22e';for(const a of[7.4,12,16.6]){el(q,a,20,1.6,2.2);q.fill()}},
+ q=>{q.fillStyle='#b3231a';q.fillRect(2,5,5,14);q.fillRect(17,5,5,14);q.fillStyle='#f4efe2';for(let i=0;i<5;i++)q.fillRect(7+i*2,5.6+(i%2)*.8,2,12.8);q.strokeStyle='#4a2018';q.lineWidth=.8;for(let i=0;i<=5;i++){q.beginPath();q.moveTo(7+i*2,5.6);q.lineTo(7+i*2,18.4);q.stroke()}q.fillStyle='#fff';for(const b of[7.4,10.2,13,15.8]){q.fillRect(18.6,b,3,1.8);el(q,4.4,b+.9,.9);q.fill()}},
+ q=>{q.strokeStyle='#8a5a00';q.lineWidth=1.2;q.fillStyle='#f4c22e';el(q,12,3.6,2);q.stroke();el(q,12,13.6,8);q.fill();q.stroke();q.fillStyle='#fffbea';el(q,12,13.6,5.8);q.fill();q.strokeStyle='#22282f';q.lineWidth=1.3;q.beginPath();q.moveTo(12,9.8);q.lineTo(12,13.6);q.lineTo(15,15.2);q.stroke()},
+ q=>{q.save();q.translate(12,12);q.rotate(.7);q.fillStyle='#dfe6ea';q.strokeStyle='#6a757c';q.lineWidth=1;el(q,0,-6.4,3.8,5);q.fill();q.stroke();q.beginPath();q.roundRect(-1.1,-1.8,2.2,12.4,1.1);q.fill();q.stroke();q.restore()},
+ q=>{q.fillStyle='#fffdf2';q.strokeStyle='#5a6068';q.lineWidth=1;q.beginPath();q.roundRect(4,3,16,18,1);q.fill();q.stroke();q.fillStyle='#5a6068';for(const b of[7,11,15]){q.strokeRect(6.4,b,2.6,2.6);q.fillRect(11,b+.9,6.4,1)}q.strokeStyle='#c9281c';q.lineWidth=1.6;q.beginPath();q.moveTo(6,12);q.lineTo(7.6,14);q.lineTo(10.4,9.4);q.stroke()},
+ q=>{q.fillStyle='#ffe15a';q.strokeStyle='#8a6a00';q.lineWidth=1;q.beginPath();q.roundRect(3,5,18,14,1.6);q.fill();q.stroke();q.fillStyle='#c9281c';for(let i=0;i<7;i++){el(q,6.4+i%4*3.7+(i>3?1.8:0),9.6+(i>3?4.8:0),1.35);q.fill()}},
+ q=>{q.fillStyle='#17191d';el(q,12,17,10,3.4);q.fill();q.beginPath();q.moveTo(6,16.6);q.lineTo(6.6,8);q.quadraticCurveTo(12,4.6,17.4,8);q.lineTo(18,16.6);q.closePath();q.fill();q.fillStyle='#6a2b86';q.fillRect(6.2,13,11.6,2.4)}];
+function ting(q,s,a,b,r,blink=0){q.save();q.fillStyle='rgba(30,14,4,.45)';el(q,a,b+r*.08,r*1.06);q.fill();q.fillStyle='#fff3cf';el(q,a,b,r);q.fill();q.strokeStyle='#ffc928';q.lineWidth=r*.16;q.stroke();const m=r*1.42/24;q.translate(a-12*m,b-12*m);q.scale(m,m);q.lineCap=q.lineJoin='round';IKON[s](q);q.restore();
+  if(blink>0){q.fillStyle='#fff';const u=r*.42*blink;q.beginPath();q.moveTo(a+r*.62,b-r*.7-u);for(const[p,w]of[[.22,-.22],[1,0],[.22,.22],[0,1],[-.22,.22],[-1,0],[-.22,-.22]])q.lineTo(a+r*.62+p*u,b-r*.7+w*u);q.closePath();q.fill()}}
+
+// Kyrne, sett fra siden med hodet mot høyre. (0,0) er på gulvet rett under vinduet i magen.
+// o: snu, hale (0 henger, 1 rett opp), press (0 til 1), lette (1 rett etter), t (tid), form, mage (hvor full), brok (del av tida som er igjen), valt
+const DRAKT=[{f:'#a54821',m:'#7d3316',v:'#fff6e8',b:'#ffd04a'},{f:'#33302f',m:'#1f1c1c',v:'#fff6e8',b:'#e8502f'},{f:'#c9ccc8',m:'#9ea39f',v:'#fffdf6',b:'#5aa7d8'}];
+function ku(q,n,o){
+  const D=DRAKT[n],t=o.t||0,p=o.press||0,le=o.lette||0,rist=p>0?Math.sin(t*46)*p*1.5:0,svai=Math.sin(t*1.6+n*2)*.8;
+  q.save();if(o.snu)q.scale(-1,1);q.lineCap=q.lineJoin='round';q.translate(rist,0);
+  q.fillStyle='rgba(40,20,10,.22)';el(q,3,-1,46,5);q.fill();
+  const huk=le>0?Math.sin(Math.min(1,le)*Math.PI)*5:p*1.6; // hun setter seg litt ned når det går
+  // hale
+  const h=klem(o.hale||0),a=-33,b=-58+huk,u=h<.5?mjuk(h*2)*.5:.5+mjuk((h-.5)*2)*.5,ex=a-9-u*9+svai*(1-u)*2,ey=b+36-u*66,cx=a-13-u*3,cy=b+6-u*10;
+  for(const[f,l]of[[INK,6.6],[D.f,3.6]]){q.strokeStyle=f;q.lineWidth=l;q.beginPath();q.moveTo(a,b);q.quadraticCurveTo(cx,cy,ex,ey);q.stroke()}q.fillStyle=INK;el(q,ex-u*2,ey+(u>.5?-4:4),4.2,7.4,u*.5);q.fill();
+  // bein
+  const bein=(k,f)=>{q.fillStyle=INK;q.fillRect(k-5.2,-26,10.4,26);q.fillStyle=f;q.fillRect(k-3.4,-26,6.8,21);q.fillStyle='#4a3a30';q.fillRect(k-3.4,-6,6.8,4.4)};bein(-18+p*3,D.m);bein(17-p*2,D.m);
+  // jur
+  q.fillStyle=INK;el(q,-13,-13+huk,12.6,8.4);q.fill();q.fillStyle='#f3a6a8';el(q,-13,-13.6+huk,10.6,6.6);q.fill();q.fillStyle='#e58a90';for(const k of[-19,-13,-7]){q.beginPath();q.roundRect(k-1.5,-9+huk,3,5.4,1.4);q.fill()}
+  bein(-28,D.f);bein(27,D.f);
+  // kropp
+  q.save();q.translate(0,huk);const kropp=()=>{q.beginPath();q.moveTo(-35,-56);q.quadraticCurveTo(-37,-67,-25,-67);q.lineTo(20,-65);q.quadraticCurveTo(35,-65,35,-50);q.lineTo(34,-34);q.quadraticCurveTo(31,-17,12,-15);q.quadraticCurveTo(-8,-10,-25,-16);q.quadraticCurveTo(-36,-20,-36,-36);q.closePath()};
+  kropp();q.fillStyle=D.f;q.fill();q.save();q.clip();q.fillStyle=D.v;if(n===0){el(q,-37,-30,13,20,.3);q.fill();el(q,14,-68,15,12);q.fill();el(q,32,-22,16,12);q.fill()}else if(n===1){el(q,0,-13,44,8);q.fill();el(q,-36,-62,9,8);q.fill()}else{el(q,-2,-69,40,10);q.fill();q.fillStyle='#5b5f5e';for(const[k,l,r]of[[-30,-50,3],[-31,-28,2.2],[28,-54,2.6],[30,-30,3.2],[-26,-22,2],[25,-24,2]]){el(q,k,l,r);q.fill()}}q.restore();
+  kropp();q.strokeStyle=INK;q.lineWidth=2.8;q.stroke();q.restore();
+  // hals og hode
+  const hx=46+p*1.5,hy=-62+svai*.6+huk*.5+(le>0?-3*Math.sin(Math.min(1,le)*Math.PI):0)-p*3;strek(q,INK,25,27,-50+huk,hx-4,hy+4);strek(q,D.f,19.6,27,-50+huk,hx-4,hy+4);
+  strek(q,'#b3231a',4.2,28,-61+huk,39,-41+huk);q.fillStyle=INK;el(q,38.6,-37+huk,6);q.fill();q.fillStyle=D.b;el(q,38.6,-37.4+huk,4.4);q.fill();q.fillStyle=INK;el(q,38.6,-34.4+huk,1.2);q.fill();
+  for(const s of[-1,1]){q.fillStyle=n===1?D.f:n===2?'#4d5150':D.f;el(q,hx+s*15.6,hy-10-p*2,8.6,4.4,s*(.35-p*.5));q.fill();q.strokeStyle=INK;q.lineWidth=2.2;q.stroke()}
+  for(const s of[-1,1]){q.strokeStyle=INK;q.lineWidth=5.2;q.beginPath();q.moveTo(hx+s*6,hy-13);q.quadraticCurveTo(hx+s*9,hy-17,hx+s*7.6,hy-21);q.stroke();q.strokeStyle='#f7ecd2';q.lineWidth=2.8;q.stroke()}
+  q.fillStyle=D.f;el(q,hx,hy,13,16);q.fill();q.strokeStyle=INK;q.lineWidth=2.6;q.stroke();
+  q.fillStyle=D.v;if(n===0){el(q,hx,hy-5,4.4,9.6);q.fill()}else if(n===1){q.beginPath();for(let i=0;i<10;i++){const r=i%2?2.4:5.4,v=-Math.PI/2+i*Math.PI/5;q.lineTo(hx+Math.cos(v)*r,hy-9+Math.sin(v)*r)}q.closePath();q.fill()}else{el(q,hx,hy-4,7,10);q.fill()}
+  q.fillStyle='#f3a6a8';el(q,hx,hy+10,11.4,8);q.fill();q.strokeStyle=INK;q.lineWidth=2.2;q.stroke();q.fillStyle='#8a3b42';for(const s of[-1,1]){el(q,hx+s*4.6,hy+7.6,1.7,2.1);q.fill()}
+  q.strokeStyle='#8a3b42';q.lineWidth=1.8;q.beginPath();if(p>.15){q.fillStyle='#8a3b42';el(q,hx,hy+13.2,2.4+p*1.2,1.4+p*1.6);q.fill()}else{q.arc(hx,hy+(le>0?9.6:11),le>0?5:3.4,.35,Math.PI-.35);q.stroke()}
+  for(const s of[-1,1]){const ox=hx+s*6.4,oy=hy-2.6;if(le>.15||!p&&t&&(t+n*1.7)%4.3<.13){q.strokeStyle=INK;q.lineWidth=2.2;q.beginPath();q.arc(ox,oy+1,3.2,Math.PI+.3,-.3);q.stroke()}else{q.fillStyle='#fff';el(q,ox,oy,4+p*1.1,4.4+p*1.8);q.fill();q.strokeStyle=INK;q.lineWidth=1.3;q.stroke();q.fillStyle='#17110e';el(q,ox+(p>.15?0:1),oy+(p>.15?-.6:.8),2.1-p*.5);q.fill()}}
+  if(p>0){q.save();q.translate(-11,-83);if(o.snu)q.scale(-1,1);q.rotate(-.06+Math.sin(t*20)*.05*p);q.font='400 15.5px "Alfa Slab One",Rockwell,Georgia,serif';q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=5;q.strokeStyle='#fff';const r=p>.6?'MØØØ!':p>.3?'Møø!':'Mø?';q.strokeText(r,0,0);q.fillStyle='#c4231a';q.fillText(r,0,0);q.restore()}
+  if(p>.15)for(const[i,s]of[[0,-1],[1,1]]){const v=(t*1.7+i*.5)%1;q.fillStyle=`rgba(120,200,240,${1-v})`;el(q,hx+s*(17+v*7),hy-16-v*9+v*v*16,2,3.2);q.fill()}
+  q.restore();
+  // vinduet i magen, aldri speilvendt av at kua snur, for lasset er alt snudd
+  q.save();q.translate(rist*(o.snu?-1:1),huk);const vx=-22,vy=-62,vb=44,vh=42;q.fillStyle=INK;q.beginPath();q.roundRect(vx-5,vy-5,vb+10,vh+10,17);q.fill();q.fillStyle='#8d969b';q.beginPath();q.roundRect(vx-3,vy-3,vb+6,vh+6,15);q.fill();q.fillStyle='#ffe9ae';q.beginPath();q.roundRect(vx+1.6,vy+1.6,vb-3.2,vh-3.2,11);q.fill();
+  // tida som er igjen, som en ring rundt vinduet
+  const br=klem(o.brok??1),om=2*(vb+vh+3)-8*13+2*Math.PI*13;q.strokeStyle=INK;q.lineWidth=5.4;q.beginPath();q.roundRect(vx-.6,vy-.6,vb+1.2,vh+1.2,13);q.stroke();if(br>0){q.strokeStyle=br>.5?'#6cc04a':br>.25?'#ffc21a':Math.sin(t*14)>0?'#ff4a2e':'#ffb09a';q.lineWidth=3.6;q.lineCap='butt';q.setLineDash([om*br,om]);q.lineDashOffset=0;q.stroke();q.setLineDash([])}
+  if(o.form&&o.mage>0){const m=o.mage<1?blott(o.mage):1,wob=1+Math.sin(t*(p?16:2.4)+n)*(p?.05:.015);q.save();q.translate(0,-41);
+    if(o.form==='z'){q.save();q.beginPath();q.roundRect(-20,-19,40,38,10);q.clip();const w=6-m*9,ruter='#6f661b';q.fillStyle=ruter;q.beginPath();q.moveTo(-22,w+4+Math.sin(t*5)*1.6);for(let i=-22;i<=22;i+=4)q.lineTo(i,w+4+Math.sin(t*5+i*.35)*1.8);q.lineTo(22,22);q.lineTo(-22,22);q.closePath();q.fill();q.fillStyle='#b8ad3c';for(let i=0;i<3;i++){const v=(t*.5+i*.37)%1;el(q,-11+i*11,17-v*14*m,1.6+i%2);q.fill()}q.restore();q.fillStyle='#6f661b';for(let i=0;i<3;i++){const dx=-10+i*10;q.beginPath();q.moveTo(dx,-15);q.quadraticCurveTo(dx+4.4,-8,dx,-6.4);q.quadraticCurveTo(dx-4.4,-8,dx,-15);q.fill()}}
+    else{const s=former[o.form],b=vid(s),r=[],e=12.2;s.forEach((mm,y)=>{for(let k=0;k<b;k++)if(mm>>k&1)r.push([y,k])});const har=(y,k)=>!!s[y]&&k>=0&&!!(s[y]>>k&1);q.scale(m*wob,m*(2-wob));klatt(q,r,har,-b*e/2,-s.length*e/2,e,FARGE[1][0]);pynt(q,r,har,-b*e/2,-s.length*e/2,e,FARGE[1][1],FARGE[1][2])}q.restore()}
+  q.fillStyle='rgba(255,255,255,.55)';q.beginPath();q.ellipse(vx+9,vy+7,5,2.2,-.5,0,7);q.fill();q.restore();
+}
+
+// Hyttefeltet over fjøset. Hyttene får salsplakat etter hvert som kjelleren blir tømt
+const HYTTER=[.09,.27,.45];
+function hytte(q,a,b,m,ljos){q.save();q.translate(a,b);q.scale(m,m);q.lineJoin='round';q.fillStyle='#5a3a22';q.strokeStyle=INK;q.lineWidth=2;q.fillRect(-17,-17,34,17);q.strokeRect(-17,-17,34,17);q.fillStyle='#7aa33c';q.beginPath();q.moveTo(-22,-15);q.lineTo(-4,-29);q.lineTo(22,-15);q.closePath();q.fill();q.stroke();q.fillStyle=ljos;q.fillRect(-3,-14,16,10);q.strokeRect(-3,-14,16,10);q.beginPath();q.moveTo(5,-14);q.lineTo(5,-4);q.stroke();q.fillStyle='#b3231a';q.fillRect(-14,-13,8,13);q.strokeRect(-14,-13,8,13);q.fillStyle='#8d8378';q.fillRect(10,-29,5,8);q.restore()}
+function folk(q,a,b,m,i,sint,t){q.save();q.translate(a,b-(sint?Math.abs(Math.sin(t*9+i))*3:0));q.scale(m,m);q.lineCap='round';q.strokeStyle=INK;q.lineWidth=2;q.beginPath();q.moveTo(-1.6,-4);q.lineTo(-2,0);q.moveTo(1.6,-4);q.lineTo(2,0);q.stroke();q.fillStyle=['#e8502f','#f5c63f','#4a9bd0'][i];q.beginPath();q.roundRect(-3.6,-12,7.2,9,2);q.fill();q.lineWidth=1.8;q.beginPath();if(sint){q.moveTo(-3,-10);q.lineTo(-7,-16-Math.sin(t*16)*1.4);q.moveTo(3,-10);q.lineTo(7,-16+Math.sin(t*16)*1.4)}else{q.moveTo(-3,-10);q.lineTo(-5,-5);q.moveTo(3,-10);q.lineTo(5,-6)}q.stroke();q.fillStyle='#f3c7a2';el(q,0,-15,3.4);q.fill();q.strokeStyle=INK;q.lineWidth=1;q.stroke();q.fillStyle=['#fff','#22282f','#b3231a'][i];q.beginPath();q.arc(0,-15.8,3.4,Math.PI,0);q.fill();q.restore()}
+function traktorn(q,a,b,m,venstre,t,rull){q.save();q.translate(a,b);q.scale(venstre?-m:m,m);q.lineJoin=q.lineCap='round';q.strokeStyle=INK;q.lineWidth=2;const hjul=(k,r)=>{q.fillStyle='#22201f';el(q,k,-r,r);q.fill();q.fillStyle='#f5c63f';el(q,k,-r,r*.45);q.fill();q.save();q.translate(k,-r);q.rotate(rull);q.fillStyle='#22201f';q.fillRect(-r*.4,-.8,r*.8,1.6);q.restore()};
+  // tankvogn bak, traktor foran
+  strek(q,INK,3,-10,-7,2,-7);q.fillStyle='#4c8a3a';q.beginPath();q.roundRect(-38,-20,28,13,6.5);q.fill();q.stroke();q.fillStyle='#fff3dc';q.font='700 7px Bitter,Georgia,serif';q.textAlign='center';q.textBaseline='middle';if(venstre){q.save();q.translate(-24,-13);q.scale(-1,1);q.fillText('MØKK',0,0);q.restore()}else q.fillText('MØKK',-24,-13);strek(q,INK,3,-38,-14,-42,-15);hjul(-24,5.4);
+  q.fillStyle='#c9281c';q.beginPath();q.roundRect(8,-15,16,8.4,2);q.fill();q.stroke();q.fillStyle='#bfe6f2';q.beginPath();q.moveTo(-1,-9);q.lineTo(1,-24);q.lineTo(11,-24);q.lineTo(13,-9);q.closePath();q.fill();q.stroke();strek(q,INK,2.4,19,-15,19,-21);if(t%.5<.25){q.fillStyle='rgba(60,60,60,.35)';el(q,18,-25,2.4);q.fill()}hjul(4,8);hjul(20,5);q.restore()}
+function grunn(){return bilde('grunn',W,hoyde,q=>{const r=F.rng(11),mb=sH*.78;
+  // hyttefeltet
+  let g=q.createLinearGradient(0,0,0,sH);g.addColorStop(0,'#8fcbe8');g.addColorStop(1,'#e3f3f7');q.fillStyle=g;q.fillRect(0,0,W,sH);
+  const fjell=(f,y0,h,n,s)=>{q.fillStyle=f;q.beginPath();q.moveTo(0,sH);for(let i=0;i<=n;i++)q.lineTo(W*i/n,y0-(i%2?h:0)*(.6+r()*.5));q.lineTo(W,sH);q.closePath();q.fill();if(s){q.fillStyle='#fff'}};fjell('#9fb9c6',sH*.62,sH*.5,7);fjell('#6f94a0',sH*.72,sH*.3,9);
+  q.fillStyle='#86b83e';q.beginPath();q.moveTo(0,sH*.74);q.quadraticCurveTo(W*.3,sH*.56,W*.62,sH*.72);q.quadraticCurveTo(W*.8,sH*.78,W,sH*.68);q.lineTo(W,sH);q.lineTo(0,sH);q.closePath();q.fill();q.strokeStyle='#6d9e2f';q.lineWidth=1.4;for(let i=0;i<W/7;i++){const a=r()*W,b=sH*(.8+r()*.18);q.beginPath();q.moveTo(a,b);q.lineTo(a+1.6,b-4);q.stroke()}
+  HYTTER.forEach((h,i)=>hytte(q,W*h,sH*(.84-i%2*.05),sH/50,'#ffe9a0'));
+  // fjøset
+  q.fillStyle='#ecd8ae';q.fillRect(0,sH,W,bH);q.strokeStyle='#d3b985';q.lineWidth=1.3;const pb=W/18;for(let i=1;i<18;i++){q.beginPath();q.moveTo(i*pb,sH);q.lineTo(i*pb,sH+bH);q.stroke()}q.fillStyle='#d9bf8c';for(let i=0;i<18;i++)if(r()<.5){el(q,(i+.3+r()*.4)*pb,sH+bH*(.12+r()*.3),1.6,2.4);q.fill()}
+  q.fillStyle='#8f2b20';q.fillRect(0,sH-3,W,7);q.fillStyle='#6b1d14';q.fillRect(0,sH+3,W,2);
+  for(const i of[1,2]){q.fillStyle='#8a6034';q.fillRect(W*i/3-3,sH+5,6,bH);q.fillStyle='#6b4722';q.fillRect(W*i/3+1.4,sH+5,1.6,bH)}
+  q.strokeStyle='#e3c04a';q.lineCap='round';q.lineWidth=2;for(let i=0;i<W/3;i++){const a=r()*W,b=sH+bH-1-r()*5;q.strokeStyle=['#e3c04a','#c9a233','#f0d676'][i%3];q.beginPath();q.moveTo(a,b);q.lineTo(a+(r()-.5)*13,b-r()*5);q.stroke()}
+  // kjelleren: steinmur
+  q.fillStyle='#5f7078';q.fillRect(0,Y-gH,W,hoyde);const mur=(a,b,u,v,F1,h)=>{q.save();q.beginPath();q.rect(a,b,u,v);q.clip();for(let y=b,j=0;y<b+v;y+=h,j++)for(let k=a-r()*h;k<a+u;){const l=h*(1.1+r()*1.2);q.fillStyle=F1[Math.floor(r()*F1.length)];q.beginPath();q.roundRect(k+1,y+1,l-2,h-2,h*.24);q.fill();k+=l}q.restore()};
+  const wb=c*B.W,hh=hoyde-Y;mur(0,Y-2,W,hh+2,['#71838b','#7b8d95','#697b83'],c*.56);q.fillStyle='#93a6ae';q.fillRect(X,Y,wb,hh);mur(X,Y,wb,hh,['#a9bbc2','#b3c4ca','#a1b4bb','#adbfc6'],c*.5);
+  q.strokeStyle='rgba(70,95,105,.28)';q.lineWidth=1.2;q.setLineDash([3,5]);for(let k=1;k<B.W;k++){q.beginPath();q.moveTo(X+k*c,Y);q.lineTo(X+k*c,hoyde);q.stroke()}q.setLineDash([]);
+  g=q.createLinearGradient(0,Y,0,Y+c*.8);g.addColorStop(0,'rgba(20,30,36,.42)');g.addColorStop(1,'rgba(20,30,36,0)');q.fillStyle=g;q.fillRect(X,Y,wb,c*.8);q.strokeStyle='#2f3c42';q.lineWidth=3;q.strokeRect(X-1.5,Y-6,wb+3,hh+20)})}
+// Gulvet ligger over kjelleren, så lassene kommer fram under det
+const golv=()=>bilde('golv',W,gH,q=>{q.fillStyle='#c4bdac';q.fillRect(0,0,W,gH);q.fillStyle='#ded8c8';q.fillRect(0,0,W,3);q.fillStyle='#8f8878';q.fillRect(0,gH-3,W,3)});
+
+// ---------- Tegning ----------
+let rame=0,forrige=0,sistT=0,ro=0;
+const ledig=(r,y,k)=>!(r[y]&&k>=0&&k<B.W&&r[y][k]);
+// Tegner radene i r fra og med y0 til y1. vis(y,k) sier om ruta skal med nå
+function haug(q,r,y0,y1,vis=()=>true){
+  const har=(y,k)=>y>=y0&&y<y1&&!ledig(r,y,k)&&vis(y,k),slag=[[],[],[]];for(let y=y0;y<y1;y++)for(let k=0;k<B.W;k++)if(har(y,k))slag[r[y][k].t].push([y,k]);
+  slag.forEach((l,s)=>{if(!l.length)return;const[f,lys,mork]=FARGE[s];klatt(q,l,har,X,Y,c,f);pynt(q,l,har,X,Y,c,lys,mork);
+    q.lineWidth=Math.max(1.4,c*.05);q.lineCap='round';for(const[y,k]of l){const g=r[y][k].g,a=X+(k+.2+(g*7%1)*.5)*c,b=Y+(y+.35+(g*13%1)*.4)*c;if(s===0&&g<.3){q.strokeStyle=g<.15?'#c9a233':'#a5852c';q.beginPath();q.moveTo(a,b);q.lineTo(a+c*.26,b-c*(g*.7-.08));q.stroke()}else if(g<.55){q.fillStyle=mork;el(q,a+c*.08,b,c*.07,c*.05);q.fill()}else if(s&&g>.72){q.strokeStyle=lys;q.beginPath();q.arc(a+c*.1,b,c*.13,.4,3.4);q.stroke()}}})}
+function boblerop(q,s,a,b){q.font=`700 ${Math.round(Math.max(12,sH*.25))}px Bitter,Georgia,serif`;q.textAlign='left';q.textBaseline='middle';const l=q.measureText(s).width+12,h=sH*.36;a=Math.min(a,W-l-4);q.fillStyle='#fff';q.strokeStyle=INK;q.lineWidth=1.6;q.beginPath();q.roundRect(a,b,l,h,h*.45);q.fill();q.stroke();q.beginPath();q.moveTo(a+9,b+h-1);q.lineTo(a+2,b+h+7);q.lineTo(a+17,b+h-1);q.fill();q.beginPath();q.moveTo(a+9,b+h);q.lineTo(a+2,b+h+7);q.lineTo(a+17,b+h);q.stroke();q.fillStyle='#8f1d14';q.fillText(s,a+6,b+h*.54)}
+function maal(){
+  const t=performance.now()/1000,dt=sistT?Math.min(.05,t-sistT):.016,q=x,m=sH/50;sistT=t;q.clearRect(0,0,W,hoyde);q.drawImage(grunn(),0,0,W,hoyde);
+  // ---- hyttefeltet
+  const sint=t>spreie-.1&&t<spreie+2.2,ende=W-46*m,salg=!B.ting.length?3:Math.min(2,Math.floor(3*(B.plakat=Math.max(B.plakat||0,1-attRad()/B.R))));traktor??={x:ende,v:true,r:0};
+  {const mal=t>spreie&&t<spreie+1.25?W*.5:ende,d=klem(mal-traktor.x,-W*.42*dt,W*.42*dt);if(Math.abs(d)>.01){traktor.v=d<0;traktor.x+=d;traktor.r+=Math.abs(d)/6;if(!F.calm&&t<spreie+1.9&&Math.random()<dt*70)for(let i=0;i<2;i++)sprut.push({x:traktor.x+(traktor.v?42:-42)*m,y:sH*.94-15*m,a:(traktor.v?1:-1)*(16+Math.random()*52)*m,b:-(30+Math.random()*62)*m,g:150*m,t,l:1.1,r:(1.3+Math.random()*1.5)*m,s:sH*.97})}else traktor.v=true}
+  HYTTER.forEach((h,i)=>{const a=W*h,b=sH*(.84-i%2*.05);folk(q,a+25*m,b+6*m,m*.95,i,sint,t);if(i<salg){q.save();q.translate(a-5*m,b-5*m);q.rotate(-.1+i*.07);q.fillStyle='#fff';q.strokeStyle='#b3231a';q.lineWidth=1.6;q.fillRect(-19*m,-6*m,38*m,12*m);q.strokeRect(-19*m,-6*m,38*m,12*m);q.fillStyle='#b3231a';q.font=`700 ${8.4*m}px Bitter,Georgia,serif`;q.textAlign='center';q.textBaseline='middle';q.fillText('TIL SALS',0,.6*m);q.restore()}});
+  traktorn(q,traktor.x,sH*.97,m,traktor.v,t,traktor.r);
+  if(sint&&!F.calm){q.strokeStyle='rgba(110,130,30,.75)';q.lineWidth=1.8*m;q.lineCap='round';for(let i=0;i<5;i++){const a=W*(.14+i*.09),u=(t*.7+i*.31)%1;q.beginPath();for(let j=0;j<=8;j++)q[j?'lineTo':'moveTo'](a+Math.sin(j*.9+t*5+i)*2.4*m,sH*(.7-u*.45)-j*2*m);q.globalAlpha=1-u;q.stroke();q.globalAlpha=1}}
+  // ---- kjelleren
+  if(A&&t-A.t>A.f+A.s+A.m)A=null;
+  const a=A,u=a?t-a.t:0,H=B.H,rr=a?a.gml:R,N=Math.min(rr.length,H+1+(a?a.fulle.length:0));q.save();q.beginPath();q.rect(X,Y,c*B.W,hoyde-Y);q.clip();
+  if(!a)haug(q,rr,0,N);
+  else if(u<a.f){const ny=new Set(a.ut.map(([y,k])=>y*20+k));haug(q,rr,0,N,(y,k)=>!ny.has(y*20+k))}
+  else if(u<a.f+a.s){const e=(u-a.f)/a.s;haug(q,rr,0,N,y=>!a.fulle.includes(y));for(const y of a.fulle){const z=e*e;q.save();q.translate(z*(B.W+.6)*c,(Y+(y+.5)*c)*z*.6);q.scale(1,1-z*.6);if(e<.25){q.fillStyle='rgba(255,236,150,.8)';q.fillRect(X,Y+y*c,c*B.W,c)}haug(q,rr,y,y+1);q.restore()}}
+  else{const e=mjuk(klem((u-a.f-a.s)/a.m)),v=new Set(a.fulle);let y0=0;for(let y=0;y<=N;y++)if(y===N||v.has(y)){if(y>y0){q.save();q.translate(0,(a.flytt(y0)-y0)*e*c);haug(q,rr,y0,y);q.restore()}y0=y+1}}
+  // djupet og botnen
+  {const L=rr.length,b=L+(a&&u>=a.f+a.s?(a.flytt(L)-L)*mjuk(klem((u-a.f-a.s)/a.m)):0);if(b>H+.02){const g=q.createLinearGradient(0,Y+(H-.2)*c,0,hoyde-4);g.addColorStop(0,'rgba(20,12,6,0)');g.addColorStop(1,'rgba(20,12,6,.7)');q.fillStyle=g;q.fillRect(X,Y+(H-.2)*c,c*B.W,c*1.2)}q.fillStyle='#4a565c';q.fillRect(X,Y+b*c,c*B.W,c);q.fillStyle='#64727a';q.fillRect(X,Y+b*c,c*B.W,3)}
+  // hvor lasset vil lande
+  if(sikte&&!F.stopp()){const k=B.kyr[sikte.i],f=k.f,b=breidd(f),z=fall(B.rad,B.W,f,sikte.k),p=z.over?null:pump(B.rad,B.W,B.H,z.ut),har=(y,k)=>z.ut.some(q=>q[0]===y&&q[1]===k),topp=[];for(const[y,k]of z.ut)topp[k]=Math.min(topp[k]??99,y);
+    q.fillStyle=z.over?'rgba(255,90,60,.3)':'rgba(255,246,205,.4)';if(f==='z')q.fillRect(X+(sikte.k+.25)*c,Y,c*.5,(z.ut.length?z.ut[0][0]+.5:1)*c);else topp.forEach((y,k)=>{if(y>0)q.fillRect(X+k*c,Y,c+.4,(y+.4)*c)});
+    if(p?.fulle.length){q.fillStyle='rgba(255,214,70,.42)';for(const y of p.fulle)q.fillRect(X,Y+y*c,c*B.W,c)}
+    klatt(q,z.ut,har,X,Y,c,z.over?'#ff4a2e':'#fffbe6',c*.05);klatt(q,z.ut,har,X,Y,c,FARGE[f==='z'?2:1][0]);pynt(q,z.ut,har,X,Y,c,FARGE[f==='z'?2:1][1],FARGE[f==='z'?2:1][2])}
+  // lasset som faller
+  if(a&&u<a.f){if(a.stig){a.stig.forEach((v,j)=>{const e=klem((u-j*.05)/(a.f-.1)),l=v.slice(1).reduce((s,p,i)=>s+Math.abs(p[0]-v[i][0])+Math.abs(p[1]-v[i][1]),0);let g=e*l,p=v[0];for(let i=1;i<v.length;i++){const d=Math.abs(v[i][0]-v[i-1][0])+Math.abs(v[i][1]-v[i-1][1]);if(g<=d||i===v.length-1){const w=d?Math.min(1,g/d):1;p=[v[i-1][0]+(v[i][0]-v[i-1][0])*w,v[i-1][1]+(v[i][1]-v[i-1][1])*w];break}g-=d}q.fillStyle=FARGE[2][0];el(q,X+(p[1]+.5)*c,Y+(p[0]+.5)*c,c*.34,c*.42);q.fill();q.fillStyle=FARGE[2][1];el(q,X+(p[1]+.4)*c,Y+(p[0]+.4)*c,c*.08);q.fill()})}
+    else{const e=(u/a.f)**1.7,y0=Math.min(...a.ut.map(p=>p[0])),h=former[a.lass].length,dy=-(1-e)*(y0+h),har=(y,k)=>a.ut.some(p=>p[0]===y&&p[1]===k);q.save();q.translate(0,dy*c);klatt(q,a.ut,har,X,Y,c,FARGE[1][0]);pynt(q,a.ut,har,X,Y,c,FARGE[1][1],FARGE[1][2]);q.restore()}}
+  if(a&&u>=a.f&&!a.sprut){a.sprut=1;if(!F.calm)for(const[y,k]of a.ut)for(let i=0;i<2;i++)sprut.push({x:X+(k+.5)*c,y:Y+(y+.7)*c,a:(Math.random()-.5)*c*5,b:-Math.random()*c*4.4,g:c*16,t,l:.42,r:c*(.04+Math.random()*.05),s:1e4})}
+  // tingene
+  for(const[y,k,s]of a?a.ting:B.ting){let yy=y;if(a&&u>=a.f){if(a.fulle.includes(y))continue;if(u>=a.f+a.s)yy=y+(a.flytt(y)-y)*mjuk(klem((u-a.f-a.s)/a.m))}if(yy<H+.4)ting(q,s,X+(k+.5)*c,Y+(yy+.5)*c,c*.39,F.calm?.6:klem(Math.sin(t*2.2+k)*2-1))}
+  q.restore();
+  // ---- røret opp til tankvogna
+  {const rx=X+c*B.W+5,rb=Math.max(8,Math.min(13,c*.24)),ty=sH*.9;q.fillStyle=INK;q.beginPath();q.roundRect(rx-1.5,ty-2,rb+3,hoyde-ty-6,4);q.fill();q.fillStyle='#9aa6ad';q.fillRect(rx,ty,rb,hoyde-ty-10);q.fillStyle='#c9d3d8';q.fillRect(rx+rb*.18,ty,rb*.22,hoyde-ty-10);q.fillStyle=INK;for(let y=Y;y<hoyde-20;y+=c*2)q.fillRect(rx-2.5,y,rb+5,4);const e=(t-boble)/.5;if(e>=0&&e<1){const y=hoyde-20+(ty-hoyde+20)*e;q.fillStyle=INK;el(q,rx+rb/2,y,rb*.95,rb*1.35);q.fill();q.fillStyle=FARGE[1][0];el(q,rx+rb/2,y,rb*.74,rb*1.1);q.fill()}}
+  // ---- gulvet og kyrne
+  q.drawImage(golv(),0,Y-gH,W,gH);q.font=`700 ${Math.round(Math.max(12,gH*.72))}px Bitter,Georgia,serif`;q.textAlign='center';q.textBaseline='middle';
+  {const k=B.kyr[vald];if(k.pos!==null){q.fillStyle='rgba(255,208,74,.95)';el(q,k.pos+3*S*(k.snu?-1:1),Y-gH+3,54*S,8*S);q.fill()}}
+  for(let i=0;i<3;i++){q.fillStyle=i===vald?'#8f1d14':'#4a4238';q.fillText(NAMN[i],W*(i+.5)/3,Y-gH*.47)}
+  const rekkje=[0,1,2].filter(i=>i!==vald).concat(vald);
+  for(const i of rekkje){const k=B.kyr[i],heimx=W*(i+.5)/3-(k.snu?-1:1)*8*S,mal=sikte?.i===i?X+(sikte.k+breidd(k.f)/2)*c:k.lette>.35&&k.pos!==null?k.pos:heimx,e=F.calm?1:1-Math.exp(-dt*(sikte?.i===i?34:12));k.pos=k.pos===null?heimx:k.pos+(mal-k.pos)*e;
+    if(k.lette>0)k.lette=Math.max(0,k.lette-dt*1.7);if(k.mage<1&&k.lette<.7)k.mage=Math.min(1,k.mage+dt*3.4);const naud=Math.min(5,B.T*.25),p=spelar()||F.G?.over?klem(1-k.t/naud):0;
+    q.save();q.translate(k.pos,Y-gH+2-(i===vald?0:3*S));const s=S*(i===vald?1:.93);q.scale(s,s);
+    ku(q,i,{snu:k.snu,hale:k.lette>.3?1:klem(1-k.t/B.T)**1.6,press:k.lette>0?0:p,lette:k.lette,t:F.calm?0:t,form:k.f,mage:k.mage,brok:k.t/B.T,valt:i===vald});q.restore()}
+  if(F.G?.over&&!F.G.vunne){q.fillStyle=FARGE[1][0];q.beginPath();q.moveTo(0,Y);q.lineTo(0,Y-gH-9*S);for(let k=0;k<=W+12;k+=12)q.quadraticCurveTo(k-6,Y-gH-(14+Math.sin(k*.09+t*3)*4)*S,k,Y-gH-9*S);q.lineTo(W,Y);q.closePath();q.fill();q.fillStyle=FARGE[1][1];for(let k=0;k<7;k++){el(q,W*(k+.5)/7+Math.sin(t+k)*6,Y-gH*.7-Math.abs(Math.sin(t*1.7+k*2))*8*S,3*S);q.fill()}}
+  if(rop&&t>rop.t){if(t>rop.t+1.5)rop=null;else boblerop(q,rop.s,W*HYTTER[rop.h]+26*m,sH*.06)}
+  // ---- dråper, og tingene som er funnet
+  sprut=sprut.filter(p=>t-p.t<p.l&&p.y<p.s);q.fillStyle='#6b451d';for(const p of sprut){p.b+=p.g*dt;p.x+=p.a*dt;p.y+=p.b*dt;el(q,p.x,p.y,p.r);q.fill()}
+  sky=sky.filter(s=>t-s.t<1.9);for(const s of sky){const v=t-s.t;if(v<0)continue;const e=blott(klem(v/.55)),r=c*(.39+.75*e)*(v>1.5?1-mjuk((v-1.5)/.4):1),a=s.x+(W/2-s.x)*e,b=s.y+(Y+c*2.2-s.y)*e;q.save();q.translate(a,b);q.rotate(t*.6);q.fillStyle='rgba(255,224,110,.75)';for(let i=0;i<8;i++){q.rotate(Math.PI/4);q.beginPath();q.moveTo(-r*.18,-r);q.lineTo(0,-r*1.75);q.lineTo(r*.18,-r);q.fill()}q.restore();ting(q,s.s,a,b,r)}
+}
+// Løkka går hele tida, men tegner bare når noe skjer
+function sloyfe(n){requestAnimationFrame(sloyfe);const dt=Math.min(.1,(n-forrige)/1000);forrige=n;if(!B)return;const g=spelar();if(g){tikk(dt);ro=n+2600}else if(drag||sikte){drag=null;sikte=null}if(g||n<ro)maal()}
+const vekk=()=>{ro=performance.now()+2600};
+// Bildet i vinnervinduet: ei lettet ku med det som ble funnet
+function kopi(){const k=document.createElement('canvas'),q=k.getContext('2d');k.width=420;k.height=360;k.setAttribute('role','img');k.setAttribute('aria-label','Ei letta ku og det som vart funne');q.scale(3,3);q.fillStyle='#bfe3f0';q.beginPath();q.roundRect(0,0,140,120,12);q.fill();q.save();q.clip();q.fillStyle='#86b83e';q.fillRect(0,92,140,30);q.translate(60,110);q.scale(1,1);ku(q,F.G.n%3,{hale:.2,lette:.5,brok:0,t:0});q.restore();lesBrett(DEF[1]).ting.slice(0,3).forEach((p,i)=>ting(q,p[2],18+i*28,18,12));return k}
+
+// ---------- Fingeren: dra ei ku, eller trykk rett i kjelleren, så springer den valgte kua dit ----------
+function sikt(i,a){const f=B.kyr[i].f,b=breidd(f),v=(a-X)/c-b/2,m=B.W-b;let k=klem(Math.round(v),0,m);if(sikte?.i===i&&k!==sikte.k&&Math.abs(v-sikte.k)<.62)k=sikte.k;if(!sikte||sikte.i!==i||sikte.k!==k){sikte={i,k};if(drag)F.tone(240+k*14,240+k*14,.025,'triangle',.05)}}
+const kuVed=(a,b)=>{if(b<sH||b>Y)return-1;let n=-1,d=1e9;B.kyr.forEach((k,i)=>{const e=Math.abs(a-(k.pos??0))-(i===vald?6:0);if(e<d){d=e;n=i}});return d<62*S?n:-1};
+L.c.onpointerdown=e=>{if(!spelar()||e.button>0||drag)return;e.preventDefault();const[a,b]=L.pos(e),i=kuVed(a,b);tast=false;try{L.c.setPointerCapture(e.pointerId)}catch{}
+  if(i>=0){drag={id:e.pointerId,i,a,b,ny:vald!==i,flytt:false};sikte=null;velg(i)}else if(b>=Y-gH){drag={id:e.pointerId,i:vald,a,b,flytt:true};sikt(vald,a)}};
+L.c.onpointermove=e=>{const[a,b]=L.pos(e);if(!spelar())return;if(!drag){if(e.pointerType==='mouse'){if(b>=Y-gH&&b<hoyde)sikt(vald,a);else sikte=null}return}if(drag.id!==e.pointerId)return;if(!drag.flytt&&Math.hypot(a-drag.a,b-drag.b)>9)drag.flytt=true;if(drag.flytt){if(b<sH*.6)sikte=null;else sikt(drag.i,a)}};
+L.c.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;if(!spelar())return;if(!d.flytt){if(!d.ny)snu(d.i)}else if(sikte)slepp(d.i,sikte.k)};
+L.c.onpointercancel=()=>{drag=null;sikte=null};L.c.onpointerleave=()=>{if(!drag&&!tast)sikte=null};L.c.oncontextmenu=e=>e.preventDefault();
+addEventListener('keydown',e=>{if(!spelar()||drag||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('button,a,input,select')&&(e.key===' '||e.key==='Enter'))return;const n='123'.indexOf(e.key),k=e.key;if(k.length>1&&!/^(Arrow|Enter)/.test(k))return;
+  if(n>=0&&k){e.preventDefault();tast=true;const s=sikte?.k??heim(n,B.kyr[n].f);if(vald===n)snu(n);else velg(n);sikte={i:n,k:Math.min(s,B.W-breidd(B.kyr[n].f))}}
+  else if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();tast=true;const b=B.W-breidd(B.kyr[vald].f),s=sikte?.k??heim(vald,B.kyr[vald].f);sikte={i:vald,k:klem(s+(k==='ArrowLeft'?-1:1),0,b)};F.tone(240+sikte.k*14,240+sikte.k*14,.025,'triangle',.05)}
+  else if(k==='p'||k==='P'){e.preventDefault();F.pause()}
+  else if(k==='ArrowUp'){e.preventDefault();tast=true;sikte??={i:vald,k:heim(vald,B.kyr[vald].f)};snu(vald)}
+  else if(k===' '||k==='Enter'||k==='ArrowDown'){e.preventDefault();tast=true;const s=sikte?.k??heim(vald,B.kyr[vald].f);slepp(vald,s);if(spelar())sikte={i:vald,k:Math.min(s,B.W-breidd(B.kyr[vald].f))}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)F.pause()}); // legger spilleren bort mobilen, venter kyrne
+document.fonts?.ready.then(()=>{if(B){bileta={};vekk()}});
+F.byrja();requestAnimationFrame(sloyfe);
+window.__t={LISTE,DAG,F,TING,TEKST:[KLAGE,TO,TRE,KNEIP,[TYNN]],IKON,lesBrett,fall,pump,rekke,breidd,former,ku,ting,slepp,snu,velg,maal,heim,get B(){return B},get vald(){return vald},get sikte(){return sikte},set sikte(v){sikte=v},get geo(){return{X,Y,c,S,sH,bH,gH,W,hoyde}},spelar}; // til testing
+}
+</script>
+</body>
+</html>

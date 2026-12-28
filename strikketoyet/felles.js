@@ -6,6 +6,8 @@
      ferdig()       er oppgaven løst?
      plan(bredde)   regner ut mål for lerretene, og teikn() tegner
      rad()          råd fra bestemor: {t:tekst, gratis:true hvis rådet ikke skal koste noe}. Uten denne har spillet ingen Bestemor-knapp
+     knappar        egne knapper: {id,t:innhold,fn,av():slått av?,tekst()}. Med oppe:true og namn står knappen ved klokka i stedet for under brettet
+     opning()       det som står i beskjeden når oppgaven begynner, i stedet for start[styrke]. Kan utelates
      vunne()        {t:overskrift, p:tekst, del:linje i delt resultat, bok:nummer, bilde:lerret} */
 window.Spel=function(o){
   const SHARE_URL='https://bygdemoro.no/'+o.mappe+'/';
@@ -20,15 +22,16 @@ window.Spel=function(o){
   const $=i=>document.getElementById(i),KEY=o.id+'-1',STR=o.styrkar;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const bookHTML=(b,h)=>`<div class="book"><img src="img/${b.id}.jpg" alt="Omslaget til ${esc(b.t)}"><div><h3>${esc(h||b.t)}</h3><p>${h?`<b>${esc(b.t)}.</b> `:''}${esc(b.s)}</p><div class="links"><a href="https://valdresbok.no/" target="_blank" rel="noopener">Valdresbok.no</a><a href="${b.ark}" target="_blank" rel="noopener">Ark</a><a href="${b.norli}" target="_blank" rel="noopener">Norli</a></div></div></div>`;
+  const knappar=oppe=>(o.knappar||[]).filter(k=>!!k.oppe===oppe).map(k=>`<button id="${k.id}"${k.namn?` aria-label="${k.namn}" title="${k.namn}"`:''}>${k.t}</button>`).join('');
   document.body.innerHTML=`<main id="game">
   <a id="hjem" href="../">Bygdemoro, alle spela</a>
   <header><h1>${o.namn}</h1><nav><button id="hsBtn">Gjetordslista</button><button id="snd"></button></nav></header>
   <div id="tabs"><button id="tDay">${o.dagNamn}</button><button id="tLev"></button></div>
   <div id="str" role="group" aria-label="Vel styrke"></div>
-  <div id="stat"><b id="tid">0:00</b><span id="n"></span><span id="h"></span></div>
+  <div id="stat"><b id="tid">0:00</b><span id="n"></span><span id="h"></span>${knappar(true)}</div>
   <div id="say"><p id="line" aria-live="polite"></p></div>
   <div id="brett"></div>
-  <div id="tools">${o.rad?'<button id="hint"></button>':''}${(o.knappar||[]).map(k=>`<button id="${k.id}">${k.t}</button>`).join('')}<button id="again">Start på nytt</button></div>
+  <div id="tools">${o.rad?'<button id="hint"></button>':''}${knappar(false)}<button id="again">Start på nytt</button></div>
   <p id="reglar"><b>Slik gjer du:</b> ${o.reglar}</p>
 </main>
 <section id="books"><div><h2>Bøker frå same bygda</h2><p style="margin-top:8px;max-width:60ch">Spelet er gratis. Det blir betalt av folk som kjøper bygdehumor-romanane til Erik Eggum. ${o.bokTekst}</p><div class="shelf">${BOOKS.map(b=>bookHTML(b)).join('')}</div></div></section>
@@ -66,7 +69,7 @@ window.Spel=function(o){
   function start(mode,keep,rett){
     const key=day();G=keep||fortsett({v:o.v,mode,s:A.s,i:A.at[A.s],key,st:null,n:0,sec:0,hints:0,over:false});A.cur=G;if(G.mode==='lev'){A.s=G.s;A.at[G.s]=G.i}huskOppgave(A.paa,oppg(),G,key);
     const[s,def]=brettet(G);F.s=s;F.G=G;o.lag(def,s,G.st);o.plan($('brett').clientWidth||360);
-    if(G.st&&(G.sec||G.n))say(o.attende);else if(G.mode==='day')say(`${o.dagNamn}, ${dayTxt(G.key)}. Alle får ${o.same}.`);else if(s===0&&G.i===0)say(o.oppskrift,true);else say(o.start[s]);
+    if(G.st&&(G.sec||G.n))say(o.attende);else if(G.mode==='day')say(`${o.dagNamn}, ${dayTxt(G.key)}. ${o.opning?o.opning():`Alle får ${o.same}.`}`);else if(s===0&&G.i===0)say(o.oppskrift,true);else say(o.opning?o.opning():o.start[s]);
     ui();save();if(o.ferdig()){gjet.lukk();seier()}else if(rett&&G.sec)gjet.lukk();else kort();
   }
   function ui(){
@@ -92,7 +95,8 @@ window.Spel=function(o){
     if(v.bilde)$('dBilde').append(v.bilde);
     gjet.resultat($('gj'),oppg(),tid,dag?o.dagNamn.toLowerCase():oppgNavn());gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]})); // lista til neste oppgave er klar når spilleren går videre
   }
-  const F={calm,tone,say,tier,pick,clock,$,get fast(){return fast},stopp,ui,
+  const F={calm,tone,say,tier,pick,clock,$,get fast(){return fast},stopp,ui,pause(){if(!stopp()&&!$('brett').querySelector('.gjStart')){this.lagre();kort()}}, // startkortet dekker brettet, og klokka står
+   
     // Et trekk er gjort: beskjeden forsvinner, tilstanden lagres, og spillet avsluttes når oppgaven er løst
     trekk(n=1,vent=600){G.n+=n;G.st=o.tilstand();if(o.ferdig()&&!stopp()){G.slutt=true;const g=G;setTimeout(()=>{if(G===g)seier()},calm?0:vent)}ui();save()},
     lagre(){if(!stopp()){G.st=o.tilstand();save()}},
