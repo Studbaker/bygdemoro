@@ -205,12 +205,15 @@ function board(seed,n,maxLen,hard){
 }
 const day=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
 const dayTxt=k=>k%100+'. '+MND[Math.floor(k/100)%100-1];
-const LV=[1,4,9,29,69],STR=['Mild','Mogen','Sterk','Livsfarleg','Galskap'],rung=l=>LV.filter(x=>l>=x).length-1; // styrkene er trinn på samme stige av øvingstønner
-const {s:STERK,l:LIV,g:GAL,ds:DAG_STERK,dl:DAG_LIV}=RAKBRETT; // ferdige brett. Nummeret i lista er også nøkkelen på Gjetordslista, så nye brett må legges til sist
+// Ferdige brett. Øvingsbrettene begynner med nøkkelen sin på Gjetordslista. Den følger brettet for alltid, så rekkefølgen kan endres og nye brett settes inn hvor som helst
+const {s:STERK,l:LIV,g:GAL,ds:DAG_STERK,dl:DAG_LIV}=RAKBRETT,FERDIG=[,,STERK,LIV,GAL];
+const STR=['Mild','Mogen','Sterk','Livsfarleg','Galskap'],LV=[1,4,9,9+STERK.length,9+STERK.length+LIV.length],SISTE=LV[4]+GAL.length-1,rung=l=>LV.filter(x=>l>=x).length-1; // styrkene er trinn på samme stige av øvingstønner. LV: første tønne i hver
+const nokkel=l=>{const r=rung(l);return r<2?'m'+l:FERDIG[r][l-LV[r]].split(' ')[0]}; // tønne nummer l på stigen -> nøkkelen
+const nivaa=o=>{if(o[0]==='m')return+o.slice(1);const r='slg'.indexOf(o[0])+2,i=FERDIG[r]?.findIndex(t=>t.startsWith(o+' '))??-1;return i<0?0:LV[r]+i}; // og tilbake. 0 når brettet ikke finnes lenger
 const dagNr=k=>Math.round(Date.UTC(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100)/864e5),dagLiv=k=>dagNr(k)%2===1; // annenhver dag sterk og livsfarlig
 const make=(mode,lev,key)=>{
   if(mode==='day'){const p=dagLiv(key)?DAG_LIV:DAG_STERK;return lesBrett(p[Math.floor(dagNr(key)/2)%p.length])}
-  const r=rung(lev),l=[,,STERK,LIV,GAL][r];if(l)return lesBrett(l[(lev-LV[r])%l.length]);
+  const r=rung(lev);if(r>1)return lesBrett(FERDIG[r][lev-LV[r]].split(' ')[1]);
   return board(7000+lev,[6,8,9,10,11,12][lev-1]||13,Math.min(9,3+lev),lev>1?2:0);
 };
 const navn=l=>STR[rung(l)]+' '+(l-LV[rung(l)]+1),liv=()=>G.mode==='day'?dagLiv(G.key):rung(G.level)>=3;
@@ -219,7 +222,7 @@ const navn=l=>STR[rung(l)]+' '+(l-LV[rung(l)]+1),liv=()=>G.mode==='day'?dagLiv(G
 const $=i=>document.getElementById(i),KEY='rakfisk-ut-1';
 let A={level:1,at:[],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,B,gone,anim=new Map,shake=new Map,hintF=-1,hintT=0,sel=-1,sikt=-1,raf=0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,NAER=matchMedia('(pointer:coarse)').matches?'Med to fingrar ser du nærare.':'Trykk på pluss for å sjå nærare.';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}};
+const save=()=>{A.nk=[A.level,...A.at].map(l=>l?nokkel(l):0);try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}}; // nk: nøklene til level og at, se boot
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let bag={};
 const pick=(n,l)=>{if(!bag[n]?.length)bag[n]=l.map((_,i)=>i).sort(()=>Math.random()-.5);return l[bag[n].pop()]};
@@ -230,12 +233,12 @@ const say=t=>$('line').textContent=t;
 const forfra=g=>({...g,gone:[],miss:0,log:'',sec:g.over&&g.miss<3?0:g.sec,tries:g.tries+1,hints:0,over:false});
 const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v||g.over&&g.miss<3?ny:g.over?forfra(g):g};
 // Startkortet med Gjetordslista. Her blar spilleren mellom øvingstønnene i samme styrke, tar dem på nytt eller går videre der han slapp
-const kort=()=>{const r=rung(G.level),n=LV[r+1]?LV[r+1]-LV[r]:GAL.length;gjet.start($('wrap'),oppg(),G.mode==='day'?'Dagens tønne':navn(G.level),{ny:!G.sec&&!G.gone.length&&!G.miss,sek:G.sec,...(G.mode==='lev'&&{i:(G.level-LV[r])%n,n,til(i){A.level=LV[r]+i;start('lev')}}),
+const kort=()=>{const r=rung(G.level),n=(LV[r+1]||SISTE+1)-LV[r];gjet.start($('wrap'),oppg(),G.mode==='day'?'Dagens tønne':navn(G.level),{ny:!G.sec&&!G.gone.length&&!G.miss,sek:G.sec,...(G.mode==='lev'&&{i:G.level-LV[r],n,nk:i=>nokkel(LV[r]+i),til(i){A.level=LV[r]+i;start('lev')}}),
   ...(B.strek&&{byrja:()=>scrollTo(0,cv.getBoundingClientRect().top+scrollY-50)})})}; // store brett trenger hele skjermen
 // rett: et nytt forsøk mens klokka går, så startkortet hoppes over
 function start(mode,keep,rett){
   const key=day();
-  G=keep||fortsett({v:8,mode,level:A.level,key,gone:[],miss:0,log:'',sec:0,tries:1,hints:0,over:false});
+  G=keep||fortsett({v:8,mode,level:A.level,o:nokkel(A.level),key,gone:[],miss:0,log:'',sec:0,tries:1,hints:0,over:false});
   A.cur=G;if(G.mode==='lev')A.level=G.level;if(!G.over)huskOppgave(A.paa,oppg(),G,key);B=make(G.mode,G.level,G.key);gone=new Set(G.gone);anim.clear();shake.clear();hintF=sel=press=-1;slepp();nyttSyn();
   say(G.over?LAST:G.gone.length||G.miss?'Tønna står slik du gjekk frå ho. Det gjer lukta òg.':G.mode==='day'?'Dagens tønne, '+dayTxt(G.key)+'. Alle får den same.':G.level===1?'Trykk på ein fisk som har fri veg ut. Hovudet viser retninga.':['Mild tønne. Ho kan serverast til byfolk.','Mogen tønne. Hald på ein fisk, så ser du vegen ut.','Sterk butt. Hald på ein fisk, så ser du vegen ut.','Livsfarleg butt. '+NAER,'Galskap. Dra for å snu kassa. Lukta er på alle seks sidene.'][rung(G.level)]);
   layout();ui();save();if(G.over||rett&&G.sec)gjet.lukk();else kort();
@@ -505,9 +508,8 @@ async function cntInit(){
 }
 
 // ---------- Gjetordslista ----------
-// Nøkkelen følger selve brettet, så lista stemmer også om rekkefølgen på øvingstønnene endres
 const gjet=Gjetord({spill:'rakfisk'}),clock=gjet.klokke;
-const oppg=(g=G)=>{const l=g.level,r=rung(l);return g.mode==='day'?'d'+g.key:r>1?'slg'[r-2]+((l-LV[r])%[STERK,LIV,GAL][r-2].length+1):'m'+l};
+const oppg=(g=G)=>g.mode==='day'?'d'+g.key:nokkel(g.level);
 const oppgNavn=()=>G.mode==='day'?'Dagens tønne, '+dayTxt(G.key):navn(G.level);
 
 // ---------- Spill ----------
@@ -555,8 +557,8 @@ function win(){
       A.streak=A.last===yk?A.streak+1:1;A.last=G.key;A.done={[G.key]:r};if(G.key===day())cntSend('klart')}
     save();dayResult(A.done[G.key],G.key);
   }else{
-    const l=G.level;A.at[rung(l)]=l;A.level=l+1;save();ui();
-    show('Tønna er tom!',`${RANK[r.miss]}. ${navn(l)} vart tømd på ${clock(r.sec)}, ${crashes(r.miss)}.`,r.log,'Opne '+navn(l+1),()=>start('lev'),
+    const l=G.level,neste=l<SISTE?l+1:LV[4];A.at[rung(l)]=l;A.level=neste;save();ui();
+    show('Tønna er tom!',`${RANK[r.miss]}. ${navn(l)} vart tømd på ${clock(r.sec)}, ${crashes(r.miss)}.`,r.log,'Opne '+navn(neste),()=>start('lev'),
       ['Rakfisk ut! '+navn(l),RANK[r.miss].toLowerCase()+', '+clock(r.sec),...rows(r.log),SHARE_URL].filter(Boolean).join('\n'));
   }
 }
@@ -577,7 +579,7 @@ $('again').onclick=()=>{
 };
 $('tDay').onclick=()=>{const k=day();if(A.done[k]){start('day',{mode:'day',level:A.level,key:k,gone:make('day',0,k).fish.map((_,i)=>i),miss:A.done[k].miss,log:A.done[k].log,sec:A.done[k].sec,tries:1,hints:0,over:true});teller=0;dayResult(A.done[k],k)}else if(G.mode!=='day'||G.key!==k)start('day')};
 $('tLev').onclick=()=>{if(G.mode==='day'||G.over)start('lev');else kort()};
-$('str').onclick=e=>{const i=e.target.dataset.i;if(i===undefined||+i===rung(G.level)&&!G.over)return;A.level=Math.max(LV[i],Math.min((A.at[i]||0)+1,(LV[+i+1]||1e9)-1));start('lev');$('str').children[i].focus({preventScroll:true})};
+$('str').onclick=e=>{const i=e.target.dataset.i;if(i===undefined||+i===rung(G.level)&&!G.over)return;A.level=Math.max(LV[i],Math.min((A.at[i]||0)+1,(LV[+i+1]||SISTE+1)-1));start('lev');$('str').children[i].focus({preventScroll:true})};
 $('snd').onclick=()=>{A.sound=!A.sound;ui();save();tone(400,600,.12)};
 $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+'. Kvart råd frå bestemor kostar 30 sekund.');
 $('dMain').onclick=()=>{$('dlg').close();act()};
@@ -596,8 +598,13 @@ function boot(d){
   try{const s=d?.A||JSON.parse(localStorage.getItem(KEY));if(s){A={...A,...s};if(A.v===5){A.v=6;A.done={};A.cur=null}else if(A.v!==6){ // ny stige: gamle nivåer flyttes, og dagens tønne kan tas på nytt
     const l=A.level||1;A.level=l>=11?Math.min(28,l-2):l>=7?7:l;A.at=[];A.done={};A.cur=null}}}catch{}
   A.v=6;
+  // Brettene kan ha fått nye plasser siden sist, så alt som er lagret, finnes igjen på nøkkelen. Uten A.nk er det lagret før nøklene kom. Da var nøkkelen plassen i styrken, og styrkene begynte på 1, 4, 9, 29 og 69
+  const foer=l=>{const r=[1,4,9,29,69].filter(x=>l>=x).length-1;return r<2?'m'+l:'slg'[r-2]+(r<4?l-[9,29][r-2]+1:(l-69)%26+1)},plass=o=>nivaa(o)||Math.min(LV['slg'.indexOf(o[0])+2]+ +o.slice(1)-1,SISTE);
+  const nk=A.nk||[A.level,...A.at].map(l=>l?foer(l):0);A.level=plass(nk[0]);A.at=nk.slice(1).map(o=>o&&plass(o));
+  const finst=g=>g?.mode!=='lev'||(g.level=nivaa(g.o??=foer(g.level))); // en påbegynt tønne. 0 når brettet er tatt ut
+  if(!finst(A.cur))A.cur=null;for(const k in A.paa)if(!finst(A.paa[k]))delete A.paa[k];
   // Listene på samlesiden lenker rett til en tønne
-  const dit=u=>{if(u==='d'+day())return A.done[day()]?$('tDay').onclick():start('day'),true;const r='slg'.indexOf(u[0]),level=r<0?+u.slice(1):LV[r+2]+ +u.slice(1)-1;if(level>0&&oppg({mode:'lev',level})===u){A.level=level;start('lev');return true}};
+  const dit=u=>{if(u==='d'+day())return A.done[day()]?$('tDay').onclick():start('day'),true;const level=nivaa(u);if(level&&nokkel(level)===u){A.level=level;start('lev');return true}};
   const c=A.cur;
   if(gjet.inn&&dit(gjet.inn));else if(c&&!c.over&&c.v===8&&(c.mode==='lev'||c.key===day()))start(c.mode,c);else if(A.level>1&&!A.done[day()])start('day');else start('lev');
   const ro=new ResizeObserver(()=>{if(cv.clientWidth!==W)layout()});ro.observe(cv);cntInit();

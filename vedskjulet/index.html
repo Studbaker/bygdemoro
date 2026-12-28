@@ -198,7 +198,7 @@ const forfra=g=>({...g,log:[],sec:g.vant?0:g.sec,hints:0,tips:'',over:false,vant
 const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v?ny:g.over?forfra(g):g};
 const igjen=()=>start(G.mode,forfra(G),true);
 // Startkortet med Gjetordslista. Her blar spilleren mellom øvingsskjulene, tar dem på nytt eller går videre der han slapp
-const kort=()=>gjet.start($('brett'),oppg(),G.mode==='day'?'Dagens skjul':oppgNavn(),{ny:!G.sec&&!G.log.length,sek:G.sec,tel:!(G.mode==='day'&&A.done[G.key]),...(G.mode==='lev'&&{i:G.i,n:LISTE[G.s].length,til(i){A.at[G.s]=i;start('lev')}})});
+const kort=()=>gjet.start($('brett'),oppg(),G.mode==='day'?'Dagens skjul':oppgNavn(),{ny:!G.sec&&!G.log.length,sek:G.sec,tel:!(G.mode==='day'&&A.done[G.key]),...(G.mode==='lev'&&{i:G.i,n:LISTE[G.s].length,nk:i=>oppg({mode:'lev',s:G.s,i}),til(i){A.at[G.s]=i;start('lev')}})});
 // rett: et nytt forsøk mens klokka går, så startkortet hoppes over
 function start(mode,keep,rett){
   const key=day();G=keep||fortsett({v:2,mode,s:A.s,i:A.at[A.s],key,log:[],sec:0,hints:0,over:false});A.cur=G;if(G.mode==='lev'){A.s=G.s;A.at[G.s]=G.i}huskOppgave(A.paa,oppg(),G,key);M=make(G.mode,G.s,G.i,G.key);

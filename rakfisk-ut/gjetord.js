@@ -39,8 +39,9 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
 .gjStart{position:absolute;top:0;left:0;right:0;min-height:100%;z-index:3;display:grid;place-items:start center;padding:12px;background:rgba(20,20,20,.88)}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.gjStart{background:rgba(20,20,20,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
 .gjStart dialog{position:relative;inset:auto;margin:0;width:min(320px,100%);max-height:none;padding:16px;box-shadow:0 6px 22px rgba(0,0,0,.35)}
-.gjHovud{scroll-margin:24px 0 8px}.gjTopp{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin-top:-6px}.gjTopp h2{flex:1;font-size:23px;text-align:center}.gjTopp h2 span{color:#23783a;font-size:.8em}
+.gjHovud{scroll-margin:24px 0 8px}.gjTopp{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin-top:-6px}.gjNamn{position:relative;flex:1;min-width:0;min-height:44px;display:grid;align-items:center}.gjTopp h2{font-size:23px;text-align:center}.gjTopp h2 span{color:#23783a;font-size:.8em}
 .gjTopp .pil{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center}.gjTopp .pil:disabled{opacity:.25}
+.gjNamn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.gjNamn select:not([hidden])+h2::after{content:'▾';margin-left:6px;font-size:.8em}.gjNamn select:focus-visible+h2{outline:3px solid;border-radius:6px}
 .gjHovud .main{width:100%;min-height:50px;margin-top:4px;font-size:19px}
 .gjStart dialog>p{margin-top:10px;font-size:15px;text-align:center}.gjStart .gj ol{max-height:none}.gjStart .gj li{position:static;padding-block:5px}
 @media(max-height:620px){.gjStart{padding-top:6px}.gjStart dialog{padding:10px 14px 12px}.gjStart .gj li{padding-block:2px}.gjStart dialog>p{margin-top:6px}.gjStart .gj ol{margin-top:4px}.gjHovud .main{min-height:44px}}
@@ -78,11 +79,14 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
       return`<h3>${medLag()?'Tidene på':'Gjetordslista for'} ${hva}</h3>${tillegg}${kom&&`<p>${kom}</p>`}`}};tegn()};
   // Startkortet er en åpen dialog. Så lenge den er der, står klokka i spillet, og brettet er uklart. «Start» står over lista, så knappen er i ro uansett hvor lang lista er
   const lag=document.createElement('div');lag.className='gjStart';const pil=(merke,d)=>`<button class="pil" aria-label="${merke}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`;
-  lag.innerHTML=`<dialog open aria-labelledby="gjS"><div class="gjHovud"><div class="gjTopp">${pil('Førre oppgåve','M15 5l-7 7 7 7')}<h2 id="gjS"></h2>${pil('Neste oppgåve','M9 5l7 7-7 7')}</div><button class="main"></button></div><p></p><div class="gj"></div></dialog>`;const[fyrre,neste,gaa]=lag.querySelectorAll('button');
+  lag.innerHTML=`<dialog open aria-labelledby="gjS"><div class="gjHovud"><div class="gjTopp">${pil('Førre oppgåve','M15 5l-7 7 7 7')}<div class="gjNamn"><select aria-label="Vel oppgåve"></select><h2 id="gjS"></h2></div>${pil('Neste oppgåve','M9 5l7 7-7 7')}</div><button class="main"></button></div><p></p><div class="gj"></div></dialog>`;const[fyrre,neste,gaa]=lag.querySelectorAll('button'),valg=lag.querySelector('select'),lost=o=>loyste[o]||o[0]!=='d'&&mine[o]?.length;
   function tegnKort(){
-    const{o,hva,ny,sek,tel=true,i,n}=kort,f=fane(),l=liste(o),har=f&&L.svar(f),venter=f?!har&&!L.nede:teller?!svar[o]:!dbSvar,uten=f?!har&&L.nede:teller&&!venter&&!delt,nr=l.findIndex(e=>lik(e.n,navn))+1;
-    lag.querySelector('h2').innerHTML=esc(hva)+(loyste[o]||mine[o]?.length&&o[0]!=='d'?' <span role="img" aria-label="løyst">✓</span>':'');
-    fyrre.hidden=neste.hidden=!n;fyrre.disabled=!i;neste.disabled=i===n-1;gaa.textContent=ny?'Start':`Hald fram frå ${klokke(sek)}`;
+    const{o,hva,ny,sek,tel=true,i,n,nk}=kort,f=fane(),l=liste(o),har=f&&L.svar(f),venter=f?!har&&!L.nede:teller?!svar[o]:!dbSvar,uten=f?!har&&L.nede:teller&&!venter&&!delt,nr=l.findIndex(e=>lik(e.n,navn))+1;
+    lag.querySelector('h2').innerHTML=esc(hva)+(lost(o)?' <span role="img" aria-label="løyst">✓</span>':'');
+    fyrre.hidden=neste.hidden=valg.hidden=!n;fyrre.disabled=!i;neste.disabled=i===n-1;
+    // Tittelen er en velger, så spilleren kan hoppe rett til en oppgave. De løste har hake. Den tegnes bare på nytt når noe er endret, ellers lukkes den mens spilleren blar i den
+    if(n){const namn=hva.replace(/\d+$/,''),h=Array.from({length:n},(_,j)=>`<option value="${j}">${esc(namn)+(j+1)}${lost(nk(j))?' ✓':''}</option>`).join('');if(valg.h!==h){valg.h=h;valg.innerHTML=h}valg.value=i}
+    gaa.textContent=ny?'Start':`Hald fram frå ${klokke(sek)}`;
     const paa=f?'i bygdelaget':'på Gjetordslista',namnet=f?'bygdelaget':'Gjetordslista';
     lag.querySelector('p').textContent=!tel?'Tida di i dag er ført. No er det for moro.':nr?nr>1?`Du er nummer ${nr} ${paa}.`:`Du leier ${paa}.`:l.length?`${l[1]?'Desse':'Denne'} må du slå ${paa}:`:venter?`Hentar ${namnet} …`:uten?`Får ikkje tak i ${namnet} no.`:f?'Ingen i bygdelaget har tid her enno.':'Ingen står på Gjetordslista enno.';
     lag.querySelector('.gj').innerHTML=faner()+(l.length?'<ol>'+l.map((e,i)=>`<li${i===nr-1?' class="meg"':''}><i>${i+1}</i><b>${esc(e.n.slice(0,16))}</b><small></small><span>${klokke(e.t)}</span></li>`).join('')+'</ol>':'');
@@ -94,7 +98,7 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
   // Får ikke brettet plass, ruller siden fram til det når spilleren går i gang
   const rull=()=>{if(document.getElementById('tools').getBoundingClientRect().bottom>innerHeight)scrollTo(0,document.getElementById('stat').getBoundingClientRect().top+scrollY-6)};
   const iGang=()=>{const{el,byrja=rull}=kort;lukk();byrja();el.querySelector('canvas[tabindex]')?.focus({preventScroll:true})};
-  gaa.onclick=iGang;fyrre.onclick=()=>kort.til(kort.i-1);neste.onclick=()=>kort.til(kort.i+1);
+  gaa.onclick=iGang;fyrre.onclick=()=>kort.til(kort.i-1);neste.onclick=()=>kort.til(kort.i+1);valg.onchange=()=>kort.til(+valg.value);
   document.addEventListener('click',e=>{if(kort&&e.target.closest?.('#tools button'))iGang()},true); // trykker spilleren på en knapp under brettet, er han i gang
   const taImot=(o,r)=>{if(!Array.isArray(r.topp))throw 0;andre[o]=r.topp;maks=r.maks||5;delt=true};
   async function hent(o){
@@ -130,7 +134,7 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
   const inn=/^#u=([a-z][a-z0-9-]{1,20})$/.exec(location.hash)?.[1]||'';if(inn)history.replaceState(null,'',location.pathname+location.search);
   return{klokke,inn,hent:hentValgt,klar,lukk,get navn(){return navn},
     // Startkortet over brettet el (position:relative), når en oppgave åpnes eller spilleren vil bla. v: ny (ikke påbegynt), sek (klokka nå), tel (false når dagens alt er ført),
-    // i, n og til(i) for å bla mellom øvingsoppgavene, og byrja() i stedet for å rulle fram til brettet
+    // i, n, til(i) og nk(i), nøkkelen til oppgave i, for å velge mellom øvingsoppgavene, og byrja() i stedet for å rulle fram til brettet
     start(el,o,hva,v){
       const blar=kort?.el===el,fokus=!blar&&el.contains(document.activeElement);kort={el,o,hva,...v};
       if(!blar){for(const x of el.children)x.inert=true;el.append(lag)}

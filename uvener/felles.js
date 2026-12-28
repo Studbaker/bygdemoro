@@ -61,7 +61,7 @@ window.Spel=function(o){
   const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v?ny:{...(g.over?forfra(g):g),i:ny.i}}; // brettet kan ha fått et annet nummer i lista
   const igjen=()=>start(G.mode,forfra(G),true);
   // Startkortet med Gjetordslista. Her blar spilleren mellom øvingsoppgavene, tar dem på nytt eller går videre der han slapp
-  const kort=()=>gjet.start($('brett'),oppg(),G.mode==='day'?o.dagNamn:oppgNavn(),{ny:!G.sec&&!G.n,sek:G.sec,tel:!(G.mode==='day'&&A.done[G.key]),...(G.mode==='lev'&&{i:G.i,n:o.liste[G.s].length,til(i){A.at[G.s]=i;start('lev')}})});
+  const kort=()=>gjet.start($('brett'),oppg(),G.mode==='day'?o.dagNamn:oppgNavn(),{ny:!G.sec&&!G.n,sek:G.sec,tel:!(G.mode==='day'&&A.done[G.key]),...(G.mode==='lev'&&{i:G.i,n:o.liste[G.s].length,nk:i=>oppg({mode:'lev',s:G.s,i}),til(i){A.at[G.s]=i;start('lev')}})});
   // rett: et nytt forsøk mens klokka går, så startkortet hoppes over
   function start(mode,keep,rett){
     const key=day();G=keep||fortsett({v:o.v,mode,s:A.s,i:A.at[A.s],key,st:null,n:0,sec:0,hints:0,over:false});A.cur=G;if(G.mode==='lev'){A.s=G.s;A.at[G.s]=G.i}huskOppgave(A.paa,oppg(),G,key);
