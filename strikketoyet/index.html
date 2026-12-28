@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<title>Strikketøyet</title>
+<meta name="claude:search" content="Eit lite norsk garnspel på nynorsk der nøste rullar over strikketøyet til bestemor og strikkar kvar sin farge (samleband- og fargespel). Garn til overs heng på pinnane, og fulle pinnar gir floke. 19 mønster, frå rakfisk og stavkyrkje til elgen ved bommen, dagens mønster, øving i fire styrkar frå grytelapp til livsfarleg, klokke og Gjetordslista med dei fem beste tidene. Plommefarga stove, ullgarn og tørr bygdehumor, med humorbøker frå Valdres nedst.">
+<meta name="description" content="Strikk mønsteret til bestemor utan å lage floke. Nytt mønster kvar dag, heilt gratis.">
+<meta property="og:title" content="Strikketøyet">
+<meta property="og:description" content="Strikk mønsteret til bestemor utan å lage floke. Nytt mønster kvar dag, heilt gratis.">
+<meta property="og:url" content="https://bygdemoro.no/strikketoyet/">
+<meta property="og:image" content="https://bygdemoro.no/img/strikketoyet.jpg">
+<meta property="og:locale" content="nn_NO">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧶</text></svg>">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bitter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="felles.css">
+<style>:root{--bg:#57284a;--bg2:#3a1932;--lys:#fbf1e4;--ink:#2b1526;--gul:#f2b632;--lenke:#8f2b5a}</style>
+</head>
+<body>
+<h1>Strikketøyet</h1><p>Strikk mønsteret til bestemor utan å lage floke.</p>
+<script src="gjetord.js"></script>
+<script src="felles.js"></script>
+<script>
+{
+// ---------- Strikkemønstrene: 16 ganger 16 masker, én bokstav per farge, øverste rad først. Tallet er boka som passer, eller -1 ----------
+const MOTIV=[
+ ['Rakfisken',-1,'bbbbbbbbbbbbbbbb/bbbbbbbbbbbllbbb/bllbbbbbbbbbbbbb/bbbbbbkkkbbbbbbb/bbbbssssssbbbbbb/bbssssssssssbbss/bsqqsssssssssbss/bsqksspspspsssss/bssssssspspsssss/boossssssssssbss/bbpppppppppbbbss/bbbbppppppbbbbbb/bbbbbbbkkbbbbbbb/bbbbbbbbbbbbbbbb/bblllbbbbbbbllbb/bbbbbbbbbbbbbbbb'],
+ ['Geita på klipparen',0,'yyyyyyyyyyyyyyyy/yyyyyyyynnyyyyyy/yyyyyyyyynnyyyyy/yyyyyyyyoooyyyyy/yyyyyyyooqooyyyy/yyyyyyyoqqkoqyyy/yyqyyyyyqqqqqyyy/yyqqqqqqqqqpyyyy/yyqqqqqqqqkkyyyy/yyqqqqqqqqqqyyyy/yyqqqqqqqqqqyyyy/lyqyqyyyyqyqylll/llqlqllllqlqllll/gssssssssssssssg/gskksssssssskksg/gggggggggggggggg'],
+ ['Elgen ved bommen',1,'bbbbbbbbbbbbbbbb/nbnbnbbbbbbnbnbn/nnnnnbbbbbbnnnnn/bnnnnnbbbbnnnnnb/bbbnnnnnnnnnnbbb/bbbbbnnnnnnbbbbb/bqbbnnknnknnbbbb/bbbbbnnnnnnbbbqb/bbbbbnnnnnnbbbbb/bbbbbssssssbbbbb/bbbbssksskssbbbb/rrqqrrqqrrqqrrqq/rrqqrrqqrrqqrrqq/bbbbbbbbbbbbbbbb/qqbbbqqqqbbbqqqq/qqqqqqqqqqqqqqqq'],
+ ['Rugsekken',2,'bbbbbbbbbbbbbbbb/bbbbbbbbbbbbbbbb/yyyyyynnnnyyyyyy/yyyyyyynnyyyyyyy/yyyyyrrrrrryyyyy/yyyyooooooooyyyy/yyyooooooooooyyy/yyooooobboooooyy/yyooooobboooooyy/yyoorrrbbrrrooyy/yyooooobboooooyy/yyooooobboooooyy/yyooooobboooooyy/yyyooooooooooyyy/nnnnnnnnnnnnnnnn/nnnnnnnnnnnnnnnn'],
+ ['Stavkyrkja',-1,'llllllllllllllll/lllllllkklllllll/lllllllkklllllll/llllllkkkkllllll/llllllnnnnllllll/lllllkkkkkklllll/llllkkkkkkkkllll/lllllnnyynnlllll/lllkkkkkkkkkklll/llkkkkkkkkkkkkll/lllnnnnnnnnnnlll/lllnynnkknnynlll/lkkkkkkkkkkkkkkl/llnnnnnkknnnnnll/ggnnnnnkknnnnngg/gggggggggggggggg'],
+ ['Sauen',-1,'llllllllllllllll/lllllllllllllyyl/lllllllllllllyyl/llllqqqqqqllllll/lllqqqqqqqqlllll/lkkqqqqqqqqqllll/kkkkqqqqqqqqqlll/kqkkqqqqqqqqqqll/kkkkqqqqqqqqqqll/lkkqqqqqqqqqqqll/llllqqqqqqqqqlll/lllllkklllkkllll/gggggkkgggkkgggg/gggggkkgggkkgggg/gggpgggggggggpgg/gggggggggggggggg'],
+ ['Kua',-1,'gggggggggggggggg/ggqggggggggggqgg/ggqqggggggggqqgg/gggqnnnnnnnnqggg/nnnnnnnqqnnnnnnn/gnnnnnnqqnnnnnng/gggnnnnqqnnnnggg/gggnkknqqnkknggg/gggnkknqqnkknggg/gggnnnnqqnnnnggg/ggggnnqqqqnngggg/ggggppppppppgggg/gggppkppppkppggg/gggppppppppppggg/ggggpprrrrppgggg/ggggggppppgggggg'],
+ ['Hytta',-1,'bbbbbbbbbbbbbbbb/bbqbbbbbbbbbbqbb/bbbbbbbqqbbbbbbb/bqbbbbqqqqbbbbbb/bbbbbqqrrqqbkkbb/bbbbqqrrrrqqkkbb/bbbqqrrrrrrqqbbb/bbqqrrrrrrrrqqbb/bqqrrrrrrrrrrqqb/bbbryyrrrryyrbbb/bbbryyrnnryyrbbb/bbbrrrrnnrrrrbbb/bbbrrrrnnrrrrbbb/qqqqqqqqqqqqqqqq/qqqqqllqqqqqqqqq/qqqqllllqqqqqqqq'],
+ ['Kaffikjelen',-1,'vvvvvvvvvvvvvvvv/vvvvvvkkkkvvvvvv/vvvvvkvvvvkvvvvv/vvvvkvvkkvvkvvvv/vvvvkkkkkkkkvvvv/vkkvksssssskvvvv/vvkkkssssssskvvv/vvvkkssssssskvvv/vvvvksssssssskvv/vvvvksssssssskvv/vvvvkkkkkkkkkkvv/vvvvvryyrryrvvvv/vvvvrryyyyrryvvv/vvvrryyooyyrrvvv/vvnnnnnnnnnnnnvv/vnnvvnnvvnnvvnnv'],
+ ['Votten',-1,'gggggggggggggggg/gggggrrrrrgggggg/ggggrrqqqrrggggg/ggggrqqrqqrggggg/ggggrqrrrqrggggg/ggggrqqrqqrggggg/ggggrrqqqrrgrrgg/ggggrrrrrrrrrrgg/ggggrqrqrqrrrrgg/ggggrrqrqrrrrggg/ggggrqrqrqrrgggg/ggggrrrrrrrggggg/ggggqqqqqqqggggg/ggggrqrqrqrggggg/ggggqqqqqqqggggg/gggggggggggggggg'],
+ ['Sola over fjellet',-1,'oooooooooooooooo/ooooooooooyyyooo/oooooooooyyyyyoo/ooooooooyyyyyyyo/ooooqqooyyyyyyyo/oooqqqqooyyyyyoo/ooqqssqqooyyyqoo/oqqssssqqooqqqqo/qqssssssqqqqssqq/sssssssssqqssssq/vvsssssssssssssv/vvvvsssssssssvvv/gvvvvvvvvvvvvvvg/bbbbbbbbbbbbbbbb/bblllbbbbbyybbbb/bbbbbbbllbbbbbbb'],
+ ['Katta',-1,'rrrrrrrrrrrrrrrr/rrkrrrrkrrrrrrrr/rrkkrrkkrrrrrrrr/rrkkkkkkrrrrrrrr/rrkgkkgkrrrrrkrr/rrkkkkkkrrrrrkkr/rrkkppkkrrrrrrkr/rrrkkkkrrrrrrrkr/rrrkkkkkkkrrrrkr/rrkkkkkkkkkrrkkr/rrkkkkkkkkkkkkrr/rrkkkkkkkkkkkrrr/rrkkqkkkkkkkrrrr/rrkkqkkkkkkkrrrr/yyyyyyyyyyyyyyyy/oyoyoyoyoyoyoyoy'],
+ ['Høna',-1,'gggggggggggggggg/gggrrggggggggggg/ggrrrggggggggggg/ggqqqggggggggqgg/yyqkqgggggggqqqg/ggqqqqggggqqqqqg/ggrqqqqqqqqqqqqg/ggrqqqqqqqqqqqgg/gggqqqssssqqqqgg/gggqqssssssqqggg/ggggqqssssqqgggg/gggggqqqqqqggggg/ggggggogggoggggg/ggggggogggoggggg/nnnnnoonnoonnnnn/nnnnnnnnnnnnnnnn'],
+ ['Grana',-1,'bbbbbbbyybbbbbbb/bbqbbbbyybbbbbbb/bbbbbbbggbbbbqbb/bbbbbbggggbbbbbb/bbbbbqqggqqbbbbb/bbbbbbggggbbbbbb/bqbbbggggggbbbbb/bbbbggggggggbbbb/bbbqqqggggqqqbbb/bbbbbggggggbbqbb/bbbbggggggggbbbb/bbbggggggggggbbb/bbqqqqggggqqqqbb/bbbbbbbnnbbbbbbb/qqqqqqqnnqqqqqqq/qqqqqqqqqqqqqqqq'],
+ ['Åttebladsrosa',-1,'krrrrrrrrrrrrrrk/rrrrrrrrrrrrrrrr/rrrrqrrrrrrqrrrr/rrrqqqrrrrqqqrrr/rrqqrqqrrqqrqqrr/rrrqqqqrrqqqqrrr/rrrrqqqrrqqqrrrr/rrqrrrqrrqrrrqrr/rrqrrrqrrqrrrqrr/rrrrqqqrrqqqrrrr/rrrqqqqrrqqqqrrr/rrqqrqqrrqqrqqrr/rrrqqqrrrrqqqrrr/rrrrqrrrrrrqrrrr/rrrrrrrrrrrrrrrr/krrrrrrrrrrrrrrk'],
+ ['Hjartet',-1,'vvvvvvvvvvvvvvvv/vvvvvvvvvvvvvvvv/vvvrrrvvvvrrrvvv/vvrrrrrvvrrrrrvv/vrrqqrrrrrrqqrrv/vrrqqqrrrrqqqrrv/vrrrqqqrrqqqrrrv/vrrrrqqqqqqrrrrv/vrrrrrqqqqrrrrrv/vvrrrrrqqrrrrrvv/vvvrrrrrrrrrrvvv/vvvvrrrrrrrrvvvv/vvvvvrrrrrrvvvvv/vyvvvvrrrrvvvvyv/vyyvvvvrrvvvvyyv/yyyyvvvvvvvvyyyy'],
+ ['Flagget',-1,'rrrrqbbqrrrrrrrr/rrrrqbbqrrrrrrrr/rrrrqbbqrrrrrrrr/rrrrqbbqrrrrrrrr/rrrrqbbqrrrrrrrr/rrrrqbbqrrrrrrrr/qqqqqbbqqqqqqqqq/bbbbbbbbbbbbbbbb/bbbbbbbbbbbbbbbb/qqqqqbbqqqqqqqqq/rrrrqbbqrrrrrrrr/rrrrqbbqrrrrrrrr/rrrrqbbqrrrrrrrr/rrrrqbbqrrrrrrrr/rrrrqbbqrrrrrrrr/rrrrqbbqrrrrrrrr'],
+ ['Traktoren',-1,'llllllllllllllll/lllllllllllllqql/llllllkkkkkkllll/llllllkqqqqkllll/lkllllkqqqqkllll/lkllllkqqqqkllll/rrrrrrrrrrrrrlll/rrrrrrrkkkkkrrll/ryrrrrkkkkkkkrll/rrrrrkkksssskkkl/lkkkrkkssqsskkkl/kkkkkkkssssskkkl/kkskkkkksssskkll/kkkkklkkkkkkklll/gkkkggggkkkggggg/gggggggggggggggg'],
+ ['Skia',-1,'qqllllllllllllqq/lrrqllllllllqrrl/llrrqllllllqrrll/lllrrqllllqrrlll/llllrrqllqrrllll/lllllrrqqrrlllll/llllllrrrrllllll/lllllllrrlllllll/llllllrrrrllllll/lllllrrllrrlllll/llllrrllllrrllll/lllrrllyyllrrlll/qqqrrqqqqqqrrqqq/qqrrqqqqqqqqrrqq/qrrqqsqqqqsqqrrq/qqqqqqqqqqqqqqqq']
+];
+const BOKSTAV='rgbykqnolspv',HEX=['#c8322b','#2f7d4f','#2756a3','#f2b632','#2b2b30','#f6efdf','#7b4a2b','#e27a30','#8cc4e6','#9aa0a8','#ea93b0','#6d4591'];
+const ORD=['raude','grøne','blå','gule','svarte','kvite','brune','oransje','lyseblå','grå','rosa','lilla'];
+// ---------- Tekster ----------
+const TOMT=['Ikkje ein tråd til overs. Bestemor nikkar nesten.','Akkurat nok garn. Det skjer éin gong per konfirmasjon.','Nøstet er tomt. Katta er skuffa.','Reint arbeid. Nabokona har byrja å telje.','Den sat. Set på kaffien.'];
+const REST=['Litt att. Det blir pulsvarmar av slikt.','Resten heng på pinnen. Han går ingen stad.','Garn til overs. Bestemor kallar det kapital.','Heng det opp. Onkel brukar slikt som fiskesnøre.'];
+const FEIL=['Det passa ingen stad. No heng det der og ser på deg.','Feil farge. Slik byrja genseren til onkel òg.'];
+const VENT=['Den fargen er det ikkje plass til enno.','Ingen masker å ta med det garnet no.'];
+const TRONGT=['Éin ledig pinne att. No held alle pusten.','Berre éin pinne att. Bestemor har sett frå seg koppen.'];
+const FULLT=['Alle pinnane er i bruk. No må kvart nøste gå opp.','Ingen ledige pinnar. Ikkje nys.'];
+const STORT=['Så fort har ingen strikka sidan bussturen til Røros.','Det rauk av pinnane. Opne eit vindauge.'];
+
+// <kjerne>
+// Fire styrker: antall korger, minste og største nøste, og hvor mange pinner det er til garn som blir til overs
+const STYRKE=[{korger:4,min:12,maks:36,pinnar:5},{korger:4,min:8,maks:24,pinnar:4},{korger:3,min:8,maks:24,pinnar:4},{korger:3,min:8,maks:24,pinnar:3}];
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// Samme frø gir samme oppgave: mønsteret er frø % 19, og garnet er delt i nøster som til sammen har akkurat nok masker
+function oppgave(frø,S){
+  const R=rng(frø),C=[...MOTIV[frø%19][2].replace(/\//g,'')].map(b=>BOKSTAV.indexOf(b)),tal={},nyste=[];for(const c of C)tal[c]=(tal[c]||0)+1;
+  for(const c in tal){let n=tal[c];while(n>0){let q=S.min+Math.floor(R()*(S.maks-S.min+1));if(n-q<4)q=n;nyste.push([+c,q]);n-=q}}
+  for(let i=nyste.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[nyste[i],nyste[j]]=[nyste[j],nyste[i]]}
+  const korg=Array.from({length:S.korger},()=>[]);nyste.forEach((x,i)=>korg[i%S.korger].push(x));return{C,korg,pinnar:S.pinnar};
+}
+// Garnet går fra venstre mot høyre og strikker hver kolonne oppover så lenge fargen stemmer. h er høyden i hver kolonne og endres.
+// Gir hvor mye garn som er igjen. kol får antall masker i hver kolonne.
+function runde(h,C,c,n,kol){for(let x=0;x<16&&n;x++){let k=0;while(n&&h[x]<16&&C[(15-h[x])*16+x]===c){h[x]++;n--;k++}if(kol)kol[x]=k}return n}
+// Alle lovlige valg. s: høyder h, brukte nøster per korg i, og garn på pinnene v. t er korgnummer, eller 100 pluss plassen i v
+function valg(o,s){
+  const ut=[],sett={},prov=(c,n,t)=>{const h=s.h.slice(),r=runde(h,o.C,c,n),v=t>=100?s.v.filter((_,j)=>j!==t-100):s.v.slice(),i=s.i.slice();if(t<100)i[t]++;if(r){if(v.length>=o.pinnar)return;v.push([c,r])}if(n-r||t<100)ut.push({h,i,v,t,treff:n-r,fra:s})};
+  o.korg.forEach((l,j)=>{if(s.i[j]<l.length)prov(...l[s.i[j]],j)});s.v.forEach(([c,n],j)=>{if(!sett[c+','+n]){sett[c+','+n]=1;prov(c,n,100+j)}});return ut;
+}
+const heil=s=>s.h.every(v=>v===16);
+// Strålesøk: beholder de beste strikketøyene i hvert trekk. Gir rekken av valg, eller null
+function loys(o,s0,bredde){
+  let S=[{...s0,fra:null}];
+  for(let d=0;d<90&&S.length;d++){
+    const N=new Map;
+    for(const s of S)for(const u of valg(o,s)){
+      if(heil(u)){const v=[];for(let x=u;x.fra;x=x.fra)v.unshift(x.t);return v}
+      const key=u.h.join()+'|'+u.i.join()+u.v.map(x=>x.join('.')).sort().join('/');if(N.has(key))continue;
+      let q=0;for(const x of u.v)q+=6+x[1]*.2;u.p=q*(1+u.v.length*.35)-u.h.reduce((a,b)=>a+b);N.set(key,u)}
+    S=[...N.values()].sort((a,b)=>a.p-b.p).slice(0,bredde)}
+  return null;
+}
+// </kjerne>
+const LISTE=[[433,206,161,717,307,358,275,185,680,783,170,203],[515,1323,1393,1660,2328,2354,2382,2473,1535,1614,1961,1608,1811,650,1069],[5540,5604,5682,5725,6403,6915,7393,6662,7091,7130,7403,6313,6405,5480,6610,5998,5366,5168,5912,6967],[23679,21399,90495,20560,22493,24377,63262,63241,64626,24768,20490,22651,22987,61392,63840,90651,24679,21474,24186,60373,64846,24732,60937,23117]],DAG=[[5542,5005,5246,5712,6644,6278,6555,7374,5465,5711,7049,5990,6212,7641,5286,5660,6801,5494,5400,5934,5939,5971,6971,6865,7246,5710],[63369,61464,20761,64774,90691,64048,24890,23003,22513,21676,64524,62342,20366,63902,64070,23305,21657,23078,61661,20816,62480,61999,20773,21268,23306,61394]];
+
+const F=Spel({id:'strikk',mappe:'strikketoyet',namn:'Strikketøyet',v:1,dagNamn:'Dagens mønster',same:'det same',styrkar:['Grytelapp','Skjerf','Kofte','Livsfarleg'],liste:LISTE,dag:DAG,par:1,
+  oppskrift:'Trykk på eit nøste. Garnet strikkar nedanfrå og opp der fargen passar.',
+  start:['Grytelapp. Her kan ingenting gå gale, sa onkel.','Skjerf. Bestemor gjer dette medan ho køyrer bil.','Kofte. No er det slutt på å prate samstundes.','Livsfarleg. Tre pinnar og ingen nåde.'],
+  attende:'Strikketøyet ligg der du slapp det. Katta har halde seg unna.',urort:'Du har ikkje strikka ei einaste maske enno.',sikker:'Då må heile strikketøyet rekkjast opp. Klokka går vidare.',
+  reglar:'Trykk på eit nøste, så rullar det over strikketøyet frå venstre mot høgre. I kvar kolonne strikkar det oppover så lenge fargen er den same. Talet viser kor mange masker garnet rekk til. Garn som blir til overs, heng på ein ledig pinne, og du kan trykke på det igjen når fargen passar. Er det ingen ledig pinne, blir det floke.',
+  bokTekst:'Ingen masker, men mange floker.',fot:'Alle nøste er talde to gonger.',attendeKnapp:'Tilbake til strikketøyet',iMorgon:'Nytt mønster i morgon.',ovKnapp:'Øv på fleire mønster',nesteKnapp:'Neste mønster',
+  bokwin:['Ferdig strikka. Stemma bak øyret ville hatt det gult.','Ferdig strikka. Hyttefolket betaler 4000 for ein slik.','Ferdig strikka. No vil begge kommunane ha han på veggen.'],
+  knappar:[{id:'rekk',t:'Rekk opp',fn:()=>angre(),av:()=>F.stopp()||laast||!hist.length||ang<1,tekst:()=>`Rekk opp (${ang})`}],
+  lag(def,s,st){O=oppgave(def,STYRKE[s]);motiv=MOTIV[def%19];S=st?{h:st.h,i:st.i,p:st.p}:{h:Array(16).fill(0),i:O.korg.map(()=>0),p:Array(O.pinnar).fill(null)};hist=st?.hist||[];ang=st?st.ang:3;laast=false;tips=-1;synk()},
+  tilstand:()=>({h:S.h,i:S.i,p:S.p,hist,ang}),ferdig:()=>S.h.every(v=>v===16),
+  stat:()=>[S.h.reduce((a,b)=>a+b)+' av 256 masker',motiv[0]],
+  plan:w=>plan(w),teikn:()=>teikn(),rad,
+  vunne:()=>({t:'Felt av!',p:`«${motiv[0]}» er ferdig strikka med ${F.G.n} nøste. Bestemor har funne fram spikaren.`,del:`Strikka «${motiv[0]}»`,bok:motiv[1]<0?undefined:motiv[1],bilde:lapp(motiv)})});
+
+// ---------- Tilstand ----------
+let O,S,motiv,hist=[],ang=3,laast=false,tips=-1; // S: h høyder, i brukte nøster per korg, p garn på pinnene. t<10 er korg, 10 og oppover er pinne
+let hv,vi,vp,rull=[],popp={},flytta=[],sistStart=0,ferdigT=0; // det som vises akkurat nå, mens nøstene ruller
+const synk=()=>{hv=S.h.slice();vi=S.i.slice();vp=S.p.slice();rull=[];popp={};flytta=[];sistStart=0;ferdigT=heil(S)?1:0};
+const FLY=210,KOL=38,HEIM=230;
+function vel(t){
+  if(F.stopp()||laast)return F.tier();
+  const g=t<10?O.korg[t]?.[S.i[t]]:S.p[t-10];if(!g)return F.tier();
+  const[c,n]=g,h=S.h.slice(),kol=Array(16).fill(0),rest=runde(h,O.C,c,n,kol);
+  if(rest===n&&t>=10){F.tier();if(!F.fast)F.say(F.pick('vent',VENT));F.tone(190,150,.12,'triangle',.1);return}
+  F.tier(true);tips=-1;const i=S.i.slice(),p=S.p.slice();if(t<10)i[t]++;else p[t-10]=null;
+  const til=rest?t>=10?t-10:p.indexOf(null):-1;if(til>=0)p[til]=[c,rest];
+  // Nøstet starter like etter det forrige, så spilleren kan trykke videre mens de ruller
+  const no=performance.now(),klar=t>=10?Math.max(0,...rull.filter(b=>b.til===t-10).map(b=>b.slutt)):0,t0=Math.max(no,sistStart+150,klar),siste=kol.reduce((a,k,x)=>k?x:a,0);
+  const b={c,n,rest:n,kol,t,til,t0,x:0,slutt:t0+FLY+(rest?16*KOL+HEIM:(siste+1)*KOL+90),igjen:rest};sistStart=t0;rull.push(b);const vent=F.calm?0:b.slutt-no;
+  if(rest&&til<0){laast=true;S={h,i,p};return floke(vent,'Garnet fann ingen ledig pinne, og no heng det i lampa.')}
+  hist.push(S);if(hist.length>3)hist.shift();S={h,i,p};
+  const ledig=p.filter(x=>!x).length,treff=n-rest;
+  if(!heil(S)){if(!treff)F.say(F.pick('feil',FEIL));else if(rest&&!ledig)F.say(F.pick('fullt',FULLT));else if(rest&&ledig===1)F.say(F.pick('trongt',TRONGT));else if(treff>=20)F.say(F.pick('stort',STORT));else if(Math.random()<.45)F.say(rest?F.pick('rest',REST):F.pick('tomt',TOMT))}
+  else ferdigT=b.slutt;
+  if(F.calm)synk();F.trekk(1,vent+900);
+  if(!heil(S)&&!valg(O,kort()).length){laast=true;floke(vent,'Ingen av nøsta passar no, og alle pinnane er opptekne.')}
+}
+const kort=()=>({h:S.h,i:S.i,v:S.p.filter(Boolean)});
+function floke(vent,p){const g=F.G;F.ui();setTimeout(()=>{if(F.G===g&&laast)F.tapt('Floke!',p,'Rekk opp og byrj på nytt','Ta ei strikkepause med ei bok.')},vent+250)}
+function angre(){if(!hist.length||ang<1||laast)return;S=hist.pop();ang--;tips=-1;synk();F.tier(true);F.tone(520,260,.16,'triangle',.1);F.trekk(-1)}
+function rad(){
+  const s=kort(),v=loys(O,s,300)||loys(O,s,1500);
+  if(!v){tips=-1;return{t:`Eg ser ingen veg ut av dette. ${ang&&hist.length?'Rekk opp':'Start på nytt'}, så seier vi det ikkje til nokon.`,gratis:true}}
+  if(v[0]<100){tips=v[0];return{t:`Bestemor peikar på det ${ORD[O.korg[tips][S.i[tips]][0]]} nøstet i korg ${tips+1}.`}}
+  const g=s.v[v[0]-100],j=S.p.findIndex(x=>x&&x[0]===g[0]&&x[1]===g[1]);tips=10+j;return{t:`Ta det ${ORD[g[0]]} garnet på pinne ${j+1} ein gong til.`};
+}
+
+// ---------- Tegning ----------
+const L=F.lerret('Strikketøyet. Vel nøste frå korgene med tala 1 til 4, og garn frå pinnane med 5 til 9.'),x=L.c.getContext('2d');L.c.style.cursor='pointer';L.c.style.touchAction='manipulation';
+let W=360,H=560,c=21,X=12,Y=24,yP,yK,bw,sprut={},ramme=0;
+const bland=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+const lys=f=>{const[r,g,b]=[1,3,5].map(i=>parseInt(HEX[f].slice(i,i+2),16));return r*.3+g*.59+b*.11>140};
+// Rutene blir så store at strikketøyet og korgene får plass på skjermen samtidig
+function plan(w){W=w;const lengst=Math.max(...O.korg.map(l=>l.length)),under=14+54+52+Math.ceil((lengst-1)/2)*27+10;c=Math.max(17,Math.min(28,Math.floor((w-16)/16),Math.floor((innerHeight-118-Y-under)/16)));X=Math.round((w-16*c)/2);yP=Y+16*c+14;yK=yP+54;H=Y+16*c+under;bw=Math.min(150,(w-16)/O.korg.length);L.set(w,H);sprut={}}
+// Små bilder av rutene, tegnet én gang per farge
+function bilde(namn,b,h,fn){let s=sprut[namn];if(!s){const p=Math.min(2.5,devicePixelRatio||1);s=document.createElement('canvas');s.width=Math.ceil(b*p);s.height=Math.ceil(h*p);const q=s.getContext('2d');q.scale(p,p);fn(q);sprut[namn]=s}return s}
+// Tegn i ruta, som i et ekte strikkediagram. Hjelper dem som ikke ser forskjell på fargene
+function merke(q,f,a,b,r){q.beginPath();
+  if(f===0){q.moveTo(a-r,b-r);q.lineTo(a+r,b+r);q.moveTo(a+r,b-r);q.lineTo(a-r,b+r)}else if(f===1)q.arc(a,b,r,0,7);else if(f===2){q.moveTo(a-r,b+r);q.lineTo(a+r,b-r)}else if(f===3)q.arc(a,b,r*.35,0,7);
+  else if(f===4){q.moveTo(a-r,b);q.lineTo(a+r,b);q.moveTo(a,b-r);q.lineTo(a,b+r)}else if(f===6){q.moveTo(a-r,b-r);q.lineTo(a+r,b+r)}else if(f===7){q.moveTo(a,b-r);q.lineTo(a+r,b+r);q.lineTo(a-r,b+r);q.closePath()}
+  else if(f===8){q.moveTo(a-r,b);q.lineTo(a+r,b)}else if(f===9){q.moveTo(a,b-r);q.lineTo(a,b+r)}else if(f===10){q.moveTo(a-r,b-r*.7);q.lineTo(a,b+r);q.lineTo(a+r,b-r*.7)}else if(f===11)q.rect(a-r,b-r,2*r,2*r);q.stroke()}
+const rute=f=>bilde('r'+f,c,c,q=>{q.fillStyle=HEX[f];q.fillRect(.5,.5,c-1,c-1);q.strokeStyle=lys(f)?'rgba(40,20,30,.3)':'rgba(255,255,255,.34)';q.lineWidth=1.3;merke(q,f,c/2,c/2,c*.17)});
+function vmaske(q,f,s){ // én strikket maske: to skrå løkker som møtes nederst
+  q.fillStyle=bland(HEX[f],'#000000',.42);q.fillRect(0,0,s,s);
+  for(const m of[1,-1]){q.save();q.translate(s/2,0);q.scale(m,1);q.beginPath();q.moveTo(s*.47,-s*.06);q.quadraticCurveTo(s*.52,s*.3,s*.4,s*.52);q.quadraticCurveTo(s*.2,s*.9,s*.02,s*1.06);q.quadraticCurveTo(-s*.01,s*.62,s*.1,s*.42);q.quadraticCurveTo(s*.25,s*.12,s*.47,-s*.06);q.fillStyle=HEX[f];q.fill();
+    q.strokeStyle=bland(HEX[f],lys(f)?'#000000':'#ffffff',lys(f)?.16:.26);q.lineWidth=Math.max(.7,s*.055);q.beginPath();q.moveTo(s*.4,s*.12);q.quadraticCurveTo(s*.34,s*.5,s*.08,s*.86);q.stroke();q.restore()}}
+const maske=f=>bilde('m'+f,c,c,q=>vmaske(q,f,c));
+function noste(f,r,tal,a,b,q=x){ // garnnøste med tall
+  q.save();q.translate(a,b);q.beginPath();q.arc(0,0,r,0,7);q.fillStyle=HEX[f];q.fill();q.clip();
+  q.strokeStyle=bland(HEX[f],lys(f)?'#000000':'#ffffff',lys(f)?.17:.24);q.lineWidth=Math.max(1,r*.09);
+  for(let k=-3;k<=3;k++){q.beginPath();q.ellipse(-r*.5+k*r*.1,-r*.3,r*1.05,r*(.38+Math.abs(k)*.2),-.7,0,Math.PI);q.stroke()}
+  for(let k=0;k<4;k++){q.beginPath();q.arc(r*.9,r*.95,r*(.45+k*.2),2.9,5);q.stroke()}
+  q.restore();q.beginPath();q.arc(a,b,r-.5,0,7);q.strokeStyle=bland(HEX[f],'#000000',.45);q.lineWidth=1.4;q.stroke();
+  if(tal&&r>9){q.font=`700 ${Math.round(r>15?r*.86:r*.98)}px Bitter,Georgia,serif`;q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=3.6;q.strokeStyle=HEX[f];q.strokeText(tal,a,b+1);q.fillStyle=lys(f)?'#2b1526':'#fff';q.fillText(tal,a,b+1)}
+}
+const pX=j=>8+(W-16)*(j+.5)/O.pinnar,kX=j=>W/2+(j-(O.korg.length-1)/2)*bw,pY=()=>yP+22,kY=()=>yK+23,storr=n=>11+Math.min(11,n*.42);
+// Plass nummer k i køen: det første ligger øverst, resten ligger i korga, to i bredden
+const plass=(j,k)=>k<=0?[kX(j),kY(),21]:[kX(j)+((k-1)%2?1:-1)*Math.min(20,bw*.2),yK+62+Math.floor((k-1)/2)*27,12.5];
+const jamn=t=>t<0?0:t>1?1:t*t*(3-2*t);
+function steg(t){ // flytter nøstene fram til tiden t
+  for(const b of rull){
+    if(!b.ute&&t>=b.t0){b.ute=true;if(b.t<10){vi[b.t]++;flytta[b.t]=b.t0}else vp[b.t-10]=null;F.tone(300,420,.09,'triangle',.08)}
+    while(b.ute&&b.x<16&&t>=b.t0+FLY+b.x*KOL){const k=b.kol[b.x],T=b.t0+FLY+b.x*KOL;for(let q=0;q<k;q++)popp[(15-hv[b.x]-q)*16+b.x]=T+q*16;hv[b.x]+=k;b.rest-=k;if(k)F.tone(380+b.x*26+k*12,430+b.x*26,.07,'triangle',.07);b.x++}
+    if(b.ute&&t>=b.slutt){b.vekk=true;if(b.til>=0){vp[b.til]=[b.c,b.igjen];F.tone(230,180,.12,'sine',.1)}else if(!b.igjen)F.tone(660,880,.12,'sine',.07)}
+  }
+  if(rull.some(b=>b.vekk))rull=rull.filter(b=>!b.vekk);
+}
+function pinne(a,b,l){x.lineCap='round';x.strokeStyle='#d9b27a';x.lineWidth=5;x.beginPath();x.moveTo(a-l/2,b);x.lineTo(a+l/2-6,b);x.stroke();x.fillStyle='#d9b27a';x.beginPath();x.moveTo(a+l/2-7,b-2.5);x.lineTo(a+l/2+3,b);x.lineTo(a+l/2-7,b+2.5);x.fill();x.fillStyle='#b8453a';x.beginPath();x.arc(a-l/2,b,6,0,7);x.fill()}
+function teikn(){
+  const t=performance.now();steg(t);x.clearRect(0,0,W,H);let liv=rull.length>0;
+  // diagrammet og det som er strikket
+  x.fillStyle='#2b1526';x.beginPath();x.roundRect(X-5,Y-5,16*c+10,16*c+10,8);x.fill();
+  for(let r=0;r<16;r++)for(let k=0;k<16;k++){const i=r*16+k,f=O.C[i],a=X+k*c,b=Y+r*c;
+    if(r<16-hv[k]){x.drawImage(rute(f),a,b,c,c);continue}
+    const p=popp[i],z=p?Math.min(1,(t-p)/130):1;if(z>=1){if(p)delete popp[i];x.drawImage(maske(f),a,b,c,c)}else{liv=true;if(z<=0)x.drawImage(rute(f),a,b,c,c);else{const s=c*(1+.35*Math.sin(z*Math.PI));x.drawImage(maske(f),a+(c-s)/2,b+(c-s)/2,s,s)}}}
+  if(ferdigT&&t>ferdigT){const z=(t-ferdigT)/650;if(z<1){liv=true;const g=x.createLinearGradient(X-90+z*(16*c+180),Y,X+z*(16*c+180),Y+60);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(X,Y,16*c,16*c)}}
+  else if(!hv.every(v=>v===16)){ // pinnen som maskene står på
+    x.lineJoin='round';x.lineCap='round';for(const[f,l]of[['#2b1526',6],['#f3d9a6',3]]){x.strokeStyle=f;x.lineWidth=l;x.beginPath();x.moveTo(X-4,Y+(16-hv[0])*c);for(let k=0;k<16;k++){const b=Y+(16-hv[k])*c;x.lineTo(X+k*c,b);x.lineTo(X+k*c+c,b)}x.lineTo(X+16*c+4,Y+(16-hv[15])*c);x.stroke()}}
+  // pinnene med garn til overs
+  const pb=(W-16)/O.pinnar;for(let j=0;j<O.pinnar;j++){const a=pX(j),b=pY(),g=vp[j];pinne(a,b,pb-22);if(g){if(tips===10+j)liv=ring(a,b,storr(g[1]),t);noste(g[0],storr(g[1]),g[1],a,b)}}
+  // korgene
+  O.korg.forEach((l,j)=>{const a=kX(j),n=l.length-vi[j],z=flytta[j]?Math.min(1,(t-flytta[j])/170):1;if(z<1)liv=true;
+    const b=yK+42,h=H-b-4,u=Math.min(bw/2-5,52);x.fillStyle='#b98a4e';x.beginPath();x.moveTo(a-u,b);x.lineTo(a+u,b);x.lineTo(a+u-8,b+h);x.lineTo(a-u+8,b+h);x.closePath();x.fill();
+    x.strokeStyle='#96693488';x.lineWidth=2;for(let y=b+9;y<b+h;y+=9){x.beginPath();for(let q=-u+8;q<u-8;q+=12){x.moveTo(a+q,y);x.quadraticCurveTo(a+q+6,y-5,a+q+12,y)}x.stroke()}
+    x.fillStyle='#d6a866';x.beginPath();x.roundRect(a-u-4,b-4,2*u+8,8,4);x.fill();
+    if(n<1)return;const P=[];for(let k=0;k<n;k++){const e=plass(j,k),f=plass(j,k+1),m=jamn(z);P.push(e.map((v,i)=>f[i]+(v-f[i])*m))}
+    x.strokeStyle='rgba(43,21,38,.45)';x.lineWidth=1.6;x.beginPath();P.forEach((p,k)=>{if(k>1)x.lineTo(p[0],p[1]);else if(k===1)x.moveTo(p[0],p[1])});x.stroke(); // tråden viser rekkefølgen
+    for(let k=n-1;k>=0;k--){const g=l[vi[j]+k],[a1,b1,r]=P[k];if(!k&&tips===j)liv=ring(a1,b1,r,t);noste(g[0],r,g[1],a1,b1)}});
+  // nøstene som ruller
+  for(const b of rull){if(!b.ute)continue;const d=t-b.t0,fra=b.t<10?[kX(b.t),kY(),21]:[pX(b.t-10),pY(),storr(b.n)],v=Y+(16-hv[0])*c;let a,y,r=storr(b.rest);
+    const bakke=k=>Y+(16-hv[Math.max(0,Math.min(15,k))])*c;
+    if(d<FLY){const m=jamn(d/FLY);a=fra[0]+(X-4-fra[0])*m;y=fra[1]+(v-r-fra[1])*m-Math.sin(m*Math.PI)*24;r=fra[2]+(r-fra[2])*m}
+    else if(d<FLY+16*KOL||!b.igjen){const k=(d-FLY)/KOL;a=X+Math.min(16,k)*c;y=(b.y??v-r)+(bakke(Math.floor(k))-r-(b.y??v-r))*.45;b.y=y;if(!b.igjen&&b.rest<=0)r*=Math.max(0,1-(d-(b.slutt-b.t0-90))/90)}
+    else{const m=jamn((d-FLY-16*KOL)/HEIM),A=X+16*c,B=b.y??bakke(15)-r,T=b.til>=0?[pX(b.til),pY()]:[W/2,-30];a=A+(T[0]-A)*m;y=B+(T[1]-B)*m-Math.sin(m*Math.PI)*20}
+    if(r>1){x.save();x.translate(a,y);x.rotate(d*.012);noste(b.c,r,0,0,0);x.restore();if(b.rest>0&&r>9){x.font=`700 ${Math.round(r*.86)}px Bitter,Georgia,serif`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=3.6;x.strokeStyle=HEX[b.c];x.strokeText(b.rest,a,y+1);x.fillStyle=lys(b.c)?'#2b1526':'#fff';x.fillText(b.rest,a,y+1)}}}
+  if(liv&&!ramme)ramme=requestAnimationFrame(()=>{ramme=0;teikn()});
+}
+function ring(a,b,r,t){x.strokeStyle='#f2b632';x.lineWidth=4;x.beginPath();x.arc(a,b,r+5+(F.calm?0:Math.sin(t/170)*2.5),0,7);x.stroke();return!F.calm}
+// Det ferdige bildet, til vinduet når oppgaven er løst
+function lapp(m){const s=13,k=document.createElement('canvas'),p=Math.min(2.5,devicePixelRatio||1),q=k.getContext('2d'),B=16*s+20;k.width=B*p;k.height=B*p;k.style.width=B+'px';k.setAttribute('role','img');k.setAttribute('aria-label','Det ferdige strikketøyet: '+m[0]);q.scale(p,p);q.fillStyle='#57284a';q.beginPath();q.roundRect(0,0,B,B,10);q.fill();
+  m[2].split('/').forEach((l,y)=>[...l].forEach((b,x)=>{q.save();q.translate(10+x*s,10+y*s);q.beginPath();q.rect(0,0,s,s);q.clip();vmaske(q,BOKSTAV.indexOf(b),s);q.restore()}));return k}
+
+// ---------- Trykk ----------
+L.c.onclick=e=>{const[a,b]=L.pos(e);if(b>=yK-4){const j=Math.floor((a-(W-bw*O.korg.length)/2)/bw);return j>=0&&j<O.korg.length?vel(j):F.tier()}if(b>=yP-6)return vel(10+Math.max(0,Math.min(O.pinnar-1,Math.floor((a-8)/((W-16)/O.pinnar)))));F.tier()};
+L.c.onkeydown=e=>{const k=+e.key;if(k>=1&&k<=4&&k<=O.korg.length)vel(k-1);else if(k>=5&&k<=9&&k-5<O.pinnar)vel(k+5);else return;e.preventDefault()};
+document.fonts?.ready.then(()=>{if(O)teikn()});
+F.byrja();
+window.__t={noste,vel,loys,valg,kort,oppgave,STYRKE,LISTE,DAG,F,get O(){return O},get S(){return S},get ang(){return ang},get rull(){return rull},stad:t=>t<10?[kX(t),kY()]:[pX(t-10),pY()]}; // til testing
+}
+</script>
+</body>
+</html>
