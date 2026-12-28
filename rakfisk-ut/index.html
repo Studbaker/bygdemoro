@@ -40,7 +40,7 @@ header button{white-space:nowrap;background:none;padding:10px 0;font-weight:600;
 #cnt{margin:8px 16px 0;padding:10px 12px;border-radius:10px;background:var(--deep);font-weight:600;font-size:15px;line-height:1.35;text-align:center}
 #hint:disabled{opacity:.5}
 .tall #stat{position:sticky;top:0;z-index:2;background:var(--barn);padding-block:6px}
-.tall #say{position:sticky;top:44px;z-index:1;pointer-events:none}
+.tall #say p::after{display:none}
 .tall #tools button{padding-inline:6px;font-size:clamp(14px,4vw,16px)}
 .tall #tools .zoom{font-size:24px}
 .tall #tools{position:sticky;bottom:0;z-index:2;padding-block:8px;background:var(--barn)}
@@ -50,7 +50,7 @@ header button{white-space:nowrap;background:none;padding:10px 0;font-weight:600;
 #pins .off{opacity:.25;transform:rotate(35deg)}
 #smell{text-align:right}
 #tid{font-size:20px;font-variant-numeric:tabular-nums;margin-right:6px}
-#say{margin-top:8px;height:64px;display:flex;align-items:center}
+#say{margin-top:8px;height:64px;display:flex;align-items:center;overflow-anchor:none}
 #say p{position:relative;width:100%;background:var(--cream);color:var(--ink);border-radius:12px;padding:8px 14px;line-height:1.3;font-weight:600}
 #say p::after{content:"";position:absolute;left:50%;bottom:-9px;border:10px solid transparent;border-bottom:0;border-top-color:var(--cream)}
 #say p:empty{visibility:hidden}
@@ -235,7 +235,9 @@ const forfra=g=>({...g,gone:[],miss:0,log:'',sec:g.over&&g.miss<3?0:g.sec,tries:
 const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v||g.over&&g.miss<3?ny:g.over?forfra(g):g};
 // Startkortet med Gjetordslista. Her blar spilleren mellom øvingstønnene i samme styrke, tar dem på nytt eller går videre der han slapp
 const kort=()=>{const r=rung(G.level),n=(LV[r+1]||SISTE+1)-LV[r];gjet.start($('wrap'),oppg(),G.mode==='day'?'Dagens tønne':navn(G.level),{ny:!G.sec&&!G.gone.length&&!G.miss,sek:G.sec,...(G.mode==='lev'&&{i:G.level-LV[r],n,nk:i=>nokkel(LV[r]+i),til(i){A.level=LV[r]+i;start('lev')}}),
-  ...(B.strek&&{byrja:()=>scrollTo(0,cv.getBoundingClientRect().top+scrollY-50)})})}; // store brett trenger hele skjermen
+  ...(B.strek&&{byrja})})};
+// Store brett trenger hele skjermen. Er det ikke plass til beskjeden også, blir den stående over skjermkanten, aldri oppå spillflaten
+const byrja=()=>{const t=$('stat').offsetHeight,c=cv.getBoundingClientRect(),b=$('say').offsetHeight+8;scrollTo(0,c.top+scrollY-t-(t+b+c.height+$('tools').offsetHeight<=innerHeight?b:0))};
 // rett: et nytt forsøk mens klokka går, så startkortet hoppes over
 function start(mode,keep,rett){
   const key=day();
@@ -353,7 +355,7 @@ function nyttSyn(){syn={z:1,x:0,y:0,R:[[1,0,0],[0,1,0],[0,0,1]]};linjeKey='';pri
 function strekLayout(){
   const lim=Math.max(330,innerHeight-112),p=Math.min(2.5,devicePixelRatio||1);
   if(B.kube){H=Math.round(Math.min(W,lim));S=(Math.min(W,H)/2-4)/(Math.hypot(...B.kube)*.465)}
-  else{S=Math.min((W-4)/(B.n+1.2),Math.max(lim/(B.h+1.2),9));H=Math.round(S*(B.h+1.2))}
+  else{S=Math.min((W-4)/(B.n+1.2),Math.max(lim/(B.h+1.2),8.5));H=Math.round(S*(B.h+1.2))}
   cv.width=W*p;cv.height=H*p;cv.style.height=H+'px';O=[(W-S*B.n)/2,(H-S*B.h)/2];zoom(1);
 }
 // Gjør kassa om til skjerm: snu den a radianer mot høyre og b nedover
@@ -574,7 +576,7 @@ for(const n of['pointercancel','pointerleave'])cv.addEventListener(n,()=>{if(!B.
 cv.addEventListener('keydown',e=>{const l=B.fish.map((_,i)=>i).filter(i=>!gone.has(i));if(!l.length)return;
   const s=/Right|Down/.test(e.key)?1:/Left|Up/.test(e.key)?-1:0;
   if(s){e.preventDefault();sel=l[(l.indexOf(sel)+s+l.length)%l.length];if(B.strek)vis(sel);draw()}else if((e.key==='Enter'||e.key===' ')&&sel>=0){e.preventDefault();const i=sel;sel=-1;tap(i)}});
-$('hint').onclick=()=>{if(G.over)return;const i=B.fish.findIndex((_,i)=>!gone.has(i)&&ahead(B,i,gone)[1]<0);if(i<0)return;if(liv()&&G.hints>=3)return;G.hints++;G.sec+=30;ui();hintF=i;hintT=performance.now()+2600;say(liv()&&G.hints===3?'Bestemor peikar ein siste gong. No går ho ut.':'Bestemor peikar med gaffelen: «Den der.»');save();if(B.strek)vis(i);draw();if(B.strek&&!B.kube){const[x,y]=B.fish[i].body.at(-1),q=cv.getBoundingClientRect().top+mat(0)[5]+y*S*syn.z;if(q<120||q>innerHeight-110)scrollBy({top:q-innerHeight/2,behavior:calm?'auto':'smooth'})}};
+$('hint').onclick=()=>{if(G.over)return;const i=B.fish.findIndex((_,i)=>!gone.has(i)&&ahead(B,i,gone)[1]<0);if(i<0)return;if(liv()&&G.hints>=3)return;G.hints++;G.sec+=30;ui();hintF=i;hintT=performance.now()+2600;say(liv()&&G.hints===3?'Bestemor peikar ein siste gong. No går ho ut.':'Bestemor peikar med gaffelen: «Den der.»');save();if(B.strek)vis(i);draw();if(B.strek&&!B.kube){const[x,y]=B.fish[i].body.at(-1),q=cv.getBoundingClientRect().top+mat(0)[5]+y*S*syn.z;if(q<60||q>innerHeight-110)scrollBy({top:q-innerHeight/2,behavior:calm?'auto':'smooth'})}};
 $('inn').onclick=()=>zoom(1.5);$('ut').onclick=()=>zoom(1/1.5);
 $('again').onclick=()=>{
   if(G.over&&anim.size)return; // den siste fisken er på vei ut, og seieren må få komme først
