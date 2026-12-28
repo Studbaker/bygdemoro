@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<title>Jordskifte</title>
+<meta name="claude:search" content="Lite norsk logikkspel på nynorsk om grensekrangel (shikaku): del kartet i rektangulære teigar, éin rundt kvart skilt, med så mange mål som talet seier. Dagens tvist, øving i fire styrkar frå semje til livsfarleg, klokke og Gjetordslista med dei fem beste tidene. Jordbrunt, gult og grønt med rugåker, potetland, gjerde og raude låvar, tørr bygdehumor, og humorbøker frå Valdres nedst.">
+<meta name="description" content="Del utmarka så alle får sitt. Ny grensekrangel kvar dag, heilt gratis.">
+<meta property="og:title" content="Jordskifte">
+<meta property="og:description" content="Del utmarka så alle får sitt. Ny grensekrangel kvar dag, heilt gratis.">
+<meta property="og:url" content="https://bygdemoro.no/jordskifte/">
+<meta property="og:image" content="https://bygdemoro.no/img/jordskifte.jpg">
+<meta property="og:locale" content="nn_NO">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bitter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="felles.css">
+<style>:root{--bg:#6b4a1b;--bg2:#432d0e;--lys:#fbf3df;--ink:#2b1d08;--gul:#f0b93a;--lenke:#8a4a12}</style>
+</head>
+<body>
+<h1>Jordskifte</h1><p>Del utmarka så alle får sitt.</p>
+<script src="gjetord.js"></script>
+<script src="felles.js"></script>
+<script>
+{
+// ---------- Tekster ----------
+const JA=['Protokollført. Naboen har teke bilete av gjerdet.','Tinglyst. No kan de slutte å helse.','Grensa er gått opp. Begge partar er like misnøgde.','Steinen ligg der han skal. I natt blir han flytta.','Eit vedtak! Skriv datoen på låvedøra.','Litt bakli, men det er alt her.','Han fekk sitt. No vil han ha vegrett òg.','Skrive under med blyant. Det skal kunne ankast.'];
+const BYTT=['Nytt kart. Det gamle gjekk i omnen.','Då må gjerdet flyttast. Det er tredje gongen.','Avtalen er broten. Det tok ikkje lang tid.'];
+const TOM=['Her står det ikkje noko skilt. Då er det allmenning.','Ingen eig dette enno. Dra rundt eit skilt.'];
+const TO=['To gardar på same teigen gjekk ikkje i 1740 heller.','Her er det fleire skilt. Éin gard om gongen.'];
+const FEIL=['Det merkar naboen.','Slikt endar i retten.','Mål på nytt.'];
+
+// Ferdige brett, ett sett per styrke. Første tallet er nøkkelen på Gjetordslista, så det må ikke endres. Lagd av verktoy/jordskifte
+const LISTE=[[[11002,"e5c6e4f7t7lAa7dA"],[11001,"f2fAc5i5cAbAjAi4"],[11012,"r8b6c8f7q9bAc4c4"],[11007,"b6i8e6d4k9d8b6p9"],[11014,"f8iAj4iAe8e6k2a8"],[11011,"f4d6g6d2aAe5a3sAb2a6c2"],[11010,"g2b4a2b8e2p4bAa6h6a4a8"],[11008,"g2a2a2c6a2f6b5b4b6b3k6e5g3e4"],[11004,"j3a6n3c4aAb3c8i3c6c4c6"],[11013,"a4i2d8e4e3c3b6d9i4b4f3c6"],[11005,"g7c6i5c6e7e8e6c2c2j7"],[11003,"e5hAc6b6n8d3a6f6f4f2"]],
+ [[12026,"b4f2a4c2b6b6u5d7h5k8g2f4aEeCf4e7d5d2"],[12005,"f8b8t7b8j6a7b6d6p6f4d4c5e4c3eCc5"],[12009,"d5d3c4g5e4k8c6j4j7g8l6b8a6g7a2bCd4"],[12004,"lEk4m8b6c8l4b7b8e2e6cAt8a8f6"],[12028,"d6d4k4b6b4l6g9lAc9m9d6c6e6e5e9"],[12002,"d6b4l4g8dCbCu7aEg9mAk4k9"],[12006,"e4c6dCo6h6dCg8g6fCo2a3f3a4b3e3d3d6"],[12019,"b4cCd4k9jAd6k8c6g9mAlAd6l5"],[12017,"bAd5j3e6nAd6lCe4g7e8g8h8e6f2e4"],[12023,"b8m2g5c5bAe5g5l4e6h9f2gCc6b2e6c6b6"],[12007,"a3c2h3c4b4f4b3e2c2b3j5gCc7a7d4f4aAn4a2e8f6"],[12027,"a4a4b4d3p8c6h8c2c6g4h2b4f5d8cCc3a2i2f4f8"],[12015,"a2d8k9cAe9f4f5n7qEe4h9hAd8"],[12021,"k6a2c6b6eCo8h3d4b4e5g6fCd3b8e9o5"],[12011,"i9f5h4fEd5b6h6e8f8mAk6m6eC"],[12008,"g5c6c6e4f3e8c9m8g6fCf9e6jCp5"]],
+ [[15010,"g6c7b4e5d7a6m2k5g8eEd2d4h5k5hCc4k4b6k6aCg6"],[13050,"a2e8i6b4e3h7e5f4bAfCl7e4m6c6b6i8eCl2g6b4a2f6"],[15004,"b2b6f8a4e6f5f3e8n6h7c4aCb9o7v4e6i6bCfAg5"],[13054,"c8g2gCi4n3i4k5bGbGoCfArCe6d8e8c4"],[15002,"b4i4e6c7eAd3d6e6d2g3l9eCl6d7a5a6wAg6e8a6k4"],[15006,"a3f7d2e6h8e5c6e4h8e5a4m8c6p2c6b8gAdCc6i4cA"],[13034,"bCb4nCf2a5e8f6rCe6f6b8e7i5n4h8c4c6i6b2a2f5"],[13058,"a8i6e4d8h4g6hEd5m6e4c9n5aCd5l9b7o9d3e3d3"],[15009,"i9f8e3bCo4m4k7dCcAd9i6g4b3c6b9uCnC"],[13025,"b6h4c6f2b9f9sEg9a4d8k5a9l6b5a9u6e4g5d4g6"],[13015,"c3g6a7h6c8b6c6c3e4m3e4mAe6m6e9c3h9c3d8a6c2b2h2d8"],[13001,"a2d5hCr5d9d9qCd7cCh6i6h9d6g8h8g9k5"],[13059,"h8d5dAsGh8r9iGg6e8a5o5c2cAeAd2h2d8"],[13006,"dGgGs8e6n8oCbCi6e6a4o4a4e6g6e8l8"],[13014,"f5hAe5b6k4h4fGn4d6mCfAf8a5oCgGf4k3"],[15001,"b4a6k6e4b3f9m9cAo9m6c8kCd8b4e6n3b9f6e8"],[13060,"a2e4d4e8o4cCp6hCf4c9fEf6b7i3h4f5lAfAh6"],[13056,"b2a7mCv8b4aCd7i7o8d9g4fGf4kAc2k6c3b6f3"],[13039,"e7e7b7c3b4d7mCe6q6g7o8a2c2c4b4d3e6d6k2a6c8i7e6"],[13012,"b4c6rCfCh5gEr9dCl9a9a9k9f6h4rA"],[13052,"c8i7g2g8e4cAmGl4a9d8h5i8d8r4dAc4f5g3f7"],[13019,"cAi4n6f6hCf8e5i3cEfAk2gAe4c9e3m4g6a6c2b6"]],
+ [[14023,"f6j6d6i6e6c4f5n8c8bAd4d2a6e5c3c2g6a2zc8g8g7b9eCmGe7j6kAfCg2"],[14015,"fCb4d2p6e8b7bCu5e4d8f3k6b2d8d2e6aCr8kCe9q9aAdGm9a2b2a3k5"],[34002,"f7i5d5c2f6g6j4a2dEf8pCe5k5c6o9e5c3b8i3iIc3d9b8e8n6m5c6e6b2g6"],[44028,"bGa2f7g7oAh9h4a4f4d3f9m9m4cCeAq5c6bChAg6d4oCsFm6e6"],[34042,"a2b4e5k6e6a6c8e2i4d4g4a2j8p6f6h4a8fIc4d3a8t8f6g7b7gAg5dFi8t8"],[24002,"a6g2b6gCr5cAe6c3k6c6c5e2h8i6e3d8g9m6cFc9a6bAzkAc4d8i8b2d5g6"],[24003,"a6g6i8f6g2f6b4a4g5k6jIt7bEh8a6h8a8g8r5e4d6e6b4b4eAf4c3g5j2f5b4"],[34027,"a4d6d2j4c6d4iAb2a6gAj7k7b6hCm7g4a8j8h2g8e5m6a3fCe4b5b5e6m5c3b5c5e2e3"],[34016,"h8l8e6g6g8gGp9pKr8a8cGd8p6i9m8e9d4k6c4h7f6c3d4b5"],[24004,"d4nCf4c9k5n2fCiGf9k6b4f4h8oCc6a6iCg7nCg8bCt4c2fCd4"],[34024,"j4cCrFb5b5i7b5f6k6c4g4d9e2b8i4d3f8g4d8f7d4d9bIc5b2f4h6i4a3p4i5e2"],[44027,"gEfAn8f2i7b4h7f5g5g8b4g6j8d6d5m9i9e6n4g6e6b8g4p8cEb9eA"],[44024,"g6e2cCr9o4fCe6cCg8g5n7p9gEj8dIc6oGv9a9e6d4h6d2b2"],[24001,"c5g7iGq4bCc7oCo7b2b2a7h3f8h9b6m3eFm6gKzaAfCj9kA"],[34014,"gAj5g4jKdAb8k4i6d2c4c2hAk8j5a7g5j8m7b4aGg7k4d4dCc6f4h3b2g2d3"],[34006,"e9f6e4c6f4a6d6i5e6j8d4w6g4a5h8gCh6gIc5a5c5zbEe4b6f6b6p6cC"],[34034,"a5i6f5c6k9h4iCm7i8d7g8g8d4c2a2e8m9g4b9h9i4d3b6d4jAfFi6j8h4"],[34031,"b6e4e6a6nGpKzb8iCpAeIhEi8eIzg8dCc8nAi8"],[34004,"qGd8fFg6l6j6dGe5h8b7g3fIzaCb6d4m8n8f9j6j4e8e8a5"],[44029,"cAi7g7uIf4c4h7k7c6k3dIj8g7f6c8f7n3e8r8cCgCd4d8j4d3e3"],[44019,"fFd4c4k3i8j4d6p6b4c6g2e2b4b3aCe4a6zb9dCbIc9k6q8c2f9d4a4a2c7p9"],[24021,"i5e8e6e8dIzbGn9c8p9fEeCb9oAd6u5dCj5g9p5fCd6"],[24010,"dAo4c6a8c6l6f7j6a4n7d8dCe2m8h6sKfIe8r4i4b4fGb4b2n4d8"],[34025,"f8d6f4m8d6b3e8g2b9g6jChIhAvCzbCn5a5a8b8g5f6g4c4c4cCb2h5"],[44009,"b4n6dGiAh4n4e4k6c4q9hGfIiCb5f6wCdCq6v6dGcG"],[44015,"e4b6r5eCb2a2b6dFiGh4e4h9e8c6q6f3x6cCh6g4c7hCb8c8h2e3c6k6d4"],[24019,"j6fCh2g8e2a8e8e5iEp5fCe2cCo8dCb2k8d2q8f6m4bCg7f6e6f4c4e7"],[14011,"a8g5j5m8eAh8g9g8g8i6j4h6a6e4d7s9c8c3c6g8g8f4l2b2gKd4a2c8j4b2"]]];
+const DAG=[[[13005,"i8c8c4f3gCn3b9b9d2a4s4c9l9e2a5fAb4a2b6n3g6f6a2"],[13009,"e6i4f4c4f8h5eAb5b9l4o7d4cEh3g9i4rGb2dC"],[13020,"c3c2b4b2a2c4q2a4eAh9p9hCh4g8b3b4e9g8e4c3h3a2c3b9b2e5"],[13023,"e8gCb8fAqCdCg4s9pFfGg8l5f5l6"],[13031,"aAf3b2g2b3g5d4d8m6b2e6e8b7b4g5f6g6b4c6i5d4k4b4a4e4c4e4"],[15017,"c4c8n8aGd4nCf3f8e8k8oGh5d8xGg6"],[13049,"g8e8mAn6eAf6b4eAkCgCx8f4a8h8gCi4"],[13036,"b2g8d4m5mCc8i9c6a7r6c6k9k8c4c6eGd4i3c4b3"],[13044,"fAh6n8p9c4c6bEg6gAi6hCq5aCf6g3j3dA"],[15013,"c7f7h8d3a6r6eAf4gAd8l8b6lCa6a7mCvA"],[15015,"b8o3fCe9c4i8e9f6h3g9b3f8h2e4h4d3a7d8d8k2b5e5"],[13021,"c2d4e3e3a6a2g4d4b2a3b3f6c5i4c3a9i5d8a6d6c2a6i8d5k4a4l6f2a2e3"],[13011,"d6d6d4s6b8b5kFmCc5l7e7a7a4f6k6g6f3a4f6e7"],[15014,"e4b6g8fCb4d3j3b7c8d3sAc5b7c6l4k6c4h7h3c4d9i7"],[15005,"b2oEi6l6d8eCm9cAl8d7b9m8cGf4h4k3d4"],[13040,"d9g4e6d8e9d8c6k6k6a6b2l6l8d6dFh5e6n4hA"],[13032,"d4e2qFe8b6f6j8b4c8k8a3bEr4d9bCc2j2i6g4h5"],[13043,"b2f7e3i5g9b4c4cCf7l9e9d3b6e9c6n6u8c6a3e6h6"],[13033,"b4d4g2b3h3d4c6d3eGc8b5g6o6e3b5b5a2u6f2a6f7a3e4cAg7"],[13041,"c6e3d9vFd9i7d6t3dCc9e3d6l9b4u8dCd9"],[15008,"d5c3b3c9m2e4a8n2a4cCd7b6k6l3f8e5a5g9oCa3e8g6"],[15018,"b2b6e4f6l4a4c9a9c8n5a5mCd6j2l4a6eAbCo6d6h4"],[13013,"b4fFc4b6l4k6u9c4b9bCb4o9rGk4eFb4i5"],[13051,"b4e2hCc4k3a3cAf2h4c2e8o7b5i9bAc6b9w4d2a4c9c4e7"],[13003,"d8k6f6m4b6b4b6c5i6c6i5g4f6bAg6h4lCd7i4dF"],[13057,"d4c6f5e3b2d8k8i6e9m6a4g7a8g8sGg4f6b4c8h5f3"],[15003,"b4g6b5m8bAn5b6e4h6f9f2a7a5eEm2e2n6d7c4d4b4c6f2b2"],[13007,"e5fCeCd4i6xCd5k7gCo9bAb8o7b6f3f6e6"],[13046,"b6h5e4c6dFn5b2j2c8g4g3b8c7d8g4hAmCe4i7i6b4"],[13047,"b3d6g6f4e9f7b4i5f8h5a4e4b3m4cCc6h3h4c4f9g8a6k3d3"],[13055,"lGh4d6f4e8j5d4c5d4e9l6d5a7kEeCh4d4a2g4i3d4"],[13028,"e7e3f7b6c8c6m8c4s7dGt6a4nFc6dFo6d6"],[15007,"c6b4d3i7d6b4c6s8d5a9h8e3b4d8c6j6o5e4d6iCc2c8"],[13048,"d7l7e4b2bCo5b4j8g7i6m9b8e5g4bAg8l4c6a8c6"],[15011,"d6e3mCeCh3e5f7gCb3d4t4f9cAcEn6e6f4c2d8"],[13053,"f6e7d6i9c6l6d8e4b5g2e8d9uEb3l4c9f8e6d4b3e3"],[13045,"j3cGh4eClAm5kCeAbCv4cGf9p8f6f3"],[13018,"jCb8eAf4k8h5d5l8g6h4g4kCf5gFdAb3m5d2b4"],[13030,"c3eCf2j7d6d4g2i8e4b2d3b8e9d6b8q4b4e6g5a4d6b4f4g3b6"],[13026,"h8j6c8c4dCf4h6h6e4c3h7k4bAb5b4a4m5h7g7a4e5f4f3"]],
+ [[34001,"a8d4c5m8c4c6cAe3t5d6c9f6h8c3c9b5o6c9s4d9gEc8f8p4c5c8m5g6g7"],[34010,"b3k6f8b8f3c8h3c3c4d4d8h3qCdCd3iAdAd4qAb2k5a5b6rKh8j2g8e2c6a2e4"],[44006,"c6d5e7a6h6b6d3g6d5d8n4e4oCd4k9nGe5k8dGq6e9hCc2h3b6gCh6"],[24014,"h8lAe6hAk5d9k5cIfCh4i2i9f4b8y9e6cCzCd9b9b8g7h6e2b2"],[24020,"c2c3c3i4b2a3c2b8a5d6c3gCh6v9m9f5d8f6iIgIg9o4d5k6g8c8j6l6g8"],[44007,"fCpFc6c4h6c4b8k2c5m8c8e6o8k7h9e4f7b4iId6eCi3d6g4j6d4h5g5"],[44003,"c6e5hCsAe4d5e9k6fCp8d8b4e8f3b4g4d4g5c5gChFh4k6g7c4f8cE"],[44026,"hAg8c6r6g8g6c4c9f2a8f8p8a2f4g8b3fCf5f2g6d8d6e5h8e5q3d2b8d4a7b6i5"],[24018,"eCh8p5o4c8e6eEj8f6j6h6f8bGm8f6j6jEtCiIkCg9"],[14007,"jCn9cIj4e9e8j9hGt7gFk6d6c6b8za4h8f4c5fCd2c8i4g6g6"],[34041,"c6oCeCb8h4e6h4f8pFf4a4b6gArEvGe6j3e4b6h8i6f8d8c7m7"],[34020,"b6f4d9f8i7j6h7h8k7n9dFj7f9k5e4c3a6g4a4i9oCb6oIe4b2c3d6f4"],[24016,"d4a3g6b6h6hCe6f8p6k6e9c8e4c7cIdCzb9g2b6h4fAg8h4i4iAf2b6f3c3"],[14017,"e6b6f4oEj6hKg3mCg7s8cCf9gCb9qEoAeGv4hFh5"],[14002,"c9h3e5c6j5e6c6i6b4c6eCg8f6uAg7j9c9c8g5e8kAj4g6jAm6e4d6f4a4"],[14008,"e9f8i5b2c8dCj4k6e6c2e6iAiCiFsCj7c9c8o9h6f6b7c9n4b4n6"],[34038,"a3d4dAb2a4c4a2jCfAq5c6g6e2a2c3a6c3f6s6bGh7h7a4b8zeCc4d8j6c2e8j6c3b3b2"],[14024,"i9pFeFf7k7e5f6j8gAg2g4o8pAbEc3bCi4f4hAo7c8dCi8i4"],[14013,"e8f5d2k8fCgAs6fCj7fCd8a4j7f8a3c9u6p2i9c2b8j4c8cGd6f5f5"],[44008,"a2i9iGi8o6f8d8f9g7iCs2vCa6cCf6p4gKh6jChFgC"],[44014,"a5a2d8rAn3b6c4bKf5b3h3dAq8d6m7o6g5f6i4j4b3eKc7c6j2e4a4a6j6d9"],[14012,"hAc4d8g4i8i5h6a8d3f6o4a4fGj8g2h9gCsAc6a6c8fAu9q6c8bC"],[34037,"d5b8h6e6d6h2f4b5b6c4c6j5mAi6g5g3b9b9d4kCd9n4d8m2c8f9d5c6h3g5g6d6"],[14019,"c4eCi5fAb3c3b5h6h2e4d6f3f8c2fAn5zbAeGc4fGh8a6p8b4a4g8h9j8e3"],[34018,"c5e4c2c6e8p8a3gCf5sAc4dCi4j3d7fIq8eEqAc6e6o6e6bCk5g8"],[44010,"f6cCf8p6g6c6o8f4h9h8f9a8b5f4gGd4bIzb6d3h4a4d5m4a5d2e6i9i7"],[34032,"gAf4c5eAc2fCe5oAk4g5f3j8g4g6cEh2c8dAbFwCf8i3f6g6a2e5e2f5e6"],[44020,"e8i6d8g6j8d4pIi6j4cCh2kEa6n8fIuEj8gAjKeC"],[34023,"c6f6i8m6c6a4fCg4b4j8b5d4g6g4a4h3j5a5c3dGf2a3m4f7a6c6o8d4dFe6m4c2j6"],[44004,"b6d4b5n9e9cCza7d8dCgGp5c6g8c3c4yCh9fEgCvKd5n6"],[44012,"d5d7f4c2d4i4k3e6a6e5c3f4g6d8b9g2f9a6c9b6p5d7a6e7k6j6d7a2b4n3e6h5iCe8"],[34009,"g7kEeCo9j9h9b4fCi3h4a4iCb4fCh4b8k7i4h9i5rIoCeA"],[34021,"a2b3f6g5g8g4f3iCe8c6a2m6h9gCf7qFi4r9k8cIb4k4fCc4b4d6k6e5"],[34015,"bCpGi4e6p7e9f7k6f6c9h7j9a4d8a4b8n9e6f8i6k4kAi5a4q9d9"],[14018,"fCd6m6d6g6c8k4g9nCi5iGbAy3dGn7bCf2k8b8k9iEh2b5i6"],[34039,"bCh8m3gAr8dAd9gCg6rCeAvCd8a8aAb7zlFdCpAiA"],[24007,"b6e6k6i9e9h6h9g9d8g8i6gGf8zhGgFhEs6bAf4k4f5e6e6"],[24006,"eCi8i2a5g8b4p6cCe2a2a3f8j6c6a4q8d2e5f5e9b7cAd6d6b9q6k9d6c4h4f2h4c2"],[44021,"b2e6i8f6l3e8fCc9b7o9m9g8f6h2h9c7a5e8k5uCh6a8fAcAe3f5i9"],[34007,"n6hIi6j4e6b5c8e4j6a6f8c5j4c2c8c8t9j4g8q4d4a6h6e6b8a6a8d8i8f3"]]];
+
+// <kjerne>
+// Et brett er bredde, høyde og skilt: hvert skilt har plass og areal. Koden gir avstanden til forrige skilt (a er 1, z er 26 og fortsetter) og så arealet, med stor bokstav fra 10
+const MAL=[[7,8],[9,11],[10,13],[12,16]];
+function lesBrett(kode){const l=[];let c=-1;for(let i=0;i<kode.length;){while(kode[i]==='z'){c+=26;i++}if(/[a-y]/.test(kode[i]))c+=kode.charCodeAt(i++)-96;l.push([c,parseInt(kode[i++],36)])}return l}
+// Alle teiger som har nøyaktig ett skilt og riktig areal: [skilt, x, y, bredde, høyde]
+function teigar(W,H,tal){
+  const P=new Map(tal.map(([c],i)=>[c,i])),K=[];
+  tal.forEach(([c,a],i)=>{const x=c%W,y=c/W|0;for(let w=1;w<=Math.min(a,W);w++){const h=a/w;if(a%w||h>H)continue;
+    for(let X=Math.max(0,x-w+1);X<=x&&X+w<=W;X++)for(let Y=Math.max(0,y-h+1);Y<=y&&Y+h<=H;Y++){let n=0;for(let j=Y;j<Y+h;j++)for(let k=X;k<X+w;k++)if(P.has(j*W+k))n++;if(n===1)K.push([i,X,Y,w,h])}}});
+  return K;
+}
+const over=(p,q)=>p[1]<q[1]+q[3]&&q[1]<p[1]+p[3]&&p[2]<q[2]+q[4]&&q[2]<p[2]+p[4];
+// Løser brettet. Hvert skilt og hver rute er et krav som skal ha nøyaktig én teig
+function loys(W,H,tal){
+  const K=teigar(W,H,tal),krav=Array.from({length:tal.length+W*H},()=>[]);
+  K.forEach((t,k)=>{krav[t[0]].push(k);for(let y=t[2];y<t[2]+t[4];y++)for(let x=t[1];x<t[1]+t[3];x++)krav[tal.length+y*W+x].push(k)});
+  const kol=K.map((p,a)=>K.flatMap((q,b)=>a!==b&&(p[0]===q[0]||over(p,q))?[b]:[]));
+  return(function gaa(A,satt){
+    for(let end=true;end;){end=false;for(const l of krav){let n=0,p=-1;for(const k of l)if(A[k]){n++;p=k;if(n>1)break}if(!n)return null;if(n===1&&!satt[p]){satt[p]=1;for(const b of kol[p])A[b]=0;end=true}}}
+    let best=null;for(let i=0;i<tal.length;i++){const l=krav[i].filter(k=>A[k]);if(l.length>1&&(!best||l.length<best.length))best=l}
+    if(!best)return tal.map((_,i)=>K[krav[i].find(k=>A[k])].slice(1));
+    for(const k of best){const B=A.slice();for(const b of kol[k])B[b]=0;const r=gaa(B,satt.slice());if(r)return r}
+    return null;
+  })(new Uint8Array(K.length).fill(1),new Uint8Array(K.length));
+}
+// </kjerne>
+
+const F=Spel({id:'jordskifte',mappe:'jordskifte',namn:'Jordskifte',v:1,dagNamn:'Dagens tvist',same:'den same',styrkar:['Semje','Krangel','Rettssak','Livsfarleg'],liste:LISTE,dag:DAG,par:0,
+  oppskrift:'Dra ein teig rundt kvart skilt. Talet seier kor mange ruter han skal ha.',
+  start:['Semje. Alle er vener, og kaffien er varm.','Krangel. Nokon har flytta ein stein.','Rettssak. Begge har teke med kartet til bestefar.','Livsfarleg. Siste semja her var i 1740.'],
+  attende:'Kartet ligg der du gjekk frå det. Nokon har sett kaffi på det.',urort:'Kartet er tomt. Det er berre å byrje å krangle.',sikker:'Då må alle gjerda ned att. Klokka går vidare.',
+  reglar:'Del heile kartet i firkanta teigar. Kvar teig skal ha eitt skilt, og talet på skiltet seier kor mange mål han skal vere på. Éi rute er eitt mål. Dra frå hjørne til hjørne for å setje opp gjerdet, og trykk på ein teig for å rive det. Når det ikkje er ei rute att, er det semje.',
+  bokTekst:'I ei av dei har krangelen vart sidan 1740.',fot:'Ingen grensesteinar vart flytta utan vitne.',attendeKnapp:'Tilbake til kartet',iMorgon:'Ny tvist i morgon.',ovKnapp:'Øv på fleire tvistar',nesteKnapp:'Neste tvist',
+  bokwin:['Grensa er sett. Stemma bak øyret er usamd.','Grensa er sett. Hyttefolket har søkt om eige land.','Grensa er sett. Naboane har krangla sidan 1740.'],
+  lag(def,s,st){[W,H]=MAL[s];tal=lesBrett(def[1]);fasit=loys(W,H,tal);fargar();S=st?st.S:[];fra=til=null;peik=null;hjorne=null;tips=null;nyss=null;ferdigT=0},
+  tilstand:()=>({S}),ferdig:()=>dekt()===W*H,
+  stat:()=>[`${dekt()} av ${W*H} mål`,`${S.length} av ${tal.length} gardar`],
+  plan:w=>plan(w),teikn:()=>teikn(),rad,
+  vunne:()=>({t:'Semje!',p:`Alle ${tal.length} gardane har skrive under. Jordskifteretten vil ramme inn kartet.`,del:`Fekk semje mellom ${tal.length} gardar`,bok:F.G.mode==='day'?2:undefined,bilde:kopi()})});
+
+// ---------- Tilstand: S er teigene som er gjerdet inn: [skilt, x, y, bredde, høyde] ----------
+let W,H,tal,fasit,S=[],slag=[],fra=null,til=null,peik=null,hjorne=null,tips=null,nyss=null,ferdigT=0;
+const dekt=()=>S.reduce((a,t)=>a+t[3]*t[4],0),paa=(x,y)=>S.find(t=>x>=t[1]&&x<t[1]+t[3]&&y>=t[2]&&y<t[2]+t[4]);
+const ramme=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0])+1,Math.abs(a[1]-b[1])+1];
+const inni=([x,y,w,h])=>tal.map((_,i)=>i).filter(i=>{const c=tal[i][0],a=c%W,b=c/W|0;return a>=x&&a<x+w&&b>=y&&b<y+h});
+const god=r=>{const l=inni(r);return l.length===1&&tal[l[0]][1]===r[2]*r[3]};
+function gjerde(r){ // spilleren har dratt opp en firkant
+  if(F.stopp())return;const l=inni(r),a=r[2]*r[3];
+  if(!god(r)){F.tier();F.tone(210,150,.14,'triangle',.1);if(!F.fast)F.say(!l.length?F.pick('tom',TOM):l.length>1?F.pick('to',TO):`${a} mål, men skiltet seier ${tal[l[0]][1]}. ${F.pick('feil',FEIL)}`);return}
+  const t=[l[0],...r],vekk=S.filter(q=>q[0]===t[0]||over(q,t));if(vekk.some(q=>q[0]===t[0]&&q.every((v,i)=>v===t[i])))return F.tier();
+  F.tier(true);tips=null;S=S.filter(q=>!vekk.includes(q));S.push(t);nyss={t,T:performance.now()};F.tone(330,495,.12,'triangle',.12);F.tone(495,660,.1,'sine',.08,.07);
+  const att=tal.length-S.length;if(att&&vekk.some(q=>q[0]!==t[0]))F.say(F.pick('bytt',BYTT));else if(att===1)F.say('Berre éin gard att. No held heile bygda pusten.');else if(att&&Math.random()<.4)F.say(F.pick('ja',JA));
+  if(dekt()===W*H)ferdigT=performance.now()+180;F.trekk(1,1100);
+}
+function riv(t){if(F.stopp())return;F.tier(true);tips=null;S=S.filter(q=>q!==t);F.tone(300,180,.12,'triangle',.1);F.trekk(1)}
+// Trykk på ei rute: på en teig rives gjerdet. Ellers blir ruta et hjørne, og neste trykk er hjørnet på andre siden
+function trykk(p){
+  const t=paa(...p);if(hjorne){const r=ramme(hjorne,p);hjorne=null;if(r[2]*r[3]>1)return gjerde(r);return F.tier()}
+  if(t)return riv(t);F.tier();hjorne=p;F.tone(420,420,.05,'sine',.06);
+}
+function rad(){
+  const gale=S.find(t=>!fasit[t[0]].every((v,i)=>v===t[i+1]));
+  if(gale){tips={r:gale.slice(1),feil:true};return{t:`Teigen på ${tal[gale[0]][1]} mål ligg feil. Bestemor såg kven som flytta steinen.`}}
+  const K=teigar(W,H,tal).filter(k=>!S.some(q=>q[0]===k[0]||over(q,k))),n=tal.map((_,i)=>K.filter(k=>k[0]===i).length);let i=n.findIndex(v=>v===1);
+  if(i<0){const m=Math.min(...n.filter(v=>v));i=n.indexOf(m)}
+  tips={r:fasit[i]};return{t:n[i]===1?`Skiltet med ${tal[i][1]} har berre éin stad å gå. Bestemor har merkt opp.`:`Bestemor hugsar grensa rundt skiltet med ${tal[i][1]}.`};
+}
+
+// ---------- Tegning ----------
+const L=F.lerret('Kart med skilt. Flytt med piltastane. Trykk mellomrom i to hjørne for å setje opp ein teig, og rettetasten for å rive han.'),x=L.c.getContext('2d');L.c.style.touchAction='none';L.c.style.cursor='crosshair';
+let B=360,c=30,X=6,Y=6,bileta={},rame=0;
+function plan(w){B=w;c=Math.min(56,Math.floor((w-12)/W),Math.max(24,Math.floor((innerHeight-138)/H)));if(H<9)c=Math.min(c,Math.max(40,Math.floor((innerHeight-330)/H)));X=Math.round((w-c*W)/2);Y=7;L.set(w,c*H+14);bileta={}}
+// Naboteiger får ulik åker, regnet ut fra løsningen
+function fargar(){slag=[];fasit.forEach((r,i)=>{const tal_=Array(6).fill(0);fasit.slice(0,i).forEach((q,j)=>{if(q[0]<=r[0]+r[2]&&r[0]<=q[0]+q[2]&&q[1]<=r[1]+r[3]&&r[1]<=q[1]+q[3])tal_[slag[j]]+=3;tal_[slag[j]]+=.2});slag.push(tal_.indexOf(Math.min(...tal_)))})}
+function bilde(namn,b,h,fn){let s=bileta[namn];if(!s){const p=Math.min(2.5,devicePixelRatio||1);s=document.createElement('canvas');s.width=Math.ceil(b*p);s.height=Math.ceil(h*p);const q=s.getContext('2d');q.scale(s.width/b,s.height/h);fn(q);bileta[namn]=s}return s}
+const AKER=['#e0ae3b','#8f6b43','#93b857','#d8cd78','#b07f4e','#6fa257'];
+function aker(q,f,s){ // én rute åker: rug, poteter, eng, bygg, pløyd mark og kløver
+  q.fillStyle=AKER[f];q.fillRect(0,0,s,s);const u=s/6,l=(a,b,d,e)=>{q.beginPath();q.moveTo(a*u,b*u);q.lineTo(d*u,e*u);q.stroke()},p=(a,b,r)=>{q.beginPath();q.arc(a*u,b*u,r*u,0,7);q.fill()};q.lineCap='round';
+  if(f===0){q.strokeStyle='#c08d22';q.lineWidth=u*.42;for(let i=0;i<4;i++)for(let j=0;j<3;j++){const a=.75+i*1.5,b=1.6+j*2+(i%2?.9:0)-.5;l(a,b,a,b-1)}q.fillStyle='#f3cf73';for(let i=0;i<4;i++)for(let j=0;j<3;j++)p(.75+i*1.5,.2+j*2+(i%2?.9:0),.24)}
+  else if(f===1){q.fillStyle='#775632';for(let j=0;j<3;j++)q.fillRect(0,(j*2+1.35)*u,s,u*.6);q.fillStyle='#6f9c46';for(let i=0;i<3;i++)for(let j=0;j<3;j++){p(1+i*2,.85+j*2,.5);p(.6+i*2,1.05+j*2,.32);p(1.4+i*2,1.05+j*2,.32)}}
+  else if(f===2){q.strokeStyle='#789d3f';q.lineWidth=u*.26;for(const[a,b]of[[1,1.4],[4,1],[2.6,3.2],[5.2,3.7],[.9,5],[3.8,5.4]]){l(a,b,a-.35,b-.8);l(a,b,a+.05,b-.95);l(a,b,a+.45,b-.75)}}
+  else if(f===3){q.strokeStyle='#bcae4f';q.lineWidth=u*.24;for(let i=0;i<6;i++)l(.5+i,0,.5+i,6);q.strokeStyle='#efe7a8';q.lineWidth=u*.2;for(let i=0;i<6;i++)l(.95+i,(i*1.7)%4,.95+i,(i*1.7)%4+1.6)}
+  else if(f===4){q.strokeStyle='#936538';q.lineWidth=u*.5;for(let j=0;j<4;j++)l(0,.75+j*1.5,6,.75+j*1.5);q.strokeStyle='#c59564';q.lineWidth=u*.18;for(let j=0;j<4;j++)l(0,.3+j*1.5,6,.3+j*1.5)}
+  else{q.fillStyle='#5c8d46';for(const[a,b]of[[1,1],[3,2.2],[5,1],[1.2,3.8],[3.2,5],[5,3.8]]){p(a-.28,b,.34);p(a+.28,b,.34);p(a,b-.32,.34)}q.fillStyle='#e9b7cf';for(const[a,b]of[[2,1.2],[4.2,3],[2.2,4.6],[5.3,5.3],[.5,2.4]])p(a,b,.26)}
+}
+const mark=()=>bilde('mark',c,c,q=>{q.fillStyle='#ece0bb';q.fillRect(0,0,c,c);q.strokeStyle='#d3c290';q.lineWidth=1;q.strokeRect(.5,.5,c-1,c-1);q.strokeStyle='#dccd9c';q.lineWidth=c*.05;q.lineCap='round';for(const[a,b]of[[.3,.42],[.72,.75]]){q.beginPath();q.moveTo(a*c,b*c);q.lineTo(a*c-c*.05,b*c-c*.1);q.moveTo(a*c,b*c);q.lineTo(a*c+c*.05,b*c-c*.1);q.stroke()}});
+function skilt(i,eigd){ // hvitt skilt, eller rød låve når teigen er satt
+  const[p,a]=tal[i],m=X+(p%W+.5)*c,n=Y+((p/W|0)+.5)*c,r=c*.4;x.lineJoin='round';
+  if(eigd){x.beginPath();x.moveTo(m-r,n+r*.95);x.lineTo(m-r,n-r*.35);x.lineTo(m-r*.55,n-r*.95);x.lineTo(m+r*.55,n-r*.95);x.lineTo(m+r,n-r*.35);x.lineTo(m+r,n+r*.95);x.closePath();x.fillStyle='#a5322a';x.fill();x.strokeStyle='#fff4de';x.lineWidth=Math.max(1.6,c*.06);x.stroke()}
+  else{x.beginPath();x.roundRect(m-r,n-r*.82,r*2,r*1.64,c*.09);x.fillStyle='#fffdf5';x.fill();x.strokeStyle='#4a3216';x.lineWidth=Math.max(1.3,c*.05);x.stroke()}
+  x.font=`700 ${Math.round(c*(a>9?.45:.52))}px Bitter,Georgia,serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=eigd?'#fff':'#2b1d08';x.fillText(a,m,n+c*(eigd?.06:.03));
+}
+function gard(r,farge='#4a3216',l=Math.max(2.4,c*.085)){ // gjerde med stolper
+  const[a,b,w,h]=r,m=X+a*c,n=Y+b*c;x.lineJoin='round';x.strokeStyle=farge;x.lineWidth=l;x.strokeRect(m,n,w*c,h*c);x.fillStyle=farge;const s=l*.95;
+  for(let i=0;i<=w;i++)for(const y of[n,n+h*c]){x.beginPath();x.arc(m+i*c,y,s,0,7);x.fill()}for(let j=1;j<h;j++)for(const z of[m,m+w*c]){x.beginPath();x.arc(z,n+j*c,s,0,7);x.fill()}
+}
+function teikn(){
+  const t=performance.now();let liv=false;x.clearRect(0,0,B,c*H+14);x.fillStyle='#4a3216';x.beginPath();x.roundRect(X-5,Y-5,c*W+10,c*H+10,7);x.fill();
+  const g=mark();for(let j=0;j<H;j++)for(let i=0;i<W;i++)x.drawImage(g,X+i*c,Y+j*c,c,c);
+  for(const q of S){const[i,a,b,w,h]=q,e=nyss&&nyss.t===q&&!F.calm?Math.min(1,(t-nyss.T)/170):1,f=bilde('a'+slag[i],c,c,z=>aker(z,slag[i],c));
+    if(e<1){liv=true;x.save();x.beginPath();const k=(1-e)*.5,sx=tal[i][0]%W+.5,sy=(tal[i][0]/W|0)+.5;x.rect(X+c*(a+(sx-a)*(1-e)),Y+c*(b+(sy-b)*(1-e)),c*w*e,c*h*e);x.clip()}
+    for(let y=b;y<b+h;y++)for(let z=a;z<a+w;z++)x.drawImage(f,X+z*c,Y+y*c,c,c);if(e<1)x.restore()}
+  for(const q of S)gard(q.slice(1));
+  const eigd=new Set(S.map(q=>q[0]));tal.forEach((_,i)=>skilt(i,eigd.has(i)));
+  if(tips){const[a,b,w,h]=tips.r,p=F.calm?0:Math.sin(t/190)*1.5;x.save();x.setLineDash(tips.feil?[]:[c*.3,c*.2]);x.lineDashOffset=F.calm?0:-t/45;x.strokeStyle=tips.feil?'#d3222a':'#d3222a';x.lineWidth=Math.max(3.5,c*.13)+p*.5;x.lineCap='round';x.strokeRect(X+a*c,Y+b*c,w*c,h*c);x.restore();if(!F.calm)liv=true}
+  if(hjorne){x.fillStyle='rgba(47,111,178,.35)';x.fillRect(X+hjorne[0]*c,Y+hjorne[1]*c,c,c);x.strokeStyle='#1f5f9e';x.lineWidth=2.5;x.strokeRect(X+hjorne[0]*c+1.5,Y+hjorne[1]*c+1.5,c-3,c-3)}
+  if(peik&&!fra){x.strokeStyle='#1f5f9e';x.lineWidth=3;x.strokeRect(X+peik[0]*c+1.5,Y+peik[1]*c+1.5,c-3,c-3)}
+  const d=fra&&til&&(fra[0]!==til[0]||fra[1]!==til[1])?ramme(fra,til):hjorne&&peik?ramme(hjorne,peik):null;
+  if(d&&d[2]*d[3]>1){const ok=god(d),f=ok?'#1f7a45':'#b3261e',[a,b,w,h]=d;x.fillStyle=ok?'rgba(31,122,69,.3)':'rgba(179,38,30,.16)';x.fillRect(X+a*c,Y+b*c,w*c,h*c);x.strokeStyle=f;x.lineWidth=3.5;x.lineJoin='round';x.strokeRect(X+a*c,Y+b*c,w*c,h*c);
+    // lapp med reknestykket, over firkanten eller under når det ikke er plass
+    const s=`${w} × ${h} = ${w*h}`;x.font='700 17px Bitter,Georgia,serif';const l=x.measureText(s).width+20,z=Math.max(4,Math.min(B-l-4,X+(a+w/2)*c-l/2)),y=b*c>=34?Y+b*c-38:(H-b-h)*c>=30?Y+(b+h)*c+8:Y+b*c+6;x.beginPath();x.roundRect(z,y,l,30,8);x.fillStyle=f;x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(s,z+l/2,y+16)}
+  if(ferdigT&&t>ferdigT){const z=(t-ferdigT)/700;if(z<1){liv=true;const w=c*W+180,o=X-90+z*w,q=x.createLinearGradient(o-60,0,o+60,40);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,.6)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(X,Y,c*W,c*H)}}else if(ferdigT)liv=true;
+  if(liv&&!rame)rame=requestAnimationFrame(()=>{rame=0;teikn()});
+}
+function kopi(){tips=hjorne=peik=null;teikn();const h=Math.min(250,300*(c*H+14)/(c*W+14)),k=document.createElement('canvas'),p=Math.min(2.5,devicePixelRatio||1),r=L.c.width/B,w=h*(c*W+12)/(c*H+14);k.width=w*p;k.height=h*p;k.style.width=w+'px';k.setAttribute('role','img');k.setAttribute('aria-label','Det ferdige kartet');const q=k.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(L.c,(X-6)*r,0,(c*W+12)*r,L.c.height,0,0,k.width,k.height);return k}
+
+// ---------- Fingeren ----------
+const rute=e=>{const[a,b]=L.pos(e);return[Math.max(0,Math.min(W-1,Math.floor((a-X)/c))),Math.max(0,Math.min(H-1,Math.floor((b-Y)/c)))]};
+L.c.onpointerdown=e=>{if(F.stopp()||e.button>0||fra)return;try{L.c.setPointerCapture(e.pointerId)}catch{}peik=null;fra=til=rute(e);fra.id=e.pointerId;teikn()};
+L.c.onpointermove=e=>{if(!fra||fra.id!==e.pointerId)return;const n=rute(e);if(n[0]===til[0]&&n[1]===til[1])return;til=n;hjorne=null;const r=ramme(fra,til);if(god(r))F.tone(640,640,.04,'sine',.06);teikn()};
+L.c.onpointerup=e=>{if(!fra||fra.id!==e.pointerId)return;const a=fra,b=til;fra=til=null;if(a[0]===b[0]&&a[1]===b[1])trykk([a[0],a[1]]);else gjerde(ramme(a,b));teikn()};
+L.c.onpointercancel=()=>{fra=til=null;teikn()};
+L.c.onkeydown=e=>{const d={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];if(d){peik=peik?[Math.max(0,Math.min(W-1,peik[0]+d[0])),Math.max(0,Math.min(H-1,peik[1]+d[1]))]:[0,0]}
+  else if((e.key===' '||e.key==='Enter')&&peik){if(!hjorne){hjorne=peik.slice();F.tier()}else trykk(peik.slice())}else if((e.key==='Backspace'||e.key==='Delete')&&peik){const t=paa(...peik);if(t)riv(t)}else if(e.key==='Escape')hjorne=null;else return;e.preventDefault();teikn()};
+L.c.onblur=()=>{peik=null;teikn()};
+document.fonts?.ready.then(()=>{if(tal)teikn()});
+F.byrja();
+window.__t={loys,lesBrett,teigar,MAL,LISTE,DAG,F,gjerde,riv,get W(){return W},get H(){return H},get tal(){return tal},get fasit(){return fasit},get S(){return S},get geo(){return{X,Y,c}}}; // til testing
+}
+</script>
+</body>
+</html>
