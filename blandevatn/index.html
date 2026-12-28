@@ -40,6 +40,7 @@ header button{white-space:nowrap;background:none;color:var(--ink);padding:10px 0
 #stat{align-items:baseline;display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-weight:600}
 #say{margin-top:8px;height:64px;display:flex;align-items:center}
 #say p{width:100%;background:var(--blek);border-radius:12px;padding:8px 14px;line-height:1.3;font-weight:600}
+#say p:empty{visibility:hidden}
 #b{display:block;overflow:visible;position:relative;width:100%;height:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #b g[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
 #b g[role=button] rect{fill:transparent}
@@ -170,7 +171,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const day=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
 const dayTxt=k=>k%100+'. '+MND[Math.floor(k/100)%100-1];
 let bag={};const pick=(n,l)=>{if(!bag[n]?.length)bag[n]=l.map((_,i)=>i).sort(()=>Math.random()-.5);return l[bag[n].pop()]};
-const say=t=>$('line').textContent=t;
+// En beskjed står til neste trykk. Er den fast (oppskrift eller råd), står den til et trekk er gjort.
+let fast=false;const say=(t,f=false)=>{$('line').textContent=t;fast=f},tier=trekk=>{if(trekk||!fast)say('')};
 // Skjulte lag: på livsfarlig ser du bare det øverste til du kommer dit
 const vises=()=>{if(M.s===3)B.forEach((f,i)=>{for(let k=f.length-run(f);k<f.length;k++)sett.add(i*8+k)})};
 const skjult=(i,k)=>M.s===3&&k<lav[i]&&(!sett.has(i*8+k)||V.some(a=>a.m<a.n&&a.nytt.includes(i*8+k)));
@@ -185,7 +187,7 @@ const forfra=()=>start(G.mode,{...G,log:[],n:0,sec:G.over?0:G.sec,hints:M.s>1&&!
 function start(mode,keep){
   const key=day();G=keep||fortsett({v:1,mode,s:A.s,i:A.at[A.s],key,log:[],n:0,sec:0,hints:0,sett:[],over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);V=[];sel=-1;
   M=make(G.mode,G.s,G.i,G.key);spol();
-  say(G.log.length?'Der er du att. Ingen har rydda medan du var borte.':G.mode==='day'?'Dagens kjellar, '+dayTxt(G.key)+'. Alle får den same.'+(M.s===3?' Du ser berre det øvste laget.':''):M.s===0&&G.i===0?'Onkel har blanda alt. Trykk på ei flaske, og så på den du vil helle i.':['Berre å sortere. Lik farge kan hellast på lik farge.','Heimlaga. Her har fleire hatt trakta.','Sterk. Det er lett å måle seg inn i eit hjørne.','Livsfarleg. Ingen veit kva som ligg under.'][M.s]);
+  say(G.log.length?'Der er du att. Ingen har rydda medan du var borte.':G.mode==='day'?'Dagens kjellar, '+dayTxt(G.key)+'. Alle får den same.'+(M.s===3?' Du ser berre det øvste laget.':''):M.s===0&&G.i===0?'Onkel har blanda alt. Trykk på ei flaske, og så på den du vil helle i.':['Berre å sortere. Lik farge kan hellast på lik farge.','Heimlaga. Her har fleire hatt trakta.','Sterk. Det er lett å måle seg inn i eit hjørne.','Livsfarleg. Ingen veit kva som ligg under.'][M.s],!G.log.length&&G.mode!=='day'&&M.s===0&&G.i===0);
   ui();save();gjet.hent(oppg());if(won(B,M.h)&&!G.over){G.over=true;seier()}
 }
 function ui(){
@@ -260,6 +262,7 @@ function draw(){
 }
 const D1=230,D3=210,ez=e=>e<.5?2*e*e:1-2*(1-e)*(1-e);
 function hell(i,j){
+  tier(true);
   const n=room(B,M.h,i,j),c=B[i][B[i].length-1],nuh=performance.now(),d2=n*110+130;
   G.log.push([i,j]);G.n++;U.push(B);B=pour(B,M.h,i,j);lav[i]=Math.min(lav[i],B[i].length);sel=-1;
   const foer=new Set(sett);vises();G.sett=[...sett];
@@ -275,8 +278,8 @@ function hell(i,j){
     if(b.j===j&&b.v===a.v)a.t0=Math.max(a.t0,slutt-D1)}
   const ferdig=()=>{
     if(won(B,M.h)&&!V.length){G.over=true;ui();save();const g=G;setTimeout(()=>{if(G===g&&g.over)seier()},450);return}
-    if(full(B[j],M.h)&&!V.some(b=>b.j===j)){say(pick('f',FERDIG));tone(520,780,.2);tone(780,1040,.25,'sine',.12,.12)}else if(a.nr%3===1)say(pick('h',HELL));
-    if(!won(B,M.h)&&!B.some((_,x)=>B.some((_,y)=>room(B,M.h,x,y)&&!full(B[x],M.h))))say('No står det stille. Angre litt, eller start på nytt.');
+    if(full(B[j],M.h)&&!V.some(b=>b.j===j)){if(!fast)say(pick('f',FERDIG));tone(520,780,.2);tone(780,1040,.25,'sine',.12,.12)}else if(a.nr%3===1&&!fast)say(pick('h',HELL));
+    if(!won(B,M.h)&&!B.some((_,x)=>B.some((_,y)=>room(B,M.h,x,y)&&!full(B[x],M.h))))say('No står det stille. Angre litt, eller start på nytt.',true);
     ui()};
   save();if(calm){klukk(n,80);return ferdig()}
   a.ferdig=ferdig;V.push(a);ui();cancelAnimationFrame(raf);raf=requestAnimationFrame(steg);
@@ -290,7 +293,7 @@ function steg(){
   if(V.length){cancelAnimationFrame(raf);raf=requestAnimationFrame(steg)}
 }
 function trykk(i){
-  if(G.over||won(B,M.h))return;const f=B[i];
+  if(G.over||won(B,M.h))return;const f=B[i];tier();
   if(sel<0){if(!f.length)return say('Ho er tom. Ho er ofte det når onkel har vore her.');if(full(f,M.h))return say('Ho er ferdig. Ikkje rør ho. Særleg ikkje du, onkel.');sel=i;tone(420,560,.07);return draw()}
   if(sel===i){sel=-1;return draw()}
   if(room(B,M.h,sel,i))return hell(sel,i);
@@ -302,7 +305,7 @@ function lavNy(){let b=M.b;lav=b.map(f=>f.length);for(const[i,j]of G.log){b=pour
 function tips(){
   if(G.over||won(B,M.h))return;if(M.s>1&&G.hints>=3)return;const r=solve(B,M.h,40000);
   if(!r.path){let k=0,b=null;for(let i=U.length-1;i>=0&&k<60;i--){k++;const z=solve(U[i],M.h,8000);if(z.path){b=k;break}}say(r.out?'Dette må eg tenkje på. Angre litt så lenge.':b?`Herfrå går det ikkje. Angre ${b===1?'éin gong':b+' gonger'}, så er du på rett veg.`:'Herfrå går det ikkje. Start på nytt, du.');if(r.out)return}
-  else{const[i,j]=r.path[0];sel=i;say(`Hell ${B[i].length?DRIKK[B[i][B[i].length-1]][1].toLowerCase():''} frå flaske ${i+1} ${B[j].length?'over i':'til den tomme,'} flaske ${j+1}, seier bestemor.`)}
+  else{const[i,j]=r.path[0];sel=i;say(`Hell ${B[i].length?DRIKK[B[i][B[i].length-1]][1].toLowerCase():''} frå flaske ${i+1} ${B[j].length?'over i':'til den tomme,'} flaske ${j+1}, seier bestemor.`,true)}
   if(G.tips!==G.log.length+'/'+G.n){G.hints++;G.sec+=30}G.tips=G.log.length+'/'+G.n;ui();save(); // samme råd to ganger koster bare én gang
 }
 const bookHTML=(b,h)=>`<div class="book"><img src="img/${b.id}.jpg" alt="Omslaget til ${esc(b.t)}"><div><h3>${esc(h||b.t)}</h3><p>${h?`<b>${esc(b.t)}.</b> `:''}${esc(b.s)}</p><div class="links"><a href="https://valdresbok.no/" target="_blank" rel="noopener">Valdresbok.no</a><a href="${b.ark}" target="_blank" rel="noopener">Ark</a><a href="${b.norli}" target="_blank" rel="noopener">Norli</a></div></div></div>`;
