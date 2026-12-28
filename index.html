@@ -80,13 +80,11 @@ const BOOKS=[
 // På egen nettside ligger spillene i mappene rakfisk-ut/, blandevatn/ og vedskjulet/ ved siden av denne siden.
 const hosClaude=!!window.claude||/claude/.test(location.hostname);
 const LENKE={r:hosClaude?'https://claude.ai/artifact/TP6uCtLZgTwahMx3s7pdx8':'rakfisk-ut/',b:hosClaude?'https://claude.ai/artifact/LiRXFEvV9kJN6wvCZConxE':'blandevatn/',v:hosClaude?'https://claude.ai/artifact/J2RzoA6PrgBwdrJDcqM5KW':'vedskjulet/'};
-// Dagens sudoku: nivået følger ukedagen, og nummeret (1 til 12) går videre uke for uke.
-const d=new Date,nr=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),ukedag=(nr+3)%7,uke=Math.floor((nr+3)/7);
-const PLAN=['lett','middels','vanskelig','middels','vanskelig','ekspert','ekspert'],niva=PLAN[ukedag];
-const perUke=PLAN.filter(x=>x===niva).length,foer=PLAN.slice(0,ukedag).filter(x=>x===niva).length,opp=(uke*perUke+foer)%12+1;
-LENKE.s=`https://sudokurs.no/#oppgave-${niva}-${opp}`;
+// Dagens sudoku har fast adresse. Nivået følger ukedagen, etter samme plan som DAGNIVAA i sudokurs/js/side.js.
+const d=new Date,nr=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),ukedag=(nr+3)%7;
+LENKE.s='https://sudokurs.no/#dagens';
 const $=i=>document.getElementById(i),liv=nr%2===1;
-$('rd').textContent='Dagens tønne: '+(liv?'livsfarleg':'sterk');$('bd').textContent='Dagens kjellar: '+(liv?'sterk':'livsfarleg');$('vd').textContent='Dagens skjul: '+(liv?'kvistete':'livsfarleg');$('sd').textContent=`${['Måndag','Tysdag','Onsdag','Torsdag','Fredag','Laurdag','Søndag'][ukedag]}: ${niva}, nummer ${opp}`;
+$('rd').textContent='Dagens tønne: '+(liv?'livsfarleg':'sterk');$('bd').textContent='Dagens kjellar: '+(liv?'sterk':'livsfarleg');$('vd').textContent='Dagens skjul: '+(liv?'kvistete':'livsfarleg');$('sd').textContent=['Måndag: lett','Tysdag: lett','Onsdag: middels','Torsdag: middels','Fredag: vanskeleg','Laurdag: vanskeleg','Søndag: ekspert'][ukedag];
 for(const a of document.querySelectorAll('[data-l]')){const k=a.dataset.l;a.href=LENKE[k];if(k==='s'||hosClaude){a.target='_blank';a.rel='noopener'}}
 // Pynt: et sudokubrett med noen tall
 let g='';for(let i=0;i<=9;i++){const p=3+i*20,w=i%3?.8:2.6;g+=`<path d="M${p} 3V183M3 ${p}H183" stroke="#22282f" stroke-width="${w}"/>`}
