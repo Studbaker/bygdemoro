@@ -97,7 +97,7 @@ dialog .book img{width:84px}
   <div id="say"><p id="line" aria-live="polite"></p></div>
   <div id="wrap"><canvas id="c" tabindex="0" role="application" aria-label="Tønne med rakfisk. Vel fisk med piltastane og trykk Enter for å sende han ut."></canvas><div id="haze"></div></div>
   <div id="tools"><button id="hint">Spør bestemor</button><button id="ut" class="zoom" aria-label="Vis mindre" hidden>−</button><button id="inn" class="zoom" aria-label="Vis større" hidden>+</button><button id="again">Start på nytt</button></div>
-  <p id="reglar"><b>Slik gjer du:</b> Trykk på ein fisk som har fri veg ut, så sym han dit hovudet peikar. Hald på fisken, så ser du heile vegen utan å sende han. Tre krasj, og bygda må evakuerast.</p>
+  <p id="reglar"><b>Slik gjer du:</b> Trykk på ein fisk som har fri veg ut, så sym han dit hovudet peikar. Hald på fisken, så ser du heile vegen utan å sende han. Tre krasj, og bygda må evakuerast. To krasj innan to sekund tel som eitt.</p>
 </main>
 <section id="books"><div>
   <h2>Bøker frå same bygda</h2>
@@ -240,7 +240,7 @@ const kort=()=>{const r=rung(G.level),n=(LV[r+1]||SISTE+1)-LV[r];gjet.start($('w
 function start(mode,keep,rett){
   const key=day();
   G=keep||fortsett({v:8,mode,level:A.level,o:nokkel(A.level),key,gone:[],miss:0,log:'',sec:0,tries:1,hints:0,over:false});
-  A.cur=G;if(G.mode==='lev')A.level=G.level;if(!G.over)huskOppgave(A.paa,oppg(),G,key);B=make(G.mode,G.level,G.key);gone=new Set(G.gone);anim.clear();shake.clear();hintF=sel=press=-1;slepp();nyttSyn();
+  A.cur=G;if(G.mode==='lev')A.level=G.level;if(!G.over)huskOppgave(A.paa,oppg(),G,key);B=make(G.mode,G.level,G.key);gone=new Set(G.gone);anim.clear();shake.clear();krasjT=-1e9;hintF=sel=press=-1;slepp();nyttSyn();
   say(G.over?LAST:G.gone.length||G.miss?'Tønna står slik du gjekk frå ho. Det gjer lukta òg.':G.mode==='day'?'Dagens tønne, '+dayTxt(G.key)+'. Alle får den same.':G.level===1?'Trykk på ein fisk som har fri veg ut. Hovudet viser retninga.':['Mild tønne. Ho kan serverast til byfolk.','Mogen tønne. Hald på ein fisk, så ser du vegen ut.','Sterk butt. Hald på ein fisk, så ser du vegen ut.','Livsfarleg butt. '+NAER,'Galskap. Dra for å snu kassa. Lukta er på alle seks sidene.'][rung(G.level)]);
   layout();ui();save();if(G.over||rett&&G.sec)gjet.lukk();else kort();
 }
@@ -514,6 +514,7 @@ const oppg=(g=G)=>g.mode==='day'?'d'+g.key:nokkel(g.level);
 const oppgNavn=()=>G.mode==='day'?'Dagens tønne, '+dayTxt(G.key):navn(G.level);
 
 // ---------- Spill ----------
+let krasjT=-1e9; // når det siste krasjet som teller, skjer
 function tap(i){
   if(G.over||gone.has(i)||anim.has(i))return;say(''); // forrige beskjed har gjort sitt
   if(G.mode==='day'&&!A.done[G.key]&&G.key===day())cntSend('prov');
@@ -524,10 +525,11 @@ function tap(i){
     tone(260+gone.size*18,520+gone.size*22,.16);
     if(!n){G.over=true;say(LAST)}else if(gone.size%3===1)say(pick('o',OUT));
   }else{
-    G.miss++;G.log+='x';const to=c+.32,ms=calm?1:B.strek?170+c*16:260+c*60;
+    // To krasj innen to sekunder teller som ett, for spilleren rekker ofte å trykke på neste fisk før den første har krasjet
+    const to=c+.32,ms=calm?1:B.strek?170+c*16:260+c*60,tel=Math.abs(t+ms-krasjT)>=2000;if(tel){krasjT=t+ms;G.miss++;G.log+='x'}
     anim.set(i,{t,ms:ms/.4,to,out:false});setTimeout(()=>{shake.set(o,performance.now());tone(150,60,.25,'square',.09);if(navigator.vibrate)navigator.vibrate(60);draw()},ms);
-    say(pick('x',CRASH));
-    if(G.miss>=3){G.over=true;const g=G;setTimeout(()=>{if(G===g)lose()},ms+900)}
+    say(tel?pick('x',CRASH):'To krasj i same slengen. Det tel berre som eitt.');
+    if(tel&&G.miss>=3){G.over=true;const g=G;setTimeout(()=>{if(G===g)lose()},ms+900)}
   }
   if(B.kube&&!synleg(B.fish[i].body.at(-1)[2]))vis(i); // hodet er på baksida, så kassa snur seg og viser hvordan det går
   ui();save();draw();
