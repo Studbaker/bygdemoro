@@ -14,7 +14,7 @@ const REKKJE=Object.keys(NAMN); // nøklene i samme rekkefølge som i spillene
 function tegn(){
   if(!L.paa)return;boks.hidden=false;
   if(!laget(valt))valt=L.vald||L.lag[0]?.k||'';const x=laget(valt),jeg=L.navn();
-  if(!x){boks.firstElementChild.innerHTML=`<div class="bl"><div><h2>Bygdelag</h2><p>Spel mot folk du kjenner. Bygdelaget får si eiga liste i alle spela.</p></div>
+  if(!x){boks.firstElementChild.innerHTML=`<div class="bl"><div><h2>Bygdelag</h2><p>Laget får si eiga liste i alle spela.</p></div>
 <ol class="steg"><li>Lag eit lag, og gje det eit namn.</li><li>Inviter med QR, SMS eller e-post.</li><li>Spel, og sjå kven som er raskast.</li></ol>
 <div><button class="btn" data-gjer="nytt">Lag eit bygdelag</button><p class="lite">Har du fått ein invitasjon? Skann koden eller trykk på lenka, så er du med.</p></div></div>`;return}
   const r=L.full(valt),t=L.tavle(valt,KJEND),idag=(d=>d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate())(new Date),namn=esc(x.n);
@@ -84,7 +84,8 @@ function gaaUt(){
   $('#blUt').onclick=async()=>{const b=$('#blUt');b.disabled=true;b.textContent='Går ut …';if(!await L.ut(x.k)){b.disabled=false;b.textContent='Ja, gå ut';$('.feil').textContent='Får ikkje tak i bygdelaget no. Prøv att litt seinare.';return}valt='';hilsen='';if(/^#lag=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);D.close()};
 }
 
-if(L.paa){
+if(!L.paa)document.getElementById('saman').remove(); // toppen av siden nevner ikke bygdelag når de ikke finnes
+else{
   boks.onclick=e=>{const b=e.target.closest('[data-gjer]');if(!b)return;({nytt,inviter:()=>inviter(),ut:gaaUt,heile(){heile=true;tegn()},vel(){L.vald=valt=b.dataset.k;hilsen='';heile=false;tegn();boks.querySelector('.faner [aria-pressed=true]').focus({preventScroll:true})}})[b.dataset.gjer]()};
   L.lytt(()=>{if(!D?.open)tegn()});tegn();if(valt)L.hent(valt,true);if(location.hash==='#bygdelag')boks.scrollIntoView();
   const inn=()=>{const p=new URLSearchParams(location.hash.slice(1)),k=p.get('lag')||'';if(!/^[a-z0-9]{8}$/.test(k))return;if(laget(k)){L.vald=valt=k;tegn();boks.scrollIntoView()}else bliMed(k,rens(p.get('g')).slice(0,24)||'Bygdelaget')};

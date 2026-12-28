@@ -7,7 +7,7 @@
    Tidene til spilleren hentes fra listene i alle spillene (gjetord-<spill>), så laget får også de han hadde før han ble med. */
 
 // Adressen til skriptet for lagene. Er den tom, finnes ikke bygdelag på siden
-window.LAG_URL??=/(^|\.)bygdemoro\.no$/.test(location.hostname)?'':'';
+window.LAG_URL??=/(^|\.)bygdemoro\.no$/.test(location.hostname)?'https://script.google.com/macros/s/AKfycbwAiNFkXY30kuIE49H8TIbALgSx6JG2HTS4X5QcGPpLIq9_co3CtK8lcJD-fQUw08lr/exec':'';
 
 window.Lag=function({spill=''}={}){
   const LAGER='valdres-lag',DATA='valdres-lagdata-',SENDT='valdres-lagsendt-',NAVN='valdres-kallenavn',KODE=/^[a-z0-9]{8}$/;

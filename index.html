@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Bygdemoro</title>
-<meta name="claude:search" content="Samleside på nynorsk for gratis nettspel med Valdres-tema. Spel med nytt brett kvar dag: Rakfisk ut! (pilspel med fisk i tønne), Blandevatn (hellespel i kjellaren), Vedskjulet (stable ved), Jordskifte (grensekrangel), Uvener på stølen (kyr som ikkje toler kvarandre), Hyttekø på E16 (skyv bilane ut av køen), Sauesanking (hunden hentar sauene i rett rekkjefølgje) og dagens sudoku på sudokurs.no. Fargerike band i låveraudt, kalkgrønt, vinterblått, beitegrønt, asfaltgrått, haustoransje og gult, tørr bygdehumor, og humorbøker frå Valdres nedst.">
-<meta name="description" content="Gratis spel frå bygda, med nytt brett kvar dag. Rakfisk, blandevatn, ved, grensekrangel, sure kyr, hyttekø, sauesanking og sudoku.">
+<meta name="claude:search" content="Samleside på nynorsk for gratis nettspel med Valdres-tema. Spel med nytt brett kvar dag: Rakfisk ut! (pilspel med fisk i tønne), Blandevatn (hellespel i kjellaren), Vedskjulet (stable ved), Jordskifte (grensekrangel), Uvener på stølen (kyr som ikkje toler kvarandre), Hyttekø på E16 (skyv bilane ut av køen), Sauesanking (hunden hentar sauene i rett rekkjefølgje) og dagens sudoku på sudokurs.no. Ein kan spele åleine eller lage eit bygdelag og invitere vener med QR-kode, SMS eller e-post. Fargerike band i låveraudt, kalkgrønt, vinterblått, beitegrønt, asfaltgrått, haustoransje og gult, tørr bygdehumor, og humorbøker frå Valdres nedst.">
+<meta name="description" content="Gratis spel frå bygda, med nytt brett kvar dag. Spel åleine eller i bygdelag med venene dine. Rakfisk, ved, grensekrangel, sure kyr, hyttekø, sauer og sudoku.">
 <meta property="og:title" content="Bygdemoro">
-<meta property="og:description" content="Gratis spel frå bygda, med nytt brett kvar dag. Rakfisk, blandevatn, ved, grensekrangel, sure kyr, hyttekø, sauesanking og sudoku.">
+<meta property="og:description" content="Gratis spel frå bygda, med nytt brett kvar dag. Spel åleine eller i bygdelag med venene dine. Rakfisk, ved, grensekrangel, sure kyr, hyttekø, sauer og sudoku.">
 <meta property="og:url" content="https://bygdemoro.no/">
 <meta property="og:image" content="https://bygdemoro.no/img/rakfisk.jpg">
 <meta property="og:locale" content="nn_NO">
@@ -21,9 +21,10 @@ h1,h2,h3{font-family:var(--slab);font-weight:400;line-height:1.05;margin:0;text-
 p{margin:0}a{color:inherit}
 a:focus-visible{outline:3px solid #22282f;outline-offset:3px}
 .in{max-width:980px;margin:0 auto;padding-inline:18px}
-header .in{padding-block:26px 24px}
+header .in{padding-block:22px 18px}
 h1{font-size:clamp(38px,11vw,76px)}
-header p{margin-top:8px;max-width:46ch;font-size:18px}
+header p{margin-top:8px;font-size:18px;text-wrap:balance}
+.om{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;line-height:1.4;text-wrap:pretty}
 .spill .in{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-block:28px 30px}
 .spill h2{font-size:clamp(32px,8vw,52px)}
 .spill p{margin-top:8px;max-width:44ch}
@@ -44,7 +45,7 @@ header p{margin-top:8px;max-width:46ch;font-size:18px}
 #s svg{max-width:340px;background:#fff}
 /* Bygdelag: ruta øverst og vinduene (bygdelag.js) */
 button{font:inherit;color:inherit;cursor:pointer}button.btn,a.btn{border:0;justify-content:center;text-align:center}
-#bygdelag{scroll-margin-top:12px}#bygdelag .in{padding-bottom:28px}
+#bygdelag{scroll-margin-top:12px}#bygdelag .in{padding-bottom:24px}
 .bl{display:grid;gap:14px;padding:18px 16px;border:3px solid var(--ink);border-radius:14px;background:#fffaf0}
 .bl h2{font-size:clamp(28px,7.5vw,40px)}.bl h2+p{margin-top:8px}.bl h3{font-size:22px;margin-top:12px}.bl>div>h3:first-child{margin-top:0}
 .bl .btn,#blD .btn{background:#f5bd3b;color:#22282f}.bl .btn{margin-top:16px}.bl .steg+div .btn{margin-top:0}
@@ -74,11 +75,12 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .links{display:flex;flex-wrap:wrap;gap:0 16px}
 .links a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:#8f2b20;text-underline-offset:3px}
 footer{background:var(--ink);color:var(--cream);padding:18px 16px 26px;text-align:center;font-size:15px}
-@media(min-width:760px){.bl{grid-template-columns:1fr 1fr;gap:20px 44px;padding:26px 28px}.bl>.steg{grid-row:1/3;grid-column:2;align-content:center}.spill .in{grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding-block:44px}.spill:nth-of-type(even) .bilde{order:2}#s .bilde{justify-self:center;width:100%;max-width:340px}}
+@media(min-width:760px){header .in{padding-block:30px 26px}.om{grid-auto-flow:column;grid-auto-columns:1fr;gap:36px;margin-top:18px}#bygdelag .in{padding-bottom:32px}.bl{grid-template-columns:1fr 1fr;gap:20px 44px;padding:26px 28px}.bl>.steg{grid-row:1/3;grid-column:2;align-content:center}.spill .in{grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding-block:44px}.spill:nth-of-type(even) .bilde{order:2}#s .bilde{justify-self:center;width:100%;max-width:340px}}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>Bygdemoro</h1><p>Gratis spel frå bygda. Nytt brett i alle spela kvar dag, og ingen har godkjent det.</p></div></header>
+<header><div class="in"><h1>Bygdemoro</h1><p>Gratis spel frå bygda. Ingen har godkjent dei.</p>
+<ul class="om"><li><b>Nytt brett kvar dag</b> i alle spela, og alle spelar mot kvarandre.</li><li><b>Øvingsoppgåver</b> kan du ta når som helst.</li><li id="saman"><b>Spel åleine</b>, eller bli med i eit <b>bygdelag</b> og spel saman med venene dine.</li></ul></div></header>
 <section id="bygdelag" hidden><div class="in"></div></section>
 <main>
 <section class="spill" id="r"><div class="in"><a class="bilde" data-l="r" tabindex="-1" aria-hidden="true"><img src="img/rakfisk.jpg" alt=""></a><div>
