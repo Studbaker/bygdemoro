@@ -430,7 +430,7 @@ function strekTeikn(){
     if(a){const e=(t-a.t)/a.ms;live=true;if(e>=1){anim.delete(i);if(a.end)return a.end();if(!gone.has(i))ro.push(i)}else if(a.out)rort.push([i,a.to*e*e,0,Math.min(1,(1-e)*4)]);else rort.push([i,a.to*(e<.4?(e/.4)*(e/.4):1-(e-.4)/.6),e>.38,1])}
     else if(gone.has(i))return;else if(s&&t-s<420){live=true;const e=(t-s)/420;rort.push([i,Math.sin(e*32)*.2*(1-e),1,1])}else{shake.delete(i);ro.push(i)}
   });
-  const nk=ro.join();if(nk!==linjeKey||!linjer){linjeKey=nk;bygg(ro)}
+  const nk=ro.join();if(nk!==linjeKey||!linjer||!prikkar){linjeKey=nk;bygg(ro)}
   main.setTransform(p,0,0,p,0,0);main.clearRect(0,0,W,H);
   if(B.kube)for(const[i,o,m,g]of rort){main.globalAlpha=g;strekFisk(i,o,m,0,false);main.globalAlpha=1}
   B.F.forEach((f,s)=>{if(!synleg(s))return;flateMed(s);grunn(s);const l=linjer[s];main.lineJoin='round';main.lineCap='butt';

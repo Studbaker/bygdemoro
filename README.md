@@ -10,3 +10,4 @@ Gratis nettspel frå bygda, på [bygdemoro.no](https://bygdemoro.no/). Rein HTML
 - `bygdelag.js`, `qr.js` og `oppgaver.js`: bygdelaga på samlesida, QR-koden og namnet på kvar oppgåve. `oppgaver.js` blir laga på nytt frå spela ved kvar opplasting.
 - `felles.js` og `felles.css`: ramma rundt dei nyaste spela (faner, klokke, råd, lagring, bøker). Same filer i alle mappene som har dei.
 - `rakfisk-ut/brett.js`: ferdige brett til Sterk, Livsfarleg, Galskap og dagens tønne. Nummeret i lista er nøkkelen på Gjetordslista, så nye brett må leggjast til sist.
+- `statistikk/`: statistikksida til Erik. Teljaren ligg nedst i `lag.js` og sender berre tal (besøk, starta og løyste spel, klikk på boklenkjene), ingen id. Adressa til skriptet står i `STAT_URL`. Er ho tom, blir ingenting talt. Sida krev ein nøkkel som ikkje ligg her.

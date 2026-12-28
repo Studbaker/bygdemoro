@@ -97,7 +97,8 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
   const visKort=()=>lag.querySelector('.gjHovud').scrollIntoView({block:'nearest'});history.scrollRestoration='manual';
   // Får ikke brettet plass, ruller siden fram til det når spilleren går i gang
   const rull=()=>{if(document.getElementById('tools').getBoundingClientRect().bottom>innerHeight)scrollTo(0,document.getElementById('stat').getBoundingClientRect().top+scrollY-6)};
-  const iGang=()=>{const{el,byrja=rull}=kort;lukk();byrja();el.querySelector('canvas[tabindex]')?.focus({preventScroll:true})};
+  let iSpel='';const tel=(h,o)=>window.Tel?.(h+(o[0]==='d'?'d':'')+'.'+spill); // iSpel: oppgaven som er i gang, så en løsning telles én gang i statistikken
+  const iGang=()=>{const{el,byrja=rull,o,ny}=kort;iSpel=o;if(ny)tel('s',o);lukk();byrja();el.querySelector('canvas[tabindex]')?.focus({preventScroll:true})};
   gaa.onclick=iGang;fyrre.onclick=()=>kort.til(kort.i-1);neste.onclick=()=>kort.til(kort.i+1);valg.onchange=()=>kort.til(+valg.value);
   document.addEventListener('click',e=>{if(kort&&e.target.closest?.('#tools button'))iGang()},true); // trykker spilleren på en knapp under brettet, er han i gang
   const taImot=(o,r)=>{if(!Array.isArray(r.topp))throw 0;andre[o]=r.topp;maks=r.maks||5;delt=true};
@@ -145,6 +146,7 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
     vis(o,tittel){d.querySelector('h2').textContent=medLag()?'Tidene':'Gjetordslista';d.querySelector('p').textContent=tittel;d.querySelector('.gj+p').hidden=!L?.paa||medLag();vises={el:d.querySelector('.gj'),o,meg:navn};d.showModal();tegn();hentValgt(o)},
     // Etter en løst oppgave: hele lista, med spillerens plass. Holder tiden, spør spillet om kallenavn. t=0 betyr at tiden ikke teller.
     resultat(el,o,t,hva){
+      if(iSpel===o){iSpel='';tel('l',o)}
       el.classList.add('gj');vises={el};if(t){hent(o);if(fane())L.hent()}if(o[0]!=='d'){loyste[o]=1;skriv(KEY+'-loyst',loyste)}
       if(!omK.parentNode){const v=el.closest('dialog');v.querySelector('.acts .main').after(omK);v.addEventListener('close',()=>omK.hidden=true)}
       omK.hidden=true;

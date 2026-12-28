@@ -69,3 +69,25 @@ window.Lag=function({spill=''}={}){
     // Går ut av laget. Kallenavnet og tidene blir slettet fra lista til laget. Gir false når skriptet ikke svarer, og da er spilleren fortsatt med
     async ut(k){const n=les(NAVN,'');try{if(n&&!Array.isArray((await spor({h:'ut',lag:k,n})).m))return false}catch{return false}S.l=S.l.filter(x=>x.k!==k);if(S.vis===k)S.vis=S.l[0]?.k||'';lagre();delete data[k];try{localStorage.removeItem(DATA+k);localStorage.removeItem(SENDT+k)}catch{}meld();return true}};
 };
+
+/* Teller for statistikken til Erik (bygdemoro.no/statistikk/). Ligger her fordi lag.js lastes på alle sidene.
+   Sender bare antall til skriptet statistikk-skript.txt hos Google, samlet når spilleren går videre: ingen id, og ingenting lagres i nettleseren til spilleren.
+   Tallene: b (besøk, altså kommet utenfra), v.<side> (visning), s.<spill> og l.<spill> (startet og løst, sd og ld er dagens), k.<butikk>.<bok> og k.sudokurs (klikk). */
+// Adressen til skriptet. Er den tom, telles ingenting
+window.STAT_URL??=/(^|\.)bygdemoro\.no$/.test(location.hostname)?'':'';
+window.Tel=(()=>{
+  const url=window.STAT_URL;let tal={},med=!!url&&!navigator.webdriver;
+  try{if(localStorage.getItem('bygdemoro-statistikk'))med=false}catch{} // Erik har åpnet statistikksiden her, så hans egne besøk telles ikke
+  const tel=k=>{if(med)tal[k]=(tal[k]||0)+1};if(!med)return tel;
+  const send=()=>{if(!Object.keys(tal).length)return;const t=JSON.stringify(tal);tal={};try{if(!navigator.sendBeacon?.(url,t))fetch(url,{method:'POST',mode:'no-cors',keepalive:true,body:t}).catch(()=>{})}catch{}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});addEventListener('pagehide',send);
+  let fra='';try{fra=new URL(document.referrer).hostname}catch{}
+  const maate=performance.getEntriesByType?.('navigation')[0]?.type;
+  if(maate!=='reload'&&maate!=='back_forward'){if(!/(^|\.)bygdemoro\.no$/.test(fra))tel('b');tel('v.'+(location.pathname.split('/')[1].replace(/[^a-z-]/g,'')||'framside'))}
+  const klikk=e=>{
+    const a=e.type==='auxclick'&&e.button!==1?null:e.target.closest?.('a[href]');if(!a)return;
+    const butikk=/(?:^|\.)(ark|norli|valdresbok|sudokurs)\.no$/.exec(a.hostname)?.[1],bok=/stemmen-sa-snu|hytteforeningen|en-sekk-rug/.exec(a.pathname)?.[0];
+    if(butikk)tel('k.'+butikk+(bok?'.'+bok:''))};
+  document.addEventListener('click',klikk,true);document.addEventListener('auxclick',klikk,true);
+  return tel;
+})();
