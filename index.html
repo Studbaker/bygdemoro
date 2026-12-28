@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<title>Bygdemoro</title>
+<meta name="claude:search" content="Samleside på nynorsk for gratis nettspel med Valdres-tema. Fire spel med nytt brett kvar dag: Rakfisk ut! (pilspel med fisk i tønne), Blandevatn (hellespel i kjellaren), Vedskjulet (stable ved) og dagens sudoku på sudokurs.no. Fargerike band i låveraudt, kalkgrønt, vinterblått og gult, tørr bygdehumor, og humorbøker frå Valdres nedst.">
+<meta name="description" content="Gratis spel frå bygda, med nytt brett kvar dag. Rakfisk, blandevatn, ved og sudoku.">
+<meta property="og:title" content="Bygdemoro">
+<meta property="og:description" content="Gratis spel frå bygda, med nytt brett kvar dag. Rakfisk, blandevatn, ved og sudoku.">
+<meta property="og:url" content="https://bygdemoro.no/">
+<meta property="og:image" content="https://bygdemoro.no/img/rakfisk.jpg">
+<meta property="og:locale" content="nn_NO">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bitter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#22282f;--cream:#fff3dc;--slab:'Alfa Slab One','Rockwell Extra Bold',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.5 Bitter,Georgia,serif}
+h1,h2,h3{font-family:var(--slab);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit}
+a:focus-visible{outline:3px solid #22282f;outline-offset:3px}
+.in{max-width:980px;margin:0 auto;padding-inline:18px}
+header .in{padding-block:26px 24px}
+h1{font-size:clamp(38px,11vw,76px)}
+header p{margin-top:8px;max-width:46ch;font-size:18px}
+.spill .in{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-block:28px 30px}
+.spill h2{font-size:clamp(32px,8vw,52px)}
+.spill p{margin-top:8px;max-width:44ch}
+.dag{font-weight:700}
+.spill img,.spill svg{display:block;width:100%;border-radius:10px}
+.spill img{aspect-ratio:7/4.4;object-fit:cover}
+.lenker{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:16px}
+.btn{font-weight:700;min-height:50px;padding:12px 22px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center}
+.lenker a:not(.btn){min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-underline-offset:3px}
+#r{background:#8f2b20;color:var(--cream)}#r .btn{background:#f5bd3b;color:#2a0d08}#r a:focus-visible,#b a:focus-visible{outline-color:#f5bd3b}
+#b{background:#1f4a40;color:#f8f7ee}#b .btn{background:#f8f7ee;color:#1d2f2a}
+#v{background:#2b4a68;color:#eef4f8}#v .btn{background:#eef4f8;color:#182638}#v a:focus-visible{outline-color:#f5bd3b}
+#s{background:#ffc72c}#s .btn{background:#22282f;color:#fff}
+#s svg{max-width:340px;background:#fff}
+#bok .in{padding-block:36px 44px}
+#bok h2{font-size:clamp(26px,6vw,36px)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;margin-top:22px}
+.book{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start}
+.book img{width:104px;display:block;box-shadow:4px 5px 0 rgba(34,40,47,.25)}
+.book h3{font-size:19px}.book p{margin:6px 0 4px;font-size:16px}
+.links{display:flex;flex-wrap:wrap;gap:0 16px}
+.links a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:#8f2b20;text-underline-offset:3px}
+footer{background:var(--ink);color:var(--cream);padding:18px 16px 26px;text-align:center;font-size:15px}
+@media(min-width:760px){.spill .in{grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding-block:44px}#b .bilde{order:2}#s .bilde{order:2;justify-self:center;width:100%;max-width:340px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Bygdemoro</h1><p>Gratis spel frå bygda. Nytt brett i alle fire kvar dag, og ingen har godkjent det.</p></div></header>
+<main>
+<section class="spill" id="r"><div class="in"><a class="bilde" data-l="r" tabindex="-1" aria-hidden="true"><img src="img/rakfisk.jpg" alt=""></a><div>
+  <h2>Rakfisk ut!</h2><p class="dag" id="rd"></p><p>Trykk fisken ut av tønna utan at han krasjar. Tre krasj, og naboen må evakuerast.</p>
+  <div class="lenker"><a class="btn" data-l="r">Opne tønna</a></div></div></div></section>
+<section class="spill" id="b"><div class="in"><a class="bilde" data-l="b" tabindex="-1" aria-hidden="true"><img src="img/blandevatn.jpg" alt=""></a><div>
+  <h2>Blandevatn</h2><p class="dag" id="bd"></p><p>Onkel har blanda saft, kaffi og motorolje i kjellaren til bestemor. Hell til kvar flaske har berre éin sort.</p>
+  <div class="lenker"><a class="btn" data-l="b">Gå ned i kjellaren</a></div></div></div></section>
+<section class="spill" id="v"><div class="in"><a class="bilde" data-l="v" tabindex="-1" aria-hidden="true"><img src="img/vedskjulet.jpg" alt=""></a><div>
+  <h2>Vedskjulet</h2><p class="dag" id="vd"></p><p>Stable veden så radene blir fulle og går rett i omnen. Naboen kjem innom og måler.</p>
+  <div class="lenker"><a class="btn" data-l="v">Stable ved</a></div></div></div></section>
+<section class="spill" id="s"><div class="in"><a class="bilde" data-l="s" tabindex="-1" aria-hidden="true"><svg id="grid" viewBox="0 0 186 186"></svg></a><div>
+  <h2>Dagens sudoku</h2><p class="dag" id="sd"></p><p>Åttiein ruter, ni tal og inga lukt. Du løyser han på sudokurs.no.</p>
+  <div class="lenker"><a class="btn" data-l="s">Løys dagens sudoku</a><a href="https://sudokurs.no/#oppgaver" target="_blank" rel="noopener">Fleire sudokuar</a><a href="https://sudokurs.no/#kurs" target="_blank" rel="noopener">Lær sudoku</a></div></div></div></section>
+</main>
+<section id="bok"><div class="in"><h2>Bøker frå same bygda</h2><p style="margin-top:8px;max-width:60ch">Spela er gratis. Dei blir betalte av folk som kjøper humorromanane til Erik Eggum.</p><div class="shelf" id="shelf"></div></div></section>
+<footer>Laga i Valdres. <a href="https://valdresbok.no/" target="_blank" rel="noopener">valdresbok.no</a></footer>
+<script>
+{
+const BOOKS=[
+ {id:'stemmen-sa-snu',t:'Stemmen sa snu',s:'Fem tonar bak øyret, og verda har fått ein kant.',
+  ark:'https://www.ark.no/produkt/stemmen-sa-snu-9788284516745',norli:'https://www.norli.no/boker/skjonnlitteratur/romaner/stemmen-sa-snu-9788284516745'},
+ {id:'hytteforeningen',t:'Hytteforeningen som erklærte seg selvstendig',s:'Fjorten hytter. Éin veg. Null brøyting.',
+  ark:'https://www.ark.no/produkt/hytteforeningen-som-erklaerte-seg-selvstendig-9788284517155',norli:'https://www.norli.no/boker/skjonnlitteratur/romaner/hytteforeningen-som-erklaerte-seg-selvstendig-9788284517155'},
+ {id:'en-sekk-rug',t:'Én sekk rug',s:'Usamde sidan 1740. No med felles rådhus.',
+  ark:'https://www.ark.no/produkt/en-sekk-rug-9788284517940',norli:'https://www.norli.no/boker/skjonnlitteratur/romaner/en-sekk-rug-9788284517940'}];
+// På egen nettside ligger spillene i mappene rakfisk-ut/, blandevatn/ og vedskjulet/ ved siden av denne siden.
+const hosClaude=!!window.claude||/claude/.test(location.hostname);
+const LENKE={r:hosClaude?'https://claude.ai/artifact/TP6uCtLZgTwahMx3s7pdx8':'rakfisk-ut/',b:hosClaude?'https://claude.ai/artifact/LiRXFEvV9kJN6wvCZConxE':'blandevatn/',v:hosClaude?'https://claude.ai/artifact/J2RzoA6PrgBwdrJDcqM5KW':'vedskjulet/'};
+// Dagens sudoku: nivået følger ukedagen, og nummeret (1 til 12) går videre uke for uke.
+const d=new Date,nr=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),ukedag=(nr+3)%7,uke=Math.floor((nr+3)/7);
+const PLAN=['lett','middels','vanskelig','middels','vanskelig','ekspert','ekspert'],niva=PLAN[ukedag];
+const perUke=PLAN.filter(x=>x===niva).length,foer=PLAN.slice(0,ukedag).filter(x=>x===niva).length,opp=(uke*perUke+foer)%12+1;
+LENKE.s=`https://sudokurs.no/#oppgave-${niva}-${opp}`;
+const $=i=>document.getElementById(i),liv=nr%2===1;
+$('rd').textContent='Dagens tønne: '+(liv?'livsfarleg':'sterk');$('bd').textContent='Dagens kjellar: '+(liv?'sterk':'livsfarleg');$('vd').textContent='Dagens skjul: '+(liv?'kvistete':'livsfarleg');$('sd').textContent=`${['Måndag','Tysdag','Onsdag','Torsdag','Fredag','Laurdag','Søndag'][ukedag]}: ${niva}, nummer ${opp}`;
+for(const a of document.querySelectorAll('[data-l]')){const k=a.dataset.l;a.href=LENKE[k];if(k==='s'||hosClaude){a.target='_blank';a.rel='noopener'}}
+// Pynt: et sudokubrett med noen tall
+let g='';for(let i=0;i<=9;i++){const p=3+i*20,w=i%3?.8:2.6;g+=`<path d="M${p} 3V183M3 ${p}H183" stroke="#22282f" stroke-width="${w}"/>`}
+'530070000600195000098000060800060003400803001700020006060000280000419005000080079'.split('').forEach((t,i)=>{if(+t)g+=`<text x="${13+i%9*20}" y="${18+Math.floor(i/9)*20}" text-anchor="middle" font-family="Bitter,Georgia,serif" font-weight="700" font-size="14" fill="#22282f">${10-t}</text>`});$('grid').innerHTML=g;
+$('shelf').innerHTML=BOOKS.map(b=>`<div class="book"><img src="img/${b.id}.jpg" alt="Omslaget til ${b.t}"><div><h3>${b.t}</h3><p>${b.s}</p><div class="links"><a href="https://valdresbok.no/" target="_blank" rel="noopener">Valdresbok.no</a><a href="${b.ark}" target="_blank" rel="noopener">Ark</a><a href="${b.norli}" target="_blank" rel="noopener">Norli</a></div></div></div>`).join('');
+}
+</script>
+</body>
+</html>

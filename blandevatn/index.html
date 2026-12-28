@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<title>Blandevatn</title>
+<meta name="claude:search" content="Eit lite norsk hellespel (water sort) på nynorsk frå kjellaren til bestemor i Valdres. Saft, kokekaffi, rakfisklake og motorolje er blanda i flaskene, og du heller til kvar flaske har berre éin sort. Dagens kjellar, øving i fire styrkar, gøymde lag, rekorden til bestemor å slå, og Gjetordslista med dei fem beste tidene for kvar kjellar. Kalka kjellarveggar, trehyller og tørr bygdehumor, med humorbøker frå Valdres nedst.">
+<meta name="description" content="Onkel har blanda alt i kjellaren til bestemor. Hell til kvar flaske har berre éin sort. Ny kjellar kvar dag.">
+<meta property="og:title" content="Blandevatn">
+<meta property="og:description" content="Onkel har blanda alt i kjellaren til bestemor. Hell til kvar flaske har berre éin sort. Ny kjellar kvar dag.">
+<meta property="og:url" content="https://bygdemoro.no/blandevatn/">
+<meta property="og:image" content="https://bygdemoro.no/img/blandevatn.jpg">
+<meta property="og:locale" content="nn_NO">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍾</text></svg>">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bitter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--vegg:#dfe3da;--vegg2:#d2d8ce;--ink:#1d2f2a;--dyp:#1f4a40;--blek:#f8f7ee;--gul:#f5bd3b;--slab:'Alfa Slab One','Rockwell Extra Bold',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--vegg);color:var(--ink);font:16px/1.5 Bitter,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--slab);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit}
+button{font:700 16px/1.2 Bitter,Georgia,serif;min-height:44px;padding:10px 14px;border:0;border-radius:8px;background:var(--dyp);color:var(--blek);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #b3441f;outline-offset:2px}
+.main{background:var(--gul);color:var(--ink)}
+#game{max-width:600px;margin:0 auto;padding:14px 0 26px}
+header,#stat,#say,#tools{padding-inline:16px}
+#hjem{display:inline-block;margin:-6px 16px 0;padding:6px 0;font-size:15px;text-underline-offset:3px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:clamp(24px,7vw,42px);white-space:nowrap}
+header nav{display:flex;gap:14px}
+header button{white-space:nowrap;background:none;color:var(--ink);padding:10px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#tabs{display:flex;gap:8px;margin:8px 16px 0}
+#tabs button{flex:1;background:var(--vegg2);color:var(--ink)}
+#tabs [aria-pressed=true]{background:var(--dyp);color:var(--blek)}
+#str{display:grid;grid-template-columns:repeat(4,auto);gap:4px;margin:8px 16px 0;padding:4px;border-radius:10px;background:var(--vegg2)}
+#str button{padding:6px 4px;font-size:15px;background:none;color:var(--ink)}
+#str [aria-pressed=true]{background:var(--gul)}
+#tid{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+#stat{align-items:baseline;display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-weight:600}
+#say{margin-top:8px;height:64px;display:flex;align-items:center}
+#say p{width:100%;background:var(--blek);border-radius:12px;padding:8px 14px;line-height:1.3;font-weight:600}
+#b{display:block;overflow:visible;position:relative;width:100%;height:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#b g[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+#b g[role=button] rect{fill:transparent}
+#b g[role=button]:focus-visible rect{stroke:#b3441f;stroke-width:3}
+#tools{display:flex;gap:8px;margin-top:12px}
+#tools button{flex:1;padding-inline:6px;font-size:15px}
+#books{background:var(--blek);padding:36px 16px 44px}
+#books>div{max-width:920px;margin:0 auto}
+h2{font-size:clamp(26px,6vw,36px)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;margin-top:22px}
+.book{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start}
+.book img{width:104px;display:block;box-shadow:4px 5px 0 rgba(29,47,42,.25)}
+.book h3{font-size:19px}.book p{margin:6px 0 4px}
+.links{display:flex;flex-wrap:wrap;gap:0 16px}
+.links a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:#8f2b20;text-underline-offset:3px}
+footer{background:var(--dyp);color:var(--blek);padding:18px 16px 26px;text-align:center;font-size:15px}
+dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;border:0;border-radius:14px;padding:20px 18px;background:var(--blek);color:var(--ink)}
+dialog::backdrop{background:rgba(18,34,30,.7)}
+dialog h2{font-size:29px}dialog>p{margin-top:8px}
+#gj{margin-top:4px}
+.acts{display:grid;gap:8px;margin-top:14px}
+dialog .book{border-top:2px solid var(--vegg2);margin-top:16px;padding-top:16px;grid-template-columns:84px minmax(0,1fr)}
+dialog .book img{width:84px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="game">
+  <a id="hjem" href="../">Bygdemoro, alle spela</a>
+  <header><h1>Blandevatn</h1><nav><button id="hsBtn">Gjetordslista</button><button id="snd" aria-pressed="true">Lyd på</button></nav></header>
+  <div id="tabs"><button id="tDay">Dagens kjellar</button><button id="tLev">Øving</button></div>
+  <div id="str" role="group" aria-label="Vel styrke"></div>
+  <div id="stat"><b id="tid">0:00</b><span id="n"></span><span id="par"></span></div>
+  <div id="say"><p id="line" aria-live="polite"></p></div>
+  <svg id="b" role="group" aria-label="Flasker på hyllene i kjellaren"></svg>
+  <div id="tools"><button id="undo">Angre</button><button id="hint">Bestemor</button><button id="bok" aria-pressed="false">Bokstavar</button><button id="again">Start på nytt</button></div>
+</main>
+<section id="books"><div>
+  <h2>Bøker frå same bygda</h2>
+  <p style="margin-top:8px;max-width:60ch">Spelet er gratis. Det blir betalt av folk som kjøper humorromanane til Erik Eggum. Dei toler både saft og kaffi.</p>
+  <div class="shelf" id="shelf"></div>
+</div></section>
+<footer>Laga i Valdres. Motorolja er ikkje til å drikke. <a href="https://valdresbok.no/" target="_blank" rel="noopener">valdresbok.no</a></footer>
+<dialog id="dlg" aria-labelledby="dT">
+  <h2 id="dT"></h2><p id="dP"></p><div id="gj"></div>
+  <div class="acts"><button id="dMain" class="main"></button><button id="dShare">Kopier resultatet</button><button id="dClose">Tilbake til kjellaren</button></div>
+  <div id="dBook"></div>
+</dialog>
+<script src="gjetord.js"></script>
+<script>
+{
+// ---------- Innhold som er lett å endre ----------
+const TELLER_URL='';           // adressen til teller.gs (…/exec) når spillet ligger på egen nettside
+const SHARE_URL='https://bygdemoro.no/blandevatn/';            // adressen som skal stå i delte resultater når spillet er lagt ut
+const BOOKS=[
+ {id:'stemmen-sa-snu',t:'Stemmen sa snu',s:'Fem tonar bak øyret, og verda har fått ein kant.',win:'Safta er sortert. Det er meir enn ein kan seie om geitene.',
+  ark:'https://www.ark.no/produkt/stemmen-sa-snu-9788284516745',norli:'https://www.norli.no/boker/skjonnlitteratur/romaner/stemmen-sa-snu-9788284516745'},
+ {id:'hytteforeningen',t:'Hytteforeningen som erklærte seg selvstendig',s:'Fjorten hytter. Éin veg. Null brøyting.',win:'Flaskene står kvar for seg. Akkurat som hyttefolket.',
+  ark:'https://www.ark.no/produkt/hytteforeningen-som-erklaerte-seg-selvstendig-9788284517155',norli:'https://www.norli.no/boker/skjonnlitteratur/romaner/hytteforeningen-som-erklaerte-seg-selvstendig-9788284517155'},
+ {id:'en-sekk-rug',t:'Én sekk rug',s:'Usamde sidan 1740. No med felles rådhus.',win:'To kommunar, éin kjellar. Du fekk orden på den eine.',
+  ark:'https://www.ark.no/produkt/en-sekk-rug-9788284517940',norli:'https://www.norli.no/boker/skjonnlitteratur/romaner/en-sekk-rug-9788284517940'}];
+// farge, navn, etikett på ferdig flaske, bokstav, bokstavfarge
+const DRIKK=[
+ ['#cf2338','Tyttebærsaft','Tyttebær','T','#fff'],['#f28c1c','Multesaft','Multe','M','#1d1b1c'],['#3547b0','Blåbærsaft','Blåbær','B','#fff'],['#efd2a2','Rømme','Rømme','Ø','#1d1b1c'],
+ ['#5b3420','Kokekaffi','Kaffi','C','#fff'],['#3fa052','Grønsåpe','Såpe','G','#fff'],['#f7a3c4','Rabarbrasaft','Rabarbra','R','#1d1b1c'],['#76d2e8','Frostvæske','Frost','F','#1d1b1c'],
+ ['#f7df3e','Eggedosis','Eggedosis','E','#1d1b1c'],['#7d2f96','Solbærsaft','Solbær','S','#fff'],['#a3a88a','Rakfisklake','IKKJE DRIKK','L','#1d1b1c'],['#1b1b1f','Motorolje','Traktor','O','#fff']];
+const HELL=['Det klukkar fint. Det gjorde det i dåpen òg.','Onkel seier han kjenner skilnad på smaken. Det gjer han ikkje.','Forsiktig. I den der flaut det noko.','Du heller som ein organist.','Bestemor høyrer deg heilt opp på kjøkenet.','Litt gjekk på golvet. Golvet har opplevd verre.','Slik. No luktar det berre av halve kjellaren.','Vi gjorde det same i 1974. Då vart det konfirmasjon.','Hugs kva hand du drikk med.','Dette er saftblanding på kommunalt nivå.'];
+const FERDIG=['Kork i. Éin sort, slik Gud og bestemor ville det.','Rein flaske. Ho kan setjast fram til presten.','Ho er god. Set ho inst, så finn ikkje onkel ho.','Bestemor nikkar. Det har ho ikkje gjort sidan 1986.','Éi flaske mindre å forklare for Mattilsynet.'];
+const STR=['Lettsaft','Heimlaga','Sterk','Livsfarleg'];
+const MND=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+
+// ---------- Brett: alle er løst av datamaskinen på forhånd ----------
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// Et brett er en liste flasker, hver flaske en liste farger nedenfra og opp. h er plassen i hver flaske.
+function deal(seed,c,h){
+  const r=rng(seed),l=[];for(let i=0;i<c;i++)for(let j=0;j<h;j++)l.push(i);
+  for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
+  const b=[];for(let i=0;i<c;i++)b.push(l.slice(i*h,i*h+h));b.push([],[]);return b;
+}
+const run=f=>{let n=1;while(n<f.length&&f[f.length-1-n]===f[f.length-1])n++;return f.length?n:0};
+const full=(f,h)=>f.length===h&&run(f)===h;
+const room=(b,h,i,j)=>i===j||!b[i].length||b[j].length>=h||b[j].length&&b[j][b[j].length-1]!==b[i][b[i].length-1]?0:Math.min(run(b[i]),h-b[j].length);
+function pour(b,h,i,j){const n=room(b,h,i,j),o=b.slice();o[i]=b[i].slice(0,b[i].length-n);o[j]=b[j].concat(b[i].slice(b[i].length-n));return o}
+const won=(b,h)=>b.every(f=>!f.length||full(f,h));
+// Trekk som kan føre noe sted, de mest lovende først
+function moves(b,h){
+  const o=[],tom=b.findIndex(f=>!f.length);
+  for(let i=0;i<b.length;i++){
+    const f=b[i],n=run(f);if(!n||full(f,h))continue;
+    for(let j=0;j<b.length;j++){
+      const g=b[j],k=room(b,h,i,j);if(!k)continue;
+      if(!g.length){if(j!==tom||n===f.length)continue;o.push([i,j,n*2])}
+      else o.push([i,j,(k===n?40:0)+(run(g)===g.length?20:0)+(n===f.length?15:0)+n]);
+    }
+  }
+  return o.sort((a,b)=>b[2]-a[2]);
+}
+// Finner en vei til mål, eller null. Går dypt først og husker hvor den har vært.
+function solve(b0,h,cap=60000,r){
+  const seen=new Set,key=b=>b.map(f=>String.fromCharCode(...f.map(x=>x+65))).sort().join(),path=[];let n=0,out=false;
+  const go=b=>{
+    if(won(b,h))return true;const k=key(b);if(seen.has(k))return false;seen.add(k);if(++n>cap){out=true;return false}
+    let m=moves(b,h);if(r)m=m.map(x=>[x[0],x[1],x[2]+r()*25]).sort((a,b)=>b[2]-a[2]);
+    for(const[i,j]of m){path.push([i,j]);if(go(pour(b,h,i,j)))return true;path.pop();if(out)return false}
+    return false};
+  const ok=go(b0);return{path:ok?path:null,out};
+}
+// [frø, bestemors rekord]. Sterk og livsfarlig er valgt fordi de er lette å kjøre fast i.
+const LISTE=[[[1,10,3],[1,14,4],[1,17,5],[1,19,6],[1,21,7],[1,23,8]],[[1016,29],[1054,31],[1091,29],[1186,29],[1255,31],[1266,27],[1298,27],[1315,31],[1318,29],[1319,30]],[[20438,41],[30680,34],[20791,39],[31027,41],[20199,40],[30290,40],[21048,42],[30608,39],[20323,39],[30001,43],[20375,39],[30335,37],[20545,40],[30452,41],[20549,38],[30646,37],[20558,39],[30725,39],[20628,38],[30825,39],[20714,40],[30082,39],[20761,39],[30228,39],[20882,38],[30571,39],[20899,36],[30753,38],[20992,43],[30778,38]],[[40012,54],[50005,52],[40069,49],[50122,48],[40102,51],[50148,51],[40235,54],[50194,52],[40257,48],[50207,49],[40280,55],[50218,53],[40307,49],[50238,54],[40310,54],[50373,53],[40375,52],[50417,54],[40481,50],[50454,52],[40490,53],[50008,51],[40495,47],[50087,53],[40523,51],[50101,51],[40033,55],[50131,50],[40143,52],[50159,51]]];
+const DAG=[[[21016,40],[30839,39],[20089,41],[30919,38],[20104,39],[30957,40],[20106,39],[30964,39],[20114,37],[30013,42],[20226,38],[30217,37],[20285,39],[30221,41],[20311,38],[30405,42],[20717,37],[30613,37],[21010,41],[30768,41],[21095,40],[30880,40],[20116,41],[30915,39],[20131,38],[30968,37],[20176,39],[30980,39],[20300,40],[30101,40],[20304,36],[30188,39],[20332,38],[30193,38],[20399,39],[30223,38],[20526,37],[30259,41],[20541,36],[30404,38]],[[40232,53],[50258,52],[40385,50],[50291,53],[40391,53],[50339,54],[40398,54],[50368,48],[40426,49],[50413,54],[40093,52],[50463,51],[40118,53],[50046,48],[40150,52],[50063,45],[40154,48],[50065,50],[40197,52],[50080,52],[40267,54],[50106,50],[40268,48],[50160,50],[40274,52],[50200,52],[40331,49],[50231,52],[40337,51],[50245,47],[40348,50],[50257,47],[40358,49],[50354,53],[40359,52],[50365,54],[40403,50],[50387,54],[40458,53],[50402,53]]];
+const SORT=[0,9,12,12],HOY=[4,4,4,5];
+const dagNr=k=>Math.round(Date.UTC(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100)/864e5),dagStr=k=>dagNr(k)%2?2:3; // motsatt av Rakfisk ut!
+const gjet=Gjetord({spill:'blandevatn',teller:TELLER_URL}),clock=gjet.klokke;
+// Nøkkelen følger selve brettet: farger, høyde og frø
+const oppg=(g=G)=>{if(g.mode==='day')return'd'+g.key;const l=LISTE[g.s],[f,,c]=l[g.i%l.length];return'k'+(c||SORT[g.s])+'-'+HOY[g.s]+'-'+f};
+const oppgNavn=()=>G.mode==='day'?'Dagens kjellar, '+dayTxt(G.key):STR[G.s]+' '+(G.i+1);
+function make(mode,s,i,key){
+  if(mode==='day'){s=dagStr(key);const l=DAG[s-2],[f,p]=l[Math.floor(dagNr(key)/2)%l.length];return{s,h:HOY[s],par:p,b:deal(f,SORT[s],HOY[s])}}
+  const l=LISTE[s],[f,p,c]=l[i%l.length];return{s,h:HOY[s],par:p,b:deal(f,c||SORT[s],HOY[s])};
+}
+
+// ---------- Tilstand ----------
+const $=i=>document.getElementById(i),KEY='blandevatn-1',svg=$('b');
+let A={s:0,at:[0,0,0,0],sound:true,bok:false,done:{},streak:0,last:0,cur:null,paa:{}},G,M,B,U=[],sett,sel=-1,V=[],raf=0; // V: hellinger som vises nå. Brettet B er alltid ferdig helt.
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const day=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
+const dayTxt=k=>k%100+'. '+MND[Math.floor(k/100)%100-1];
+let bag={};const pick=(n,l)=>{if(!bag[n]?.length)bag[n]=l.map((_,i)=>i).sort(()=>Math.random()-.5);return l[bag[n].pop()]};
+const say=t=>$('line').textContent=t;
+// Skjulte lag: på livsfarlig ser du bare det øverste til du kommer dit
+const vises=()=>{if(M.s===3)B.forEach((f,i)=>{for(let k=f.length-run(f);k<f.length;k++)sett.add(i*8+k)})};
+const skjult=(i,k)=>M.s===3&&k<lav[i]&&(!sett.has(i*8+k)||V.some(a=>a.m<a.n&&a.nytt.includes(i*8+k)));
+let lav=[]; // hvor mye av den opprinnelige flaska som aldri er rørt
+function spol(){ // spiller trekkene på nytt fra start
+  B=M.b;U=[];for(const[i,j]of G.log){U.push(B);B=pour(B,M.h,i,j)}
+  lavNy();  sett=new Set(G.sett);vises();
+}
+// En påbegynt kjeller (A.paa) ligger klar når spilleren kommer tilbake, med flasker og klokke som før
+const fortsett=ny=>{const g=A.paa[oppg(ny)];return g&&g.v===ny.v?Object.assign(g,{over:false}):ny};
+const forfra=()=>start(G.mode,{...G,log:[],n:0,sec:G.over?0:G.sec,hints:M.s>1&&!G.over?G.hints:0,tips:'',over:false});
+function start(mode,keep){
+  const key=day();G=keep||fortsett({v:1,mode,s:A.s,i:A.at[A.s],key,log:[],n:0,sec:0,hints:0,sett:[],over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);V=[];sel=-1;
+  M=make(G.mode,G.s,G.i,G.key);spol();
+  say(G.log.length?'Der er du att. Ingen har rydda medan du var borte.':G.mode==='day'?'Dagens kjellar, '+dayTxt(G.key)+'. Alle får den same.'+(M.s===3?' Du ser berre det øvste laget.':''):M.s===0&&G.i===0?'Onkel har blanda alt. Trykk på ei flaske, og så på den du vil helle i.':['Berre å sortere. Lik farge kan hellast på lik farge.','Heimlaga. Her har fleire hatt trakta.','Sterk. Det er lett å måle seg inn i eit hjørne.','Livsfarleg. Ingen veit kva som ligg under.'][M.s]);
+  ui();save();gjet.hent(oppg());if(won(B,M.h)&&!G.over){G.over=true;seier()}
+}
+function ui(){
+  $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');
+  $('tLev').textContent='Øving: '+STR[A.s]+' '+(A.at[A.s]+1);
+  $('str').hidden=G.mode==='day';$('str').innerHTML=STR.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===G.s}">${t}</button>`).join('');
+  $('tid').textContent=clock(G.sec=G.sec||0);$('n').textContent=G.n+' trekk';$('par').textContent=(G.mode==='day'?STR[M.s]+'. ':'')+'Bestemor: '+M.par+' trekk';
+  $('hint').textContent=M.s>1?`Bestemor (${Math.max(0,3-G.hints)})`:'Bestemor';$('hint').disabled=G.over||M.s>1&&G.hints>=3;
+  $('undo').disabled=G.over||!G.log.length;$('bok').setAttribute('aria-pressed',A.bok);$('bok').textContent=A.bok?'Gøym bokstavar':'Bokstavar';
+  $('snd').textContent=A.sound?'Lyd på':'Lyd av';$('snd').setAttribute('aria-pressed',A.sound);
+  draw();
+}
+
+// ---------- Lyd ----------
+let ac;
+function tone(f,g,t,type='sine',v=.13,at=0){if(!A.sound)return;try{ac??=new(window.AudioContext||window.webkitAudioContext);ac.resume();const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(g,n+t);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t)}catch{}}
+const klukk=(n,ms)=>{for(let i=0;i<n*3;i++)tone(300+i*30+Math.random()*80,520+i*40,.09,'sine',.1,ms/1000*(i/(n*3)))};
+
+// ---------- Tegning ----------
+const E=24,BW=46;let P=[],VW=360,VH=0,HB=0; // E = høyden på ett lag
+function plan(){
+  const n=B.length,bred=innerWidth>560,per=n<=5?n:n<=8?Math.ceil(n/2):n<=11?Math.ceil(n/2):bred?7:5,rows=Math.ceil(n/per);
+  HB=M.h*E+8;VW=360;const gap=Math.min(74,(VW-12)/per),k=per===7?.94:1,row=HB+62;P=[];
+  for(let i=0;i<n;i++){const r=Math.floor(i/per),m=r===rows-1?n-r*per:per;P.push({x:VW/2+(i%per-(m-1)/2)*Math.min(gap,(VW-8)/per),y:46+r*row+HB,r})}
+  VH=rows*row+14;svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);return{rows,row,k};
+}
+// Flaskeform med (0,0) midt i bunnen
+const form=()=>{const w=BW/2,h=HB;return`M${-w+7} 0H${w-7}Q${w} 0 ${w} -7V${-h+6}Q${w} ${-h-6} 11 ${-h-12}V${-h-24}H-11V${-h-12}Q${-w} ${-h-6} ${-w} ${-h+6}V-7Q${-w} 0 ${-w+7} 0Z`};
+function flaske(i,o){ // o: x,y,a (vinkel), lag [[farge,mengde,skjult]]
+  const p=P[i],a=o?.a||0,x=o?o.x:p.x,y=o?o.y:p.y-(i===sel||V.some(a=>a.i===i)?14:0),f=B[i],ferdig=full(f,M.h)&&!V.some(a=>a.i===i||a.j===i),lag=innhold(i);
+  const rad=a*Math.PI/180,cy=-HB/2,ext=HB*Math.abs(Math.cos(rad))+BW*Math.abs(Math.sin(rad)),e=ext/(M.h*E+8)*E;let y0=ext/2,s='';
+  // væsken holder seg vannrett: lagene tegnes motrotert inne i flaska
+  for(let k=0;k<lag.length;k++){const[c,m,q]=lag[k],h=m*e+(k?0:4*ext/HB),d=DRIKK[c];y0-=h;
+    s+=`<rect x="-90" y="${(cy+y0).toFixed(1)}" width="180" height="${(h+(k?.6:80)).toFixed(1)}" fill="${q?'#b9c2ba':d[0]}"/>`;
+    if(q)s+=`<text y="${(cy+y0+h/2+6).toFixed(1)}" class="t" fill="#1d2f2a">?</text>`;else if(A.bok&&m>.9&&!a)s+=`<text y="${(cy+y0+h/2+6-(k?0:2)).toFixed(1)}" class="t" fill="${d[4]}">${d[3]}</text>`}
+  // tegnes ovenfra og ned, så overlappen ikke dekker laget under
+  const deler=s.match(/<rect[^>]*>(?:<text[^>]*>[^<]*<\/text>)?/g)||[];
+  return`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)} 0 ${cy})">
+  <path d="${form()}" fill="#eef4ee"/>
+  <g clip-path="url(#fl)"><g transform="rotate(${(-a).toFixed(1)} 0 ${cy})">${deler.reverse().join('')}</g></g>
+  <path d="M${-BW/2+7} ${-HB+8}V-12" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>
+  <path class="glass" d="${form()}" fill="none" stroke="${i===sel?'#b3441f':'#2d5c4e'}" stroke-width="${i===sel?3.5:2.5}" stroke-linejoin="round"/>
+  ${ferdig?`<path d="M-8 ${-HB-33}H8V${-HB-22}H-8Z" fill="#c58a4b" stroke="#7a4a1e" stroke-width="1.5"/><rect x="${-BW/2+1.5}" y="${cy-9}" width="${BW-3}" height="21" fill="#f8f0d8"/><text y="${cy+5}" class="e" textLength="${Math.min(BW-7,DRIKK[f[0]][2].length*6)}" lengthAdjust="spacingAndGlyphs">${DRIKK[f[0]][2]}</text>`:''}</g>`;
+}
+// Det som skal synes i flaske x: ferdig helt brett, minus det som ennå ikke har rukket å renne over
+function innhold(x){
+  const l=B[x].map((c,k)=>[c,1,skjult(x,k)]);
+  for(let q=V.length-1;q>=0;q--){
+    const a=V[q];let z=a.n-a.m;if(z<=0)continue;
+    if(a.i===x)while(z>.001){const t=l[l.length-1],d=t&&t[1]<1&&t[0]===a.c?Math.min(z,1-t[1]):Math.min(1,z);if(t&&t[1]<1&&t[0]===a.c)t[1]+=d;else l.push([a.c,d,false]);z-=d}
+    else if(a.j===x)while(z>.001&&l.length){const t=l[l.length-1],d=Math.min(z,t[1]);t[1]-=d;z-=d;if(t[1]<.001)l.pop()}
+  }
+  return l;
+}
+function knapper(){
+  const h=svg.querySelector('#hits');
+  if(h.children.length!==B.length)h.innerHTML=B.map((_,i)=>`<g role="button" tabindex="0" data-i="${i}"><rect rx="8"/></g>`).join('');
+  B.forEach((f,i)=>{const g=h.children[i],q=g.firstChild,p=P[i],b=Math.min(72,VW/7*(P.length>11&&innerWidth>560?1:2));
+    for(const[k,v]of Object.entries({x:p.x-b/2,y:p.y-HB-40,width:b,height:HB+54}))q.setAttribute(k,v);
+    g.setAttribute('aria-pressed',i===sel);g.setAttribute('aria-label',`Flaske ${i+1}, ovanfrå: `+(full(f,M.h)?DRIKK[f[0]][1]+', ferdig':f.length?f.map((c,k)=>skjult(i,k)?'ukjend':DRIKK[c][1]).reverse().join(', '):'tom'))});
+}
+function draw(){
+  const{rows,row}=plan();let s=`<defs><clipPath id="fl"><path d="${form()}"/></clipPath><style>.t{font:700 15px Bitter,Georgia,serif;text-anchor:middle}.e{font:700 10px Bitter,Georgia,serif;text-anchor:middle;fill:#1d2f2a}</style></defs>`;
+  for(let r=0;r<rows;r++){const y=46+r*row+HB;s+=`<rect y="${y}" width="${VW}" height="9" fill="#b07a45"/><rect y="${y+9}" width="${VW}" height="5" fill="#7a4f28"/>`}
+  const luft=V.filter(a=>a.u>0);
+  B.forEach((_,i)=>{if(!luft.some(a=>a.i===i))s+=flaske(i)});
+  for(const a of luft){const p=P[a.i],q=P[a.j],munn=HB/2+24,rad=a.v*Math.PI/180,tx=q.x-Math.sin(rad)*munn,ty=q.y-HB-34+Math.cos(rad)*munn+HB/2;
+    if(a.m>0&&a.m<a.n){const top=innhold(a.j).reduce((t,l)=>t+l[1],0);s+=`<path d="M${q.x.toFixed(1)} ${(q.y-HB-32).toFixed(1)}V${(q.y-6-top*E).toFixed(1)}" stroke="${DRIKK[a.c][0]}" stroke-width="5" stroke-linecap="round"/>`}
+    s+=flaske(a.i,{x:p.x+(tx-p.x)*a.u,y:p.y-14*(1-a.u)+(ty-p.y)*a.u,a:a.v*a.u})}
+  if(!svg.querySelector('#hits'))svg.innerHTML='<g id="art" aria-hidden="true" pointer-events="none"></g><g id="hits"></g>';
+  svg.firstChild.innerHTML=s;knapper();
+}
+const D1=230,D3=210,ez=e=>e<.5?2*e*e:1-2*(1-e)*(1-e);
+function hell(i,j){
+  const n=room(B,M.h,i,j),c=B[i][B[i].length-1],nuh=performance.now(),d2=n*110+130;
+  G.log.push([i,j]);G.n++;U.push(B);B=pour(B,M.h,i,j);lav[i]=Math.min(lav[i],B[i].length);sel=-1;
+  const foer=new Set(sett);vises();G.sett=[...sett];
+  const a={i,j,c,n,m:0,u:0,d2,t0:nuh,v:0,nytt:[...sett].filter(k=>!foer.has(k)),nr:G.n};
+  // Flere flasker kan helle samtidig. En flaske som er opptatt, venter til den er klar.
+  let side=P[j].x>=P[i].x&&P[j].x<VW-70||P[j].x<70?-1:1;const opptatt=V.filter(b=>b.j===j&&b.v===(side<0?78:-78));
+  if(opptatt.length&&P[j].x>=70&&P[j].x<VW-70&&!V.some(b=>b.j===j&&b.v===(side<0?-78:78)))side=-side;
+  a.v=side<0?78:-78;
+  for(const b of V){const helt=b.t0+D1+b.d2,slutt=helt+D3;
+    if(b.i===i)a.t0=Math.max(a.t0,slutt);
+    if(b.j===i)a.t0=Math.max(a.t0,helt);
+    if(b.i===j)a.t0=Math.max(a.t0,slutt-D1);
+    if(b.j===j&&b.v===a.v)a.t0=Math.max(a.t0,slutt-D1)}
+  const ferdig=()=>{
+    if(won(B,M.h)&&!V.length){G.over=true;ui();save();const g=G;setTimeout(()=>{if(G===g&&g.over)seier()},450);return}
+    if(full(B[j],M.h)&&!V.some(b=>b.j===j)){say(pick('f',FERDIG));tone(520,780,.2);tone(780,1040,.25,'sine',.12,.12)}else if(a.nr%3===1)say(pick('h',HELL));
+    if(!won(B,M.h)&&!B.some((_,x)=>B.some((_,y)=>room(B,M.h,x,y)&&!full(B[x],M.h))))say('No står det stille. Angre litt, eller start på nytt.');
+    ui()};
+  save();if(calm){klukk(n,80);return ferdig()}
+  a.ferdig=ferdig;V.push(a);ui();cancelAnimationFrame(raf);raf=requestAnimationFrame(steg);
+}
+function steg(){
+  const t=performance.now(),slutt=[];
+  for(const a of V){const e=t-a.t0;if(e<0)continue;if(!a.lyd){a.lyd=1;klukk(a.n,300+a.n*110)}
+    a.u=Math.max(.001,e<D1?ez(e/D1):e<D1+a.d2?1:1-ez(Math.min(1,(e-D1-a.d2)/D3)));a.m=Math.min(1,Math.max(0,(e-D1)/a.d2))*a.n;
+    if(e>=D1+a.d2+D3)slutt.push(a)}
+  V=V.filter(a=>!slutt.includes(a));draw();for(const a of slutt)a.ferdig();
+  if(V.length){cancelAnimationFrame(raf);raf=requestAnimationFrame(steg)}
+}
+function trykk(i){
+  if(G.over||won(B,M.h))return;const f=B[i];
+  if(sel<0){if(!f.length)return say('Ho er tom. Ho er ofte det når onkel har vore her.');if(full(f,M.h))return say('Ho er ferdig. Ikkje rør ho. Særleg ikkje du, onkel.');sel=i;tone(420,560,.07);return draw()}
+  if(sel===i){sel=-1;return draw()}
+  if(room(B,M.h,sel,i))return hell(sel,i);
+  say(f.length>=M.h?'Ho er full. Som onkel på sankthans.':'Feil sort. Det er slik frostvæske hamnar i saft.');tone(170,90,.16,'triangle');
+  sel=f.length&&!full(f,M.h)?i:-1;draw();
+}
+function angre(){if(!U.length||G.over||won(B,M.h))return;V=[];B=U.pop();G.log.pop();lavNy();sel=-1;vises();say('Angra. Bestemor lèt som ho ikkje såg det.');ui();save()}
+function lavNy(){let b=M.b;lav=b.map(f=>f.length);for(const[i,j]of G.log){b=pour(b,M.h,i,j);lav[i]=Math.min(lav[i],b[i].length)}}
+function tips(){
+  if(G.over||won(B,M.h))return;if(M.s>1&&G.hints>=3)return;const r=solve(B,M.h,40000);
+  if(!r.path){let k=0,b=null;for(let i=U.length-1;i>=0&&k<60;i--){k++;const z=solve(U[i],M.h,8000);if(z.path){b=k;break}}say(r.out?'Dette må eg tenkje på. Angre litt så lenge.':b?`Herfrå går det ikkje. Angre ${b===1?'éin gong':b+' gonger'}, så er du på rett veg.`:'Herfrå går det ikkje. Start på nytt, du.');if(r.out)return}
+  else{const[i,j]=r.path[0];sel=i;say(`Hell ${B[i].length?DRIKK[B[i][B[i].length-1]][1].toLowerCase():''} frå flaske ${i+1} ${B[j].length?'over i':'til den tomme,'} flaske ${j+1}, seier bestemor.`)}
+  if(G.tips!==G.log.length+'/'+G.n){G.hints++;G.sec+=30}G.tips=G.log.length+'/'+G.n;ui();save(); // samme råd to ganger koster bare én gang
+}
+const bookHTML=(b,h)=>`<div class="book"><img src="img/${b.id}.jpg" alt="Omslaget til ${esc(b.t)}"><div><h3>${esc(h||b.t)}</h3><p>${h?`<b>${esc(b.t)}.</b> `:''}${esc(b.s)}</p><div class="links"><a href="https://valdresbok.no/" target="_blank" rel="noopener">Valdresbok.no</a><a href="${b.ark}" target="_blank" rel="noopener">Ark</a><a href="${b.norli}" target="_blank" rel="noopener">Norli</a></div></div></div>`;
+let act,shareTxt='';
+function seier(){
+  delete A.paa[oppg()];
+  const teller=G.mode==='day'&&(A.done[G.key]||G.key!==day())?0:Math.max(1,G.sec),dag=G.mode==='day',d=G.n-M.par,dom=d<0?'Du slo bestemor. Det blir stille på søndag.':d===0?'Akkurat som bestemor. Ho kallar det flaks.':d<8?'Bestemor var raskare, men ho har hatt kjellaren sidan 1961.':'Bestemor rakk å koke kaffi imens.';
+  if(dag&&!A.done[G.key]){A.done[G.key]=G.n;A.streak=dagNr(G.key)-dagNr(A.last||20000101)===1?A.streak+1:1;A.last=G.key}
+  if(!dag&&A.s===G.s&&A.at[G.s]===G.i){A.at[G.s]=(G.i+1)%LISTE[G.s].length;if(G.s<1&&A.at[G.s]===0)A.s=1}
+  save();[0,.12,.24,.4].forEach((t,i)=>tone([523,659,784,1047][i],[523,659,784,1047][i]*1.01,.3,'sine',.13,t));
+  $('dT').textContent=d<0?'Ny rekord i kjellaren!':'Kjellaren er sortert!';
+  $('dP').textContent=`${clock(G.sec)} og ${G.n} trekk. Rekorden til bestemor er ${M.par}. ${dom}${G.hints?` Ho hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''}${dag?' Ny kjellar i morgon.':''}`;
+  $('dMain').textContent=dag?'Øv i kjellaren':'Neste kjellar';act=()=>{$('dlg').close();start('lev')};
+  shareTxt=`Blandevatn, ${dag?'dagens kjellar '+dayTxt(G.key):STR[M.s]+' '+(G.i+1)}\n⏱ ${clock(G.sec)}\n🍾 ${G.n} trekk (bestemor: ${M.par})${G.hints?'\n👵 × '+G.hints:''}${SHARE_URL?'\n'+SHARE_URL:''}`;$('dShare').textContent='Kopier resultatet';
+  const b=BOOKS[(dag?G.key:G.i)%3];$('dBook').innerHTML=bookHTML(b,b.win);$('gj').innerHTML='';gjet.resultat($('gj'),oppg(),teller,dag?'dagens kjellar':oppgNavn());$('dlg').showModal();$('dlg').scrollTop=0;
+}
+
+// ---------- Knapper ----------
+svg.addEventListener('click',e=>{const g=e.target.closest('g[data-i]');if(g)trykk(+g.dataset.i)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('g[data-i]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();trykk(+g.dataset.i)}});
+$('undo').onclick=angre;$('hint').onclick=tips;
+$('again').onclick=()=>{
+  if(!G.over&&won(B,M.h))return; // siste flaske helles, og seieren må få komme først
+  if(G.over)forfra();else if(G.n)Sikker('Onkel blandar alt på nytt, og klokka går vidare.',forfra);else say('Flaskene er urørte. Det er berre å byrje.');
+};
+$('bok').onclick=()=>{A.bok=!A.bok;save();ui()};$('snd').onclick=()=>{A.sound=!A.sound;save();ui()};
+$('tDay').onclick=()=>{if(G.mode!=='day'||G.key!==day())start('day')};$('tLev').onclick=()=>{if(G.mode!=='lev')start('lev')};
+$('str').onclick=e=>{const b=e.target.closest('button');if(b){A.s=+b.dataset.i;start('lev')}};
+$('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+'. Kvart råd frå bestemor kostar 30 sekund.');
+if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://claude.ai/artifact/TqDAsRLuXTzwmsVrieYexL';$('hjem').target='_blank'}
+setInterval(()=>{if(!G.over&&!won(B,M.h)&&!document.hidden&&!document.querySelector('dialog[open]')){G.sec++;$('tid').textContent=clock(G.sec);if(G.sec%5===0)save()}},1000);
+$('dMain').onclick=()=>act();$('dClose').onclick=()=>$('dlg').close();
+$('dShare').onclick=async()=>{try{await navigator.clipboard.writeText(shareTxt);$('dShare').textContent='Kopiert'}catch{$('dShare').textContent='Fekk ikkje kopiert'}};
+addEventListener('resize',draw);
+$('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
+const c=A.cur;c&&c.v===1&&!c.over&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
+window.__b={trykk,solve,make,LISTE,DAG,won,get B(){return B},get M(){return M},get G(){return G},get busy(){return V.length>0},get V(){return V}};
+}
+</script>
+</body>
+</html>
