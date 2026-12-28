@@ -183,16 +183,19 @@ function spol(){ // spiller trekkene på nytt fra start
 }
 // En påbegynt kjeller (A.paa) ligger klar når spilleren kommer tilbake, med flasker og klokke som før
 const fortsett=ny=>{const g=A.paa[oppg(ny)];return g&&g.v===ny.v?Object.assign(g,{over:false,i:ny.i}):ny};
-const forfra=()=>start(G.mode,{...G,log:[],n:0,sec:G.over?0:G.sec,hints:M.s>1&&!G.over?G.hints:0,tips:'',over:false});
-function start(mode,keep){
-  const key=day();G=keep||fortsett({v:1,mode,s:A.s,i:A.at[A.s],key,log:[],n:0,sec:0,hints:0,sett:[],over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);V=[];sel=-1;
+const forfra=()=>start(G.mode,{...G,log:[],n:0,sec:G.over?0:G.sec,hints:M.s>1&&!G.over?G.hints:0,tips:'',over:false},true);
+// Startkortet med Gjetordslista. Her blar spilleren mellom øvingskjellerne, tar dem på nytt eller går videre der han slapp
+const kort=()=>gjet.start($('brett'),oppg(),G.mode==='day'?'Dagens kjellar':oppgNavn(),{ny:!G.sec&&!G.n&&!G.log.length,sek:G.sec,tel:!(G.mode==='day'&&A.done[G.key]),...(G.mode==='lev'&&{i:G.i,n:LISTE[G.s].length,til(i){A.at[G.s]=i;start('lev')}})});
+// rett: et nytt forsøk mens klokka går, så startkortet hoppes over
+function start(mode,keep,rett){
+  const key=day();G=keep||fortsett({v:1,mode,s:A.s,i:A.at[A.s],key,log:[],n:0,sec:0,hints:0,sett:[],over:false});A.cur=G;if(G.mode==='lev'){A.s=G.s;A.at[G.s]=G.i}huskOppgave(A.paa,oppg(),G,key);V=[];sel=-1;
   M=make(G.mode,G.s,G.i,G.key);spol();
   say(G.log.length?'Der er du att. Ingen har rydda medan du var borte.':G.mode==='day'?'Dagens kjellar, '+dayTxt(G.key)+'. Alle får den same.'+(M.s===3?' Du ser berre det øvste laget.':''):M.s===0&&G.i===0?'Onkel har blanda alt. Trykk på ei flaske, og så på den du vil helle i.':['Berre å sortere. Lik farge kan hellast på lik farge.','Heimlaga. Her har fleire hatt trakta.','Sterk. Det er lett å måle seg inn i eit hjørne.','Livsfarleg. Ingen veit kva som ligg under.'][M.s],!G.log.length&&G.mode!=='day'&&M.s===0&&G.i===0);
-  ui();save();gjet.start($('brett'),oppg(),G.mode==='day'?'Dagens kjellar':oppgNavn(),!G.over&&!G.sec&&!G.n&&!G.log.length,!(G.mode==='day'&&A.done[G.key]));if(won(B,M.h)&&!G.over){G.over=true;seier()}
+  ui();save();if(won(B,M.h)){gjet.lukk();if(!G.over){G.over=true;seier()}}else if(rett&&G.sec)gjet.lukk();else kort();
 }
 function ui(){
   $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');
-  $('tLev').textContent='Øving: '+STR[A.s]+' '+(A.at[A.s]+1);
+  $('tLev').innerHTML='<span>Øving: </span>'+STR[A.s]+' '+(A.at[A.s]+1);
   $('str').hidden=G.mode==='day';$('str').innerHTML=STR.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===G.s}">${t}</button>`).join('');
   $('tid').textContent=clock(G.sec=G.sec||0);$('n').textContent=G.n+' trekk';$('par').textContent=(G.mode==='day'?STR[M.s]+'. ':'')+'Bestemor: '+M.par+' trekk';
   $('hint').textContent=M.s>1?`Bestemor (${Math.max(0,3-G.hints)})`:'Bestemor';$('hint').disabled=G.over||M.s>1&&G.hints>=3;
@@ -332,7 +335,7 @@ $('again').onclick=()=>{
   if(G.over)forfra();else if(G.n)Sikker('Onkel blandar alt på nytt, og klokka går vidare.',forfra);else say('Flaskene er urørte. Det er berre å byrje.');
 };
 $('bok').onclick=()=>{A.bok=!A.bok;save();ui()};$('snd').onclick=()=>{A.sound=!A.sound;save();ui()};
-$('tDay').onclick=()=>{if(G.mode!=='day'||G.key!==day())start('day')};$('tLev').onclick=()=>{if(G.mode!=='lev')start('lev')};
+$('tDay').onclick=()=>{if(G.mode!=='day'||G.key!==day())start('day')};$('tLev').onclick=()=>{if(G.mode!=='lev'||G.over)start('lev');else if(!won(B,M.h))kort()};
 $('str').onclick=e=>{const b=e.target.closest('button');if(b){A.s=+b.dataset.i;start('lev')}};
 $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+'. Kvart råd frå bestemor kostar 30 sekund.');
 if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://claude.ai/artifact/TqDAsRLuXTzwmsVrieYexL';$('hjem').target='_blank'}

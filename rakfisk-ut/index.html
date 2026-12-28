@@ -216,7 +216,7 @@ const navn=l=>STR[rung(l)]+' '+(l-LV[rung(l)]+1),liv=()=>G.mode==='day'?dagLiv(G
 
 // ---------- Tilstand ----------
 const $=i=>document.getElementById(i),KEY='rakfisk-ut-1';
-let A={level:1,at:[],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,B,gone,anim=new Map,shake=new Map,hintF=-1,hintT=0,sel=-1,sikt=-1,raf=0,klar=false; // klar: siden er lastet, og videre valg er spillerens
+let A={level:1,at:[],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,B,gone,anim=new Map,shake=new Map,hintF=-1,hintT=0,sel=-1,sikt=-1,raf=0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,NAER=matchMedia('(pointer:coarse)').matches?'Med to fingrar ser du nærare.':'Trykk på pluss for å sjå nærare.';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -228,18 +228,21 @@ const say=t=>$('line').textContent=t;
 // Etter tre krasj er all fisken på plass igjen, men klokka går videre.
 const forfra=g=>({...g,gone:[],miss:0,log:'',sec:g.over&&g.miss<3?0:g.sec,tries:g.tries+1,hints:0,over:false});
 const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v||g.over&&g.miss<3?ny:g.over?forfra(g):g};
-function start(mode,keep){
+// Startkortet med Gjetordslista. Her blar spilleren mellom øvingstønnene i samme styrke, tar dem på nytt eller går videre der han slapp
+const kort=()=>{const r=rung(G.level),n=LV[r+1]?LV[r+1]-LV[r]:GAL.length;gjet.start($('wrap'),oppg(),G.mode==='day'?'Dagens tønne':navn(G.level),{ny:!G.sec&&!G.gone.length&&!G.miss,sek:G.sec,...(G.mode==='lev'&&{i:(G.level-LV[r])%n,n,til(i){A.level=LV[r]+i;start('lev')}}),
+  ...(B.strek&&{byrja:()=>scrollTo(0,cv.getBoundingClientRect().top+scrollY-50)})})}; // store brett trenger hele skjermen
+// rett: et nytt forsøk mens klokka går, så startkortet hoppes over
+function start(mode,keep,rett){
   const key=day();
   G=keep||fortsett({v:8,mode,level:A.level,key,gone:[],miss:0,log:'',sec:0,tries:1,hints:0,over:false});
-  A.cur=G;if(!G.over)huskOppgave(A.paa,oppg(),G,key);B=make(G.mode,G.level,G.key);gone=new Set(G.gone);anim.clear();shake.clear();hintF=sel=press=-1;slepp();nyttSyn();
+  A.cur=G;if(G.mode==='lev')A.level=G.level;if(!G.over)huskOppgave(A.paa,oppg(),G,key);B=make(G.mode,G.level,G.key);gone=new Set(G.gone);anim.clear();shake.clear();hintF=sel=press=-1;slepp();nyttSyn();
   say(G.over?LAST:G.gone.length||G.miss?'Tønna står slik du gjekk frå ho. Det gjer lukta òg.':G.mode==='day'?'Dagens tønne, '+dayTxt(G.key)+'. Alle får den same.':G.level===1?'Trykk på ein fisk som har fri veg ut. Hovudet viser retninga.':['Mild tønne. Ho kan serverast til byfolk.','Mogen tønne. Hald på ein fisk, så ser du vegen ut.','Sterk butt. Hald på ein fisk, så ser du vegen ut.','Livsfarleg butt. '+NAER,'Galskap. Dra for å snu kassa. Lukta er på alle seks sidene.'][rung(G.level)]);
-  layout();ui();save();gjet.start($('wrap'),oppg(),G.mode==='day'?'Dagens tønne':navn(G.level),!G.over&&!G.sec&&!G.gone.length&&!G.miss);
-  if(klar&&B.strek)setTimeout(()=>scrollTo({top:cv.getBoundingClientRect().top+scrollY-50,behavior:calm?'auto':'smooth'})); // store brett trenger hele skjermen
+  layout();ui();save();if(G.over||rett&&G.sec)gjet.lukk();else kort();
 }
-const retry=()=>start(G.mode,forfra(G));
+const retry=()=>start(G.mode,forfra(G),true);
 function ui(){
   $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');
-  $('tLev').textContent='Øving: '+navn(A.level);$('hint').textContent=liv()?'Bestemor ('+Math.max(0,3-G.hints)+')':B.strek?'Bestemor':'Spør bestemor';$('hint').disabled=liv()&&G.hints>=3;$('game').classList.toggle('tall',!!B.strek);$('inn').hidden=$('ut').hidden=!B.strek;$('ut').disabled=syn.z<=1;$('inn').disabled=syn.z>=4;cntUi();
+  $('tLev').innerHTML='<span>Øving: </span>'+navn(A.level);$('hint').textContent=liv()?'Bestemor ('+Math.max(0,3-G.hints)+')':B.strek?'Bestemor':'Spør bestemor';$('hint').disabled=liv()&&G.hints>=3;$('game').classList.toggle('tall',!!B.strek);$('inn').hidden=$('ut').hidden=!B.strek;$('ut').disabled=syn.z<=1;$('inn').disabled=syn.z>=4;cntUi();
   $('str').hidden=G.mode==='day';$('str').innerHTML=STR.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===rung(G.level)}">${t}</button>`).join('');
   $('pins').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 17 32" class="${i<3-G.miss?'':'off'}"><path d="M2 2h5v11l-2 3 2 3v11H4L1 17z" fill="#f0c27a"/><path d="M15 2h-5v11l2 3-2 3v11h3l3-13z" fill="#d79a4c"/><path d="M3 14h11v4H3z" fill="#5d5a57"/></svg>`).join('');
   $('pins').setAttribute('aria-label',3-G.miss+' av 3 forsøk att');
@@ -431,27 +434,39 @@ function strekTeikn(){
   if(hintF>=0&&t>hintT&&vend<0)hintF=-1;if(hintF>=0)live=true;
   cancelAnimationFrame(raf);if(live||anim.size)raf=requestAnimationFrame(draw);
 }
-function naerStrek(e){ // fisken nærmest fingeren. Er to omtrent like nær, får spilleren den som har fri vei
-  const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,M=B.F.map((_,s)=>synleg(s)&&mat(s)),l=[],maks=Math.max(16,S*syn.z*1.1);
-  B.fish.forEach((f,i)=>{if(gone.has(i))return;let d=1e9;for(const[x,y,s]of f.body){const m=M[s];if(m)d=Math.min(d,Math.hypot(m[0]*(x+.5)+m[2]*(y+.5)+m[4]-X,m[1]*(x+.5)+m[3]*(y+.5)+m[5]-Y))}if(d<maks)l.push([d,i])});
-  l.sort((a,b)=>a[0]-b[0]);return l.length?(l.find(([d,i])=>d<l[0][0]+6&&ahead(B,i,gone)[1]<0)||l[0])[1]:-1;
+// Avstanden i punkter på skjermen fra (X,Y) til kroppen til fisk f, fra halen til snuten. M gjør ruter på hver side om til punkter
+function fraKropp(f,X,Y,M){
+  const b=f.body,n=b.length-1;let d=1e9;
+  b.forEach(([x,y,s=0],j)=>{const m=M[s];if(!m)return;const px=m[0]*(x+.5)+m[2]*(y+.5)+m[4]-X,py=m[1]*(x+.5)+m[3]*(y+.5)+m[5]-Y;
+    for(const[u,v]of[!j?[0,0]:f.inn?DIR[f.inn[j]]:[b[j-1][0]-x,b[j-1][1]-y],j===n?DIR[f.d]:f.ut?DIR[f.ut[j]]:[b[j+1][0]-x,b[j+1][1]-y]]){ // halve ruta mot naboen på hver side
+      const a=(m[0]*u+m[2]*v)/2,c=(m[1]*u+m[3]*v)/2,k=a*a+c*c?Math.max(0,Math.min(1,-(px*a+py*c)/(a*a+c*c))):0;d=Math.min(d,Math.hypot(px+k*a,py+k*c))}});
+  return d;
+}
+// Fisken spilleren trykker på. En tommel dekker flere fisker på en liten skjerm. Ligger en med fri vei under den, er det den spilleren får.
+// Uten tilgi: fisken nærmest fingeren, også når den er sperret. Mus treffer nøyaktig og trenger lite hjelp
+const TOMMEL=32;
+function naer(e,tilgi=true){
+  const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,M=B.strek?B.F.map((_,s)=>synleg(s)&&mat(s)):[[S,0,0,S,...O]],maks=B.strek?Math.max(16,S*syn.z*1.1):S*(B.box?1:.75);
+  const l=B.fish.map((f,i)=>[gone.has(i)?1e9:fraKropp(f,X,Y,M),i]).sort((a,b)=>a[0]-b[0]),naerast=l[0][0]<maks?l[0]:[0,-1];
+  const rom=e.pointerType==='touch'?TOMMEL:naerast[1]<0?0:naerast[0]+6;
+  return((tilgi&&l.find(([d,i])=>d<rom&&ahead(B,i,gone)[1]<0))||naerast)[1];
 }
 // Én finger flytter eller snur, to fingre zoomer, og et kort trykk sender ut fisken
-const fing=new Map;let drag=null,klyp=0,holdT=0,nedT=0,nettSikta=false; // nedT: når fingeren traff. Er mobilen treg, er det dette som avgjør om trykket var kort
-// Holder spilleren på en fisk, vises veien ut i stedet. Fisken blir liggende når fingeren løftes
-function hald(){slepp();if(press>=0)holdT=setTimeout(()=>{if(press<0||G.over||gone.has(press))return;sikt=press;press=-1;if(navigator.vibrate)navigator.vibrate(12);if(B.kube&&!synleg(B.fish[sikt].body.at(-1)[2]))vis(sikt);draw()},320)}
+const fing=new Map;let drag=null,klyp=0,holdT=0,nedT=0,nettSikta=false,valt=-1; // nedT: når fingeren traff. Er mobilen treg, er det dette som avgjør om trykket var kort. valt: fisken et kort trykk sender ut
+// Holder spilleren på en fisk, vises veien ut for den som ligger nærmest fingeren i stedet. Fisken blir liggende når fingeren løftes
+function ned(e){slepp();valt=press=G.over?-1:naer(e);if(press<0)return;const i=naer(e,false);holdT=setTimeout(()=>{const k=i<0||gone.has(i)?press:i;if(press<0||G.over||gone.has(k))return;sikt=k;press=-1;if(navigator.vibrate)navigator.vibrate(12);if(B.kube&&!synleg(B.fish[sikt].body.at(-1)[2]))vis(sikt);draw()},320)}
 function slepp(e){clearTimeout(holdT);const s=sikt>=0;sikt=-1;return s&&!(e&&e.timeStamp-nedT<300)}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
   nedT=e.timeStamp;if(!B.strek||e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch{}
   fing.set(e.pointerId,[e.clientX,e.clientY]);snurr=false;fart=[0,0];say('');
-  if(fing.size===1){drag={x:e.clientX,y:e.clientY,flytt:false,t:performance.now()};press=G.over?-1:naerStrek(e);hald()}else{clearTimeout(holdT);press=-1;drag.flytt=true;const[a,b]=[...fing.values()];klyp=Math.hypot(a[0]-b[0],a[1]-b[1])}
+  if(fing.size===1){drag={x:e.clientX,y:e.clientY,flytt:false,t:performance.now()};ned(e)}else{clearTimeout(holdT);press=valt=-1;drag.flytt=true;const[a,b]=[...fing.values()];klyp=Math.hypot(a[0]-b[0],a[1]-b[1])}
   draw();
 });
 cv.addEventListener('pointermove',e=>{
   const f=fing.get(e.pointerId);if(!f||!B.strek)return;const dx=e.clientX-f[0],dy=e.clientY-f[1];
   if(fing.size===1&&!drag.flytt&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;
-  if(!drag.flytt){drag.flytt=true;press=-1;clearTimeout(holdT)}fing.set(e.pointerId,[e.clientX,e.clientY]);
+  if(!drag.flytt){drag.flytt=true;press=valt=-1;clearTimeout(holdT)}fing.set(e.pointerId,[e.clientX,e.clientY]);
   if(fing.size===1){
     if(B.kube){const r=S*syn.z*Math.hypot(...B.kube)*.36,t=performance.now(),dt=Math.max(1,(t-drag.t)/16);drag.t=t;drei(dx/r,dy/r);fart=[fart[0]*.4+dx/r/dt*.6,fart[1]*.4+dy/r/dt*.6]}else{syn.x-=dx/syn.z;syn.y-=dy/syn.z}
     zoom(1);
@@ -459,9 +474,9 @@ cv.addEventListener('pointermove',e=>{
 });
 cv.addEventListener('pointerup',e=>{
   if(!fing.delete(e.pointerId)||!B.strek)return;
-  if(fing.size)return;if(performance.now()-drag.t>90)fart=[0,0];const i=press>=0?press:sikt,sikta=slepp(e);press=-1;sel=-1;if(!sikta&&!drag.flytt&&i>=0)tap(i);else draw();
+  if(fing.size)return;if(performance.now()-drag.t>90)fart=[0,0];const i=valt,sikta=slepp(e);press=valt=sel=-1;if(!sikta&&!drag.flytt&&i>=0)tap(i);else draw();
 });
-cv.addEventListener('pointercancel',e=>{fing.delete(e.pointerId);press=-1;slepp();if(B.strek)draw()});
+cv.addEventListener('pointercancel',e=>{fing.delete(e.pointerId);press=valt=-1;slepp();if(B.strek)draw()});
 cv.addEventListener('wheel',e=>{if(B.strek&&(e.ctrlKey||e.metaKey)){e.preventDefault();const r=cv.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top)}},{passive:false});
 
 // ---------- Teller: hvor mange har prøvd og klart dagens tønne ----------
@@ -546,10 +561,8 @@ function win(){
 }
 function lose(){show('Bygda er evakuert',`Tre krasj, og lukta har nådd kommunegrensa. Det var ${B.fish.length-gone.size} fisk att.`,G.log,'Prøv same tønna att',retry,'')}
 
-const near=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-O[0])/S-.5,y=(e.clientY-r.top-O[1])/S-.5;
-  let bi=-1,bd=B.box?1:.75;B.fish.forEach((f,i)=>{if(!gone.has(i))for(const[a,b]of f.body){const d=Math.hypot(a-x,b-y);if(d<bd){bd=d;bi=i}}});return bi};
-cv.addEventListener('click',e=>{if(B.strek||nettSikta)return;sel=press=-1;const i=near(e);if(i>=0)tap(i);else draw()});
-cv.addEventListener('pointerdown',e=>{nettSikta=false;if(!B.strek&&!G.over){press=near(e);hald();draw()}}); // viser hvilken fisk fingeren treffer
+cv.addEventListener('click',e=>{if(B.strek||nettSikta)return;const i=valt>=0?valt:naer(e);valt=sel=press=-1;if(i>=0)tap(i);else draw()});
+cv.addEventListener('pointerdown',e=>{nettSikta=false;if(!B.strek&&!G.over){ned(e);draw()}}); // viser hvilken fisk trykket gjelder
 cv.addEventListener('pointerup',e=>{if(!B.strek&&(nettSikta=slepp(e))){press=-1;draw()}});
 for(const n of['pointercancel','pointerleave'])cv.addEventListener(n,()=>{if(!B.strek&&(slepp()||press>=0)){press=-1;draw()}});
 cv.addEventListener('keydown',e=>{const l=B.fish.map((_,i)=>i).filter(i=>!gone.has(i));if(!l.length)return;
@@ -562,7 +575,7 @@ $('again').onclick=()=>{
   if(G.over)retry();else if(gone.size||G.miss)Sikker('All fisken må tilbake i tønna, og klokka går vidare.',retry);else say('Tønna er urørt. Det er berre å byrje.');
 };
 $('tDay').onclick=()=>{const k=day();if(A.done[k]){start('day',{mode:'day',level:A.level,key:k,gone:make('day',0,k).fish.map((_,i)=>i),miss:A.done[k].miss,log:A.done[k].log,sec:A.done[k].sec,tries:1,hints:0,over:true});teller=0;dayResult(A.done[k],k)}else if(G.mode!=='day'||G.key!==k)start('day')};
-$('tLev').onclick=()=>{if(G.mode==='day'||G.over)start('lev')};
+$('tLev').onclick=()=>{if(G.mode==='day'||G.over)start('lev');else kort()};
 $('str').onclick=e=>{const i=e.target.dataset.i;if(i===undefined||+i===rung(G.level)&&!G.over)return;A.level=Math.max(LV[i],Math.min((A.at[i]||0)+1,(LV[+i+1]||1e9)-1));start('lev');$('str').children[i].focus({preventScroll:true})};
 $('snd').onclick=()=>{A.sound=!A.sound;ui();save();tone(400,600,.12)};
 $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+'. Kvart råd frå bestemor kostar 30 sekund.');
@@ -583,12 +596,12 @@ function boot(d){
     const l=A.level||1;A.level=l>=11?Math.min(28,l-2):l>=7?7:l;A.at=[];A.done={};A.cur=null}}}catch{}
   A.v=6;
   const c=A.cur;
-  if(c&&!c.over&&c.v===8&&(c.mode==='lev'||c.key===day()))start(c.mode,c);else if(A.level>1&&!A.done[day()])start('day');else start('lev');klar=true;
+  if(c&&!c.over&&c.v===8&&(c.mode==='lev'||c.key===day()))start(c.mode,c);else if(A.level>1&&!A.done[day()])start('day');else start('lev');
   const ro=new ResizeObserver(()=>{if(cv.clientWidth!==W)layout()});ro.observe(cv);cntInit();
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({A}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__t={make,ahead,waves,tap,mat,drei,zoom,synleg,get syn(){return syn},get fart(){return fart},get G(){return G},get B(){return B},get gone(){return gone},get sikt(){return sikt},get geo(){return{S,O}}};
+window.__t={make,ahead,waves,tap,naer,mat,drei,zoom,synleg,get syn(){return syn},get fart(){return fart},get G(){return G},get B(){return B},get gone(){return gone},get sikt(){return sikt},get geo(){return{S,O}}};
 }
 </script>
 </body>

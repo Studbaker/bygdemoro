@@ -33,12 +33,12 @@ window.Spel=function(o){
 </main>
 <section id="books"><div><h2>Bøker frå same bygda</h2><p style="margin-top:8px;max-width:60ch">Spelet er gratis. Det blir betalt av folk som kjøper bygdehumor-romanane til Erik Eggum. ${o.bokTekst}</p><div class="shelf">${BOOKS.map(b=>bookHTML(b)).join('')}</div></div></section>
 <footer>Laga i Valdres av Erik Eggum. ${o.fot} <a href="https://valdresbok.no/" target="_blank" rel="noopener">valdresbok.no</a></footer>
-<dialog id="dlg" aria-labelledby="dT"><h2 id="dT"></h2><p id="dP"></p><div id="dBilde"></div><div id="gj"></div>
+<dialog id="dlg" aria-labelledby="dT"><div id="dBilde"></div><h2 id="dT"></h2><p id="dP"></p><div id="gj"></div>
   <div class="acts"><button id="dMain" class="main"></button><button id="dShare"></button><button id="dClose">${o.attendeKnapp}</button></div><div id="dBook"></div></dialog>`;
   const st=document.createElement('style');st.textContent='#reglar{margin:14px 16px 0;font-size:15px;line-height:1.45}';document.head.append(st);
 
   // ---------- Tilstand ----------
-  let A={s:0,at:[0,0,0,0],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,fast=false,ac,klar=false;
+  let A={s:0,at:[0,0,0,0],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,fast=false,ac;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}};
   const day=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
@@ -59,19 +59,19 @@ window.Spel=function(o){
   // Påbegynte oppgaver (A.paa) ligger klare når spilleren kommer tilbake. Er oppgaven tapt, begynner den på nytt, men klokka går videre.
   const forfra=g=>({...g,st:null,n:0,sec:g.vunne?0:g.sec,hints:g.vunne?0:g.hints,tips:'',over:false,vunne:false,slutt:false});
   const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v?ny:{...(g.over?forfra(g):g),i:ny.i}}; // brettet kan ha fått et annet nummer i lista
-  const igjen=()=>start(G.mode,forfra(G));
-  function start(mode,keep){
-    const key=day();G=keep||fortsett({v:o.v,mode,s:A.s,i:A.at[A.s],key,st:null,n:0,sec:0,hints:0,over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);
+  const igjen=()=>start(G.mode,forfra(G),true);
+  // Startkortet med Gjetordslista. Her blar spilleren mellom øvingsoppgavene, tar dem på nytt eller går videre der han slapp
+  const kort=()=>gjet.start($('brett'),oppg(),G.mode==='day'?o.dagNamn:oppgNavn(),{ny:!G.sec&&!G.n,sek:G.sec,tel:!(G.mode==='day'&&A.done[G.key]),...(G.mode==='lev'&&{i:G.i,n:o.liste[G.s].length,til(i){A.at[G.s]=i;start('lev')}})});
+  // rett: et nytt forsøk mens klokka går, så startkortet hoppes over
+  function start(mode,keep,rett){
+    const key=day();G=keep||fortsett({v:o.v,mode,s:A.s,i:A.at[A.s],key,st:null,n:0,sec:0,hints:0,over:false});A.cur=G;if(G.mode==='lev'){A.s=G.s;A.at[G.s]=G.i}huskOppgave(A.paa,oppg(),G,key);
     const[s,def]=brettet(G);F.s=s;F.G=G;o.lag(def,s,G.st);o.plan($('brett').clientWidth||360);
-    const ny=!G.over&&!G.sec&&!G.n; // ny oppgave: startkortet med Gjetordslista ligger over brettet til spilleren trykker «Start»
-    if(G.st&&!ny)say(o.attende);else if(G.mode==='day')say(`${o.dagNamn}, ${dayTxt(G.key)}. Alle får ${o.same}.`);else if(s===0&&G.i===0)say(o.oppskrift,true);else say(o.start[s]);
-    ui();save();gjet.start($('brett'),oppg(),G.mode==='day'?o.dagNamn:oppgNavn(),ny,!(G.mode==='day'&&A.done[G.key]));if(o.ferdig())seier();
-    // Får ikke brettet plass, ruller siden fram til det når spilleren har valgt en oppgave
-    if(klar&&$('tools').getBoundingClientRect().bottom>innerHeight)setTimeout(()=>scrollTo({top:$('stat').getBoundingClientRect().top+scrollY-6,behavior:calm?'auto':'smooth'}));
+    if(G.st&&(G.sec||G.n))say(o.attende);else if(G.mode==='day')say(`${o.dagNamn}, ${dayTxt(G.key)}. Alle får ${o.same}.`);else if(s===0&&G.i===0)say(o.oppskrift,true);else say(o.start[s]);
+    ui();save();if(o.ferdig()){gjet.lukk();seier()}else if(rett&&G.sec)gjet.lukk();else kort();
   }
   function ui(){
     const[s]=brettet(G);
-    $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');$('tLev').textContent='Øving: '+STR[A.s]+' '+(A.at[A.s]+1);
+    $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');$('tLev').innerHTML='<span>Øving: </span>'+STR[A.s]+' '+(A.at[A.s]+1);
     $('str').hidden=G.mode==='day';$('str').innerHTML=STR.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===G.s}">${t}</button>`).join('');
     $('tid').textContent=clock(G.sec);const[a,b]=o.stat();$('n').textContent=a;$('h').textContent=(G.mode==='day'&&b?STR[s]+'. ':G.mode==='day'?STR[s]:'')+b;
     if(o.rad){$('hint').textContent=s>1?`Bestemor (${Math.max(0,3-G.hints)})`:'Bestemor';$('hint').disabled=stopp()||s>1&&G.hints>=3}
@@ -102,7 +102,7 @@ window.Spel=function(o){
   if(o.rad)$('hint').onclick=()=>{if(stopp()||F.s>1&&G.hints>=3)return;const r=o.rad();if(!r)return;say(r.t,true);if(!r.gratis&&G.tips!==G.n+'|'+r.t){G.hints++;G.sec+=30;G.tips=G.n+'|'+r.t}ui();save()}; // samme råd to ganger koster bare én gang
   $('again').onclick=()=>{if(G.slutt&&!G.over)return;if(G.over)igjen();else if(G.st&&G.n)Sikker(o.sikker,igjen);else say(o.urort)}; // etter siste trekk må seieren få komme først
   $('snd').onclick=()=>{A.sound=!A.sound;save();ui()};
-  $('tDay').onclick=()=>{if(G.mode!=='day'||G.key!==day())start('day')};$('tLev').onclick=()=>{if(G.mode!=='lev')start('lev')};
+  $('tDay').onclick=()=>{if(G.mode!=='day'||G.key!==day())start('day')};$('tLev').onclick=()=>{if(G.mode!=='lev'||G.over)start('lev');else if(!stopp())kort()};
   $('str').onclick=e=>{const q=e.target.closest('button');if(q){A.s=+q.dataset.i;start('lev');$('str').children[A.s].focus({preventScroll:true})}};
   $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+(o.rad?'. Kvart råd frå bestemor kostar 30 sekund.':''));
   for(const k of o.knappar||[])$(k.id).onclick=()=>{if(!stopp()||k.alltid){k.fn();ui()}};
@@ -115,7 +115,7 @@ window.Spel=function(o){
   // Kalles når spillet er klart (o kan da bruke F)
   F.byrja=()=>{
     try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
-    const c=A.cur;c&&c.v===o.v&&!c.over&&A.paa[oppg(c)]&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');klar=true;
+    const c=A.cur;c&&c.v===o.v&&!c.over&&A.paa[oppg(c)]&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
     let W=$('brett').clientWidth;new ResizeObserver(()=>{const w=$('brett').clientWidth;if(w&&w!==W){W=w;o.plan(w);o.teikn()}}).observe($('brett'));
   };
   // Lerret med riktig oppløsning. set(w,h) gir størrelsen i punkter

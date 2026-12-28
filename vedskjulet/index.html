@@ -195,16 +195,19 @@ function sett(k,x,y,vis){ // legger vedstykke k og brenner fulle rader
 // Ble skjulet fullt, begynner det på nytt, men klokka går videre.
 const forfra=g=>({...g,log:[],sec:g.vant?0:g.sec,hints:0,tips:'',over:false,vant:false,sluttet:false});
 const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v?ny:g.over?forfra(g):g};
-const igjen=()=>start(G.mode,forfra(G));
-function start(mode,keep){
-  const key=day();G=keep||fortsett({v:2,mode,s:A.s,i:A.at[A.s],key,log:[],sec:0,hints:0,over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);M=make(G.mode,G.s,G.i,G.key);
+const igjen=()=>start(G.mode,forfra(G),true);
+// Startkortet med Gjetordslista. Her blar spilleren mellom øvingsskjulene, tar dem på nytt eller går videre der han slapp
+const kort=()=>gjet.start($('brett'),oppg(),G.mode==='day'?'Dagens skjul':oppgNavn(),{ny:!G.sec&&!G.log.length,sek:G.sec,tel:!(G.mode==='day'&&A.done[G.key]),...(G.mode==='lev'&&{i:G.i,n:LISTE[G.s].length,til(i){A.at[G.s]=i;start('lev')}})});
+// rett: et nytt forsøk mens klokka går, så startkortet hoppes over
+function start(mode,keep,rett){
+  const key=day();G=keep||fortsett({v:2,mode,s:A.s,i:A.at[A.s],key,log:[],sec:0,hints:0,over:false});A.cur=G;if(G.mode==='lev'){A.s=G.s;A.at[G.s]=G.i}huskOppgave(A.paa,oppg(),G,key);M=make(G.mode,G.s,G.i,G.key);
   Q=rekke(M.f,M.s);b=Q.b;farge=Array(64).fill(4);n=0;runde=0;brukt=[false,false,false];valg=-1;mark=null;brann=[];fall=null;drag=null;$('dra').hidden=true;
   for(const[k,x,y]of G.log)sett(k,x,y);
   say(G.log.length?'Veden ligg der du la han. Det er meir enn ein kan seie om hammaren.':G.mode==='day'?`Dagens skjul, ${dayTxt(G.key)}. Alle får den same veden.`:M.s===0&&G.i===0?'Dra veden inn i skjulet. Fulle rader går rett i omnen, på langs og på tvers.':['Småved. Han går inn nesten av seg sjølv.','Bjørk. Den finaste veden, og han veit det.','Kvistete gran. Ingenting passar med noko.','Livsfarleg. Her har kløyvemaskina gitt opp.'][M.s],!G.log.length&&G.mode!=='day'&&M.s===0&&G.i===0);
-  layout();ui();save();gjet.start($('brett'),oppg(),G.mode==='day'?'Dagens skjul':oppgNavn(),!G.over&&!G.sec&&!G.log.length,!(G.mode==='day'&&A.done[G.key]));if(n>=mal())return seier();if(umulig(b,kurven()))fullt();
+  layout();ui();save();const fast=umulig(b,kurven());if(n>=mal()||fast||rett&&G.sec)gjet.lukk();else kort();if(n>=mal())seier();else if(fast)fullt();
 }
 function ui(){
-  $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');$('tLev').textContent='Øving: '+STR[A.s]+' '+(A.at[A.s]+1);
+  $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');$('tLev').innerHTML='<span>Øving: </span>'+STR[A.s]+' '+(A.at[A.s]+1);
   $('str').hidden=G.mode==='day';$('str').innerHTML=STR.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===G.s}">${t}</button>`).join('');
   $('tid').textContent=clock(G.sec);$('n').textContent=`${Math.min(n,mal())} av ${mal()} rader brende`;$('ovn').firstChild.style.width=Math.min(100,n/mal()*100)+'%';
   $('hint').textContent=M.s>1?`Bestemor (${Math.max(0,3-G.hints)})`:'Bestemor';$('hint').disabled=G.over||M.s>1&&G.hints>=3;
@@ -316,7 +319,7 @@ $('hint').onclick=tips;$('again').onclick=()=>{
   if(G.over)igjen();else if(G.log.length)Sikker('All veden må ut att, og klokka går vidare.',igjen);else say('Skjulet er urørt. Det er berre å byrje.');
 };
 $('snd').onclick=()=>{A.sound=!A.sound;save();ui()};
-$('tDay').onclick=()=>{if(G.mode!=='day'||G.key!==day())start('day')};$('tLev').onclick=()=>{if(G.mode!=='lev')start('lev')};
+$('tDay').onclick=()=>{if(G.mode!=='day'||G.key!==day())start('day')};$('tLev').onclick=()=>{if(G.mode!=='lev'||G.over)start('lev');else if(!stopp())kort()};
 $('str').onclick=e=>{const q=e.target.closest('button');if(q){A.s=+q.dataset.i;start('lev')}};
 $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+'. Kvart råd frå bestemor kostar 30 sekund.');
 $('dMain').onclick=()=>{$('dlg').close();act()};$('dClose').onclick=()=>$('dlg').close();
