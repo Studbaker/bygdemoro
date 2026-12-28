@@ -32,7 +32,7 @@ window.Spel=function(o){
   <p id="reglar"><b>Slik gjer du:</b> ${o.reglar}</p>
 </main>
 <section id="books"><div><h2>Bøker frå same bygda</h2><p style="margin-top:8px;max-width:60ch">Spelet er gratis. Det blir betalt av folk som kjøper bygdehumor-romanane til Erik Eggum. ${o.bokTekst}</p><div class="shelf">${BOOKS.map(b=>bookHTML(b)).join('')}</div></div></section>
-<footer>Laga i Valdres. ${o.fot} <a href="https://valdresbok.no/" target="_blank" rel="noopener">valdresbok.no</a></footer>
+<footer>Laga i Valdres av Erik Eggum. ${o.fot} <a href="https://valdresbok.no/" target="_blank" rel="noopener">valdresbok.no</a></footer>
 <dialog id="dlg" aria-labelledby="dT"><h2 id="dT"></h2><p id="dP"></p><div id="dBilde"></div><div id="gj"></div>
   <div class="acts"><button id="dMain" class="main"></button><button id="dShare"></button><button id="dClose">${o.attendeKnapp}</button></div><div id="dBook"></div></dialog>`;
   const st=document.createElement('style');st.textContent='#reglar{margin:14px 16px 0;font-size:15px;line-height:1.45}';document.head.append(st);
