@@ -1,5 +1,5 @@
 /* Felles ramme for de nye spillene på Bygdemoro: faner, styrker, klokke, beskjeder, råd, Gjetordslista, lyd, bøker og lagring.
-   Kopier fila til hver spillmappe ved endring. gjetord.js må være lastet først. All tekst til spillerne er på nynorsk.
+   Kopier fila til hver spillmappe ved endring. lag.js og gjetord.js må være lastet først. All tekst til spillerne er på nynorsk.
    Spel(o) får et objekt med tekster, brett og funksjoner fra spillet, og gir tilbake verktøyene (F) spillet trenger:
      lag(def,s,st)  setter opp brettet. st er lagret tilstand, eller null
      tilstand()     det som må lagres for å fortsette senere
@@ -115,7 +115,9 @@ window.Spel=function(o){
   // Kalles når spillet er klart (o kan da bruke F)
   F.byrja=()=>{
     try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
-    const c=A.cur;c&&c.v===o.v&&!c.over&&A.paa[oppg(c)]&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
+    // Listene på samlesiden lenker rett til en oppgave
+    const dit=u=>u==='d'+day()?(start('day'),true):o.liste.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
+    const c=A.cur;if(!gjet.inn||!dit(gjet.inn))c&&c.v===o.v&&!c.over&&A.paa[oppg(c)]&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
     let W=$('brett').clientWidth;new ResizeObserver(()=>{const w=$('brett').clientWidth;if(w&&w!==W){W=w;o.plan(w);o.teikn()}}).observe($('brett'));
   };
   // Lerret med riktig oppløsning. set(w,h) gir størrelsen i punkter

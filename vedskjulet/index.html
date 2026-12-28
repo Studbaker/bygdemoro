@@ -93,6 +93,7 @@ dialog .book img{width:84px}
   <div class="acts"><button id="dMain" class="main"></button><button id="dShare">Kopier resultatet</button><button id="dClose">Tilbake til skjulet</button></div>
   <div id="dBook"></div>
 </dialog>
+<script src="lag.js"></script>
 <script src="gjetord.js"></script>
 <script>
 {
@@ -330,7 +331,9 @@ setInterval(()=>{if(!stopp()&&!document.hidden&&!document.querySelector('dialog[
 addEventListener('pagehide',save); // klokka skal ikke gå tilbake når siden lastes på nytt
 $('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
-const c=A.cur;c&&c.v===2&&!c.over&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
+// Listene på samlesiden lenker rett til en oppgave
+const dit=u=>u==='d'+day()?(start('day'),true):LISTE.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
+const c=A.cur;if(!gjet.inn||!dit(gjet.inn))c&&c.v===2&&!c.over&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
 new ResizeObserver(()=>{if(cv.clientWidth!==W)layout()}).observe(cv);
 window.__v={finnVei,make,rekke,LISTE,DAG,SLAG,legge,kurven,get S(){return S},get O(){return O},get b(){return b},get n(){return n},get G(){return G},vei:()=>finnVei(b,runde*3,brukt,n,Q.ved,mal())};
 }

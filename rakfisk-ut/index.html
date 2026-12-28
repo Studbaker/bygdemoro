@@ -111,6 +111,7 @@ dialog .book img{width:84px}
   <div class="acts"><button id="dMain" class="main"></button><button id="dShare">Kopier resultatet</button><button id="dClose">Tilbake til tønna</button></div>
   <div id="dBook"></div>
 </dialog>
+<script src="lag.js"></script>
 <script src="gjetord.js"></script>
 <script src="brett.js"></script>
 <script>
@@ -595,8 +596,10 @@ function boot(d){
   try{const s=d?.A||JSON.parse(localStorage.getItem(KEY));if(s){A={...A,...s};if(A.v===5){A.v=6;A.done={};A.cur=null}else if(A.v!==6){ // ny stige: gamle nivåer flyttes, og dagens tønne kan tas på nytt
     const l=A.level||1;A.level=l>=11?Math.min(28,l-2):l>=7?7:l;A.at=[];A.done={};A.cur=null}}}catch{}
   A.v=6;
+  // Listene på samlesiden lenker rett til en tønne
+  const dit=u=>{if(u==='d'+day())return A.done[day()]?$('tDay').onclick():start('day'),true;const r='slg'.indexOf(u[0]),level=r<0?+u.slice(1):LV[r+2]+ +u.slice(1)-1;if(level>0&&oppg({mode:'lev',level})===u){A.level=level;start('lev');return true}};
   const c=A.cur;
-  if(c&&!c.over&&c.v===8&&(c.mode==='lev'||c.key===day()))start(c.mode,c);else if(A.level>1&&!A.done[day()])start('day');else start('lev');
+  if(gjet.inn&&dit(gjet.inn));else if(c&&!c.over&&c.v===8&&(c.mode==='lev'||c.key===day()))start(c.mode,c);else if(A.level>1&&!A.done[day()])start('day');else start('lev');
   const ro=new ResizeObserver(()=>{if(cv.clientWidth!==W)layout()});ro.observe(cv);cntInit();
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({A}));

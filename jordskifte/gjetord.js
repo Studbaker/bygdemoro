@@ -1,4 +1,5 @@
 /* Felles for alle spillene (kopier fila til hver spillmappe ved endring): Gjetordslista, «Er du sikker?» og påbegynte oppgaver.
+   lag.js må være lastet først. Den gir bygdelagene til spilleren, som har hver sin fane over lista.
 
    Gjetordslista viser de fem beste tidene for hver oppgave: på startkortet over brettet, i vinnervinduet og bak knappen øverst.
    En rad er {n: kallenavn, t: sekunder, w: når (ms)}. Et kallenavn står bare én gang per oppgave, med sin beste tid.
@@ -16,8 +17,12 @@ window.Gjetord=function({spill,teller=window.TELLER_URL}){
   const klokke=s=>{const h=Math.floor(s/3600),m=Math.floor(s/60)%60,q=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+q:m+':'+q};
   const ok=e=>e&&typeof e.n==='string'&&e.n.trim()&&e.t>0&&e.t<360000&&e.w>0,lik=(a,b)=>!!a&&!!b&&a.toLowerCase()===b.toLowerCase();
   const topp=l=>{const sett=new Set;return l.filter(ok).sort((a,b)=>a.t-b.t||a.w-b.w).filter(e=>{const k=e.n.toLowerCase();return !sett.has(k)&&sett.add(k)}).slice(0,5)};
-  const liste=o=>topp([...(mine[o]||[]),...(andre[o]||[])]);
-  const plass=(o,t)=>{const l=liste(o),i=l.findIndex(e=>t<e.t);return i>=0?i+1:l.length<5?l.length+1:0};
+  const L=window.Lag?.({spill}),fane=()=>L?.vald||'',medLag=()=>!!L?.paa&&L.lag.length>0; // fane: koden til bygdelaget som er valgt over lista, eller '' for Gjetordslista
+  const alle=o=>topp([...(mine[o]||[]),...(andre[o]||[])]),liste=o=>fane()?L.rad(o):alle(o);
+  // Gjetordslista har plass til fem, bygdelaget til alle
+  const plassI=(l,t,maks)=>{const i=l.findIndex(e=>t<e.t);return i>=0?i+1:l.length<maks?l.length+1:0},plass=(o,t)=>plassI(liste(o),t,fane()?99:5);
+  const faner=()=>!medLag()?'':`<div class="gjF" role="group" aria-label="Vel liste">${[['','Gjetordslista'],...L.lag.map(x=>[x.k,x.n])].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===fane()}">${esc(n)}</button>`).join('')}</div>`;
+  const visFane=el=>{const f=el.querySelector('.gjF'),b=f?.querySelector('[aria-pressed=true]');if(b)f.scrollLeft=Math.max(0,b.offsetLeft+b.offsetWidth+14-f.clientWidth)}; // hele den valgte fanen skal synes
   const stil=document.createElement('style');stil.textContent=`
 .gj ol{list-style:none;margin:8px 0 0;padding:0}
 .gj li{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:0 10px;align-items:baseline;padding:6px 8px;border-top:1px solid rgba(60,40,20,.2)}
@@ -30,7 +35,7 @@ window.Gjetord=function({spill,teller=window.TELLER_URL}){
 .gj form li.meg{align-items:center}
 .gj form button{width:100%;margin-top:10px}
 dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
-#gjD p{margin-top:8px}#gjD button{width:100%;margin-top:14px}
+#gjD p{margin-top:8px}#gjD>button{width:100%;margin-top:14px}
 .gjStart{position:absolute;top:0;left:0;right:0;min-height:100%;z-index:3;display:grid;place-items:start center;padding:12px;background:rgba(20,20,20,.88)}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.gjStart{background:rgba(20,20,20,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
 .gjStart dialog{scroll-margin:8px;position:relative;inset:auto;margin:0;width:min(320px,100%);max-height:none;padding:16px;box-shadow:0 6px 22px rgba(0,0,0,.35)}
@@ -39,42 +44,52 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
 .gjStart dialog>p{margin-top:2px;font-size:15px;text-align:center}.gjStart .gj li{padding-block:5px}
 .gjStart dialog>.main{width:100%;min-height:50px;margin-top:10px;font-size:19px}
 @media(max-height:620px){.gjStart{padding-top:6px}.gjStart dialog{padding:10px 14px 12px}.gjStart .gj li{padding-block:2px}.gjStart dialog>p{margin-top:0}.gjStart ol{margin-top:4px}.gjStart dialog>.main{min-height:44px;margin-top:8px}}
+.gjF{position:relative;display:flex;gap:6px;margin:8px 0 0;overflow-x:auto;scrollbar-width:none}.gjF::-webkit-scrollbar{display:none}
+.gjF button,#dlg .gjF button{flex:0 0 auto;min-height:38px;padding:4px 12px;font-size:15px;white-space:nowrap;background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}.gjF button[aria-pressed=true],#dlg .gjF button[aria-pressed=true]{background:#f5bd3b;color:#22282f;box-shadow:none}
 #tLev span{white-space:pre}#tLev[aria-pressed=true] span{display:none}#tLev[aria-pressed=true]::after{content:'▾';margin-left:7px}
 #dlg .acts{display:flex;flex-wrap:wrap}#dlg .acts button{flex:1 1 40%;padding-inline:6px;font-size:15px}#dlg .acts .main:not(:has(+#gjOm:not([hidden]))){flex-basis:100%;font-size:16px}`;document.head.append(stil);
-  const d=document.createElement('dialog');d.id='gjD';d.setAttribute('aria-labelledby','gjT');d.innerHTML='<h2 id="gjT">Gjetordslista</h2><p></p><div class="gj"></div><button class="main">Lukk</button>';document.body.append(d);d.querySelector('button').onclick=()=>d.close();
+  const d=document.createElement('dialog');d.id='gjD';d.setAttribute('aria-labelledby','gjT');d.innerHTML='<h2 id="gjT">Gjetordslista</h2><p></p><div class="gj"></div><p hidden>Vil du spele mot folk du kjenner? <a href="../#bygdelag">Lag eit bygdelag på framsida</a>.</p><button class="main">Lukk</button>';document.body.append(d);d.querySelector('button').onclick=()=>d.close();
   const rad=(i,e)=>{const t=new Date(e.w);return`<li${lik(e.n,vises?.meg)?' class="meg"':''}><i>${i}</i><b>${esc(e.n.slice(0,16))}</b><small>${t.getDate()}.${t.getMonth()+1}.${t.getFullYear()}</small><span>${klokke(e.t)}</span></li>`};
-  const avsides=()=>delt?'':'<p>Førebels ser du berre tider frå denne eininga.</p>';
+  const avsides=()=>fane()?L.nede?'<p>Får ikkje tak i bygdelaget no. Tidene dine blir sende seinare.</p>':'':delt?'':'<p>Førebels ser du berre tider frå denne eininga.</p>';
   function tegn(){
     if(kort)tegnKort();
     if(vises?.felt)return tegnFelt();
-    if(!vises)return;const{el,o,meg,over='',tid}=vises,l=liste(o);
+    if(!vises)return;const{el,o,meg,over,tid}=vises,l=liste(o);
     // Holdt ikke tiden, står spilleren under strek med sin egen tid
     const du=tid&&!l.some(e=>lik(e.n,meg)&&e.t===tid)?`<li class="meg"><i>–</i><b>Du</b><small></small><span>${klokke(tid)}</span></li>`:'';
-    el.innerHTML=over+(l.length||du?'<ol>'+l.map((e,i)=>rad(i+1,e)).join('')+du+'</ol>':'<p>Ingen har skaffa seg gjetord her enno. Lista er ledig.</p>')+avsides();
+    el.innerHTML=(over?.()||'')+faner()+(l.length||du?'<ol>'+l.map((e,i)=>rad(i+1,e)).join('')+du+'</ol>':fane()?'<p>Ingen i bygdelaget har tid her enno.</p>':'<p>Ingen har skaffa seg gjetord her enno. Lista er ledig.</p>')+avsides();visFane(el);
   }
-  // Tiden holder: hele lista med spillerens egen rad på rett plass, og feltet for kallenavn i den raden
+  // Tiden holder: hele lista med spillerens egen rad på rett plass, og feltet for kallenavn i den raden. I et bygdelag teller alle tidene
   function tegnFelt(){
-    const{el,o,tid,felt,hva}=vises,p=plass(o,tid),l=liste(o),nokkel=JSON.stringify(l);if(vises.nokkel===nokkel)return;vises.nokkel=nokkel;
-    if(!p)return ferdig(o,tid,hva);
-    const aktiv=document.activeElement===felt.i;felt.t.textContent=`Du er nummer ${p} på lista!`;felt.li.querySelector('i').textContent=p;
-    felt.ol.innerHTML=l.slice(0,p-1).map((e,i)=>rad(i+1,e)).join('');felt.ol.append(felt.li);felt.ol.insertAdjacentHTML('beforeend',l.slice(p-1,4).map((e,i)=>rad(p+1+i,e)).join(''));
+    const{el,o,tid,felt,hva}=vises,iAlle=plassI(alle(o),tid,5);if(!iAlle&&!medLag())return ferdig(o,tid,hva);
+    if(!iAlle&&!fane())L.vald=L.lag[0].k;
+    const p=plass(o,tid),l=liste(o),nokkel=JSON.stringify([fane(),iAlle,l]);if(vises.nokkel===nokkel)return;vises.nokkel=nokkel;
+    const aktiv=document.activeElement===felt.i;felt.t.textContent=`Du er nummer ${p} ${fane()?'i bygdelaget':'på lista'}${fane()&&iAlle?` og nummer ${iAlle} på Gjetordslista`:''}!`;felt.l.textContent=`Skriv kallenamnet ditt. Alle ${iAlle?'som spelar,':'i bygdelaget'} kan sjå det.`;felt.li.querySelector('i').textContent=p;
+    felt.ol.innerHTML=l.slice(0,p-1).map((e,i)=>rad(i+1,e)).join('');felt.ol.append(felt.li);felt.ol.insertAdjacentHTML('beforeend',l.slice(p-1,fane()?99:4).map((e,i)=>rad(p+1+i,e)).join(''));
     if(aktiv)felt.i.focus({preventScroll:true});
   }
   // «Ta denne på nytt» står ved siden av «Neste» når en øvingsoppgave er løst og navnet er på plass
   const omK=document.createElement('button');omK.id='gjOm';omK.textContent='Ta denne på nytt';omK.hidden=true;omK.onclick=()=>{omK.closest('dialog').close();document.getElementById('again').click()};
-  const ferdig=(o,tid,hva,meg=navn,tillegg='')=>{const l=liste(o);omK.hidden=o[0]==='d';vises={el:vises.el,o,meg,tid,over:`<h3>Gjetordslista for ${hva}</h3>${tillegg}${tid&&!plass(o,tid)&&!l.some(e=>lik(e.n,meg)&&e.t===tid)?`<p>Du må under ${klokke(l[4].t)} for å kome på lista.</p>`:''}`};tegn()};
+  const ferdig=(o,tid,hva,meg=navn,tillegg='')=>{
+    omK.hidden=o[0]==='d';vises={el:vises.el,o,meg,tid,over(){
+      const l=liste(o),mi=l.find(e=>lik(e.n,meg)),kom=!tid||mi?.t===tid?'':fane()?mi?'Du har alt ei betre tid. Ho får stå.':'':plass(o,tid)?'':`Du må under ${klokke(l[4].t)} for å kome på lista.`;
+      return`<h3>${medLag()?'Tidene på':'Gjetordslista for'} ${hva}</h3>${tillegg}${kom&&`<p>${kom}</p>`}`}};tegn()};
   // Startkortet er en åpen dialog. Så lenge den er der, står klokka i spillet, og brettet er uklart
   const lag=document.createElement('div');lag.className='gjStart';const pil=(merke,d)=>`<button class="pil" aria-label="${merke}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`;
   lag.innerHTML=`<dialog open aria-labelledby="gjS"><div class="gjTopp">${pil('Førre oppgåve','M15 5l-7 7 7 7')}<h2 id="gjS"></h2>${pil('Neste oppgåve','M9 5l7 7-7 7')}</div><p></p><div class="gj"></div><button class="main"></button></dialog>`;const[fyrre,neste,gaa]=lag.querySelectorAll('button');
   function tegnKort(){
-    const{o,hva,ny,sek,tel=true,i,n}=kort,l=liste(o),venter=teller?!svar[o]:!dbSvar,uten=teller&&!venter&&!delt,tom=venter||uten?'…':'Ledig';
+    const{o,hva,ny,sek,tel=true,i,n}=kort,f=fane(),l=liste(o),har=f&&L.svar(f),venter=f?!har&&!L.nede:teller?!svar[o]:!dbSvar,uten=f?!har&&L.nede:teller&&!venter&&!delt,tom=venter||uten?'…':'Ledig';
     lag.querySelector('h2').innerHTML=esc(hva)+(loyste[o]||mine[o]?.length&&o[0]!=='d'?' <span role="img" aria-label="løyst">✓</span>':'');
     fyrre.hidden=neste.hidden=!n;fyrre.disabled=!i;neste.disabled=i===n-1;gaa.textContent=ny?'Start':'Hald fram';
-    lag.querySelector('p').textContent=!ny?`Du er i gang. Klokka står på ${klokke(sek)}.`:!tel?'Tida di i dag er ført. No er det for moro.':lik(l[0]?.n,navn)?'Du leier på Gjetordslista.':l.length?(l[1]?'Desse':'Denne')+' må du slå på Gjetordslista:':venter?'Hentar Gjetordslista …':uten?'Får ikkje tak i Gjetordslista no.':'Ingen står på Gjetordslista enno.';
-    lag.querySelector('.gj').innerHTML='<ol>'+[0,1,2,3,4].map(i=>l[i]?`<li${lik(l[i].n,navn)?' class="meg"':''}><i>${i+1}</i><b>${esc(l[i].n.slice(0,16))}</b><small></small><span>${klokke(l[i].t)}</span></li>`:`<li class="tom"><i>${i+1}</i><b>${tom}</b></li>`).join('')+'</ol>';
-    kort.el.style.minHeight='';kort.el.style.minHeight=lag.offsetHeight+'px'; // et lavt brett får plass til kortet, så det ikke ligger over knappene
+    const paa=f?'i bygdelaget':'på Gjetordslista',namnet=f?'bygdelaget':'Gjetordslista';
+    lag.querySelector('p').textContent=!ny?`Du er i gang. Klokka står på ${klokke(sek)}.`:!tel?'Tida di i dag er ført. No er det for moro.':lik(l[0]?.n,navn)?`Du leier ${paa}.`:l.length?`${l[1]?'Desse':'Denne'} må du slå ${paa}:`:venter?`Hentar ${namnet} …`:uten?`Får ikkje tak i ${namnet} no.`:f?'Ingen i bygdelaget har tid her enno.':'Ingen står på Gjetordslista enno.';
+    const eg=l.findIndex(e=>lik(e.n,navn)); // er spilleren lenger ned i laget, står han på den siste raden
+    lag.querySelector('.gj').innerHTML=faner()+'<ol>'+[0,1,2,3,Math.max(4,eg)].map(i=>l[i]?`<li${i===eg?' class="meg"':''}><i>${i+1}</i><b>${esc(l[i].n.slice(0,16))}</b><small></small><span>${klokke(l[i].t)}</span></li>`:`<li class="tom"><i>${i+1}</i><b>${tom}</b></li>`).join('')+'</ol>';
+    visFane(lag);kort.el.style.minHeight='';kort.el.style.minHeight=lag.offsetHeight+'px'; // et lavt brett får plass til kortet, så det ikke ligger over knappene
   }
   const lukk=()=>{if(!kort)return;for(const x of kort.el.children)x.inert=false;lag.remove();kort.el.style.minHeight='';kort=null};
+  // På små skjermer må siden rulles litt for at «Start» skal synes, også når skriften kommer og kortet blir høyere. Nettleseren skal ikke rulle tilbake ved omlasting
+  const visKort=()=>{if(kort)lag.firstChild.scrollIntoView({block:'nearest'})};new ResizeObserver(visKort).observe(lag.firstChild);history.scrollRestoration='manual';
   // Får ikke brettet plass, ruller siden fram til det når spilleren går i gang
   const rull=()=>{if(document.getElementById('tools').getBoundingClientRect().bottom>innerHeight)scrollTo(0,document.getElementById('stat').getBoundingClientRect().top+scrollY-6)};
   const iGang=()=>{const{el,byrja=rull}=kort;lukk();byrja();el.querySelector('canvas[tabindex]')?.focus({preventScroll:true})};
@@ -86,9 +101,9 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
     svar[o]=true;tegn();
   }
   async function lagre(o,n,t){
-    const e={n,t,w:Date.now()};navn=n;skriv(NAVN,n);mine[o]=topp([...(mine[o]||[]),e]);
+    const e={n,t,w:Date.now()};navn=n;skriv(NAVN,n);const held=plassI(alle(o),t,5);mine[o]=topp([...(mine[o]||[]),e]);
     const gml=Date.now()-60*864e5;for(const k in mine)if(k[0]==='d'&&mine[k].every(x=>x.w<gml))delete mine[k]; // gamle dagsbrett ryddes
-    skriv(KEY,mine);
+    skriv(KEY,mine);L?.synkAlle();if(!held)return; // tida teller bare i bygdelaget
     try{if(teller){const r=await(await fetch(teller+'?'+new URLSearchParams({spill,o,h:'tid',n,t}))).json();if(Array.isArray(r.topp)){andre[o]=r.topp;delt=true;tegn()}}
       else if(db&&uid)await db.doc('tid/'+uid).set({l:mine,navn:n})}catch{delt=false;tegn()}
   }
@@ -103,30 +118,41 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
     }catch{dbSvar=true;tegn()}
     return{db,uid};
   })();
-  return{klokke,liste,plass,hent,klar,lukk,get navn(){return navn},
+  // Fanene over lista, og alt som endrer seg i bygdelagene
+  document.addEventListener('click',e=>{
+    const b=e.target.closest?.('.gjF button');if(!b)return;
+    const gj=b.closest('.gj');L.vald=b.dataset.k;if(!fane())hent((kort&&lag.contains(b)?kort:vises).o);tegn();gj.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})});
+  L?.lytt(()=>{navn=les(NAVN,navn);tegn()});
+  const hentValgt=o=>fane()?L.hent():hent(o);
+  // Lista på samlesiden lenker rett til en oppgave: sauesanking/#u=k0-15007. Spillet åpner den når inn er satt
+  const inn=/^#u=([a-z][a-z0-9-]{1,20})$/.exec(location.hash)?.[1]||'';if(inn)history.replaceState(null,'',location.pathname+location.search);
+  return{klokke,inn,hent:hentValgt,klar,lukk,get navn(){return navn},
     // Startkortet over brettet el (position:relative), når en oppgave åpnes eller spilleren vil bla. v: ny (ikke påbegynt), sek (klokka nå), tel (false når dagens alt er ført),
     // i, n og til(i) for å bla mellom øvingsoppgavene, og byrja() i stedet for å rulle fram til brettet
     start(el,o,hva,v){
       const blar=kort?.el===el,fokus=!blar&&el.contains(document.activeElement);kort={el,o,hva,...v};
       if(!blar){for(const x of el.children)x.inert=true;el.append(lag)}
-      tegnKort();lag.firstChild.scrollIntoView({block:'nearest'}); // på små skjermer må siden rulles litt for at «Start» skal synes
-      if(fokus)gaa.focus({preventScroll:true});clearTimeout(vent);vent=setTimeout(()=>hent(o),blar?300:0); // blar spilleren fort, hentes bare lista han stopper på
+      tegnKort();visKort();
+      if(fokus)gaa.focus({preventScroll:true});clearTimeout(vent);vent=setTimeout(()=>hentValgt(o),blar?300:0); // blar spilleren fort, hentes bare lista han stopper på
     },
     // Viser lista for en oppgave i et eget vindu
-    vis(o,tittel){d.querySelector('p').textContent=tittel;vises={el:d.querySelector('.gj'),o,meg:navn};tegn();hent(o);d.showModal()},
+    vis(o,tittel){d.querySelector('h2').textContent=medLag()?'Tidene':'Gjetordslista';d.querySelector('p').textContent=tittel;d.querySelector('.gj+p').hidden=!L?.paa||medLag();vises={el:d.querySelector('.gj'),o,meg:navn};d.showModal();tegn();hentValgt(o)},
     // Etter en løst oppgave: hele lista, med spillerens plass. Holder tiden, spør spillet om kallenavn. t=0 betyr at tiden ikke teller.
     resultat(el,o,t,hva){
-      el.classList.add('gj');vises={el};if(t)hent(o);if(o[0]!=='d'){loyste[o]=1;skriv(KEY+'-loyst',loyste)}
+      el.classList.add('gj');vises={el};if(t){hent(o);if(fane())L.hent()}if(o[0]!=='d'){loyste[o]=1;skriv(KEY+'-loyst',loyste)}
       if(!omK.parentNode){const v=el.closest('dialog');v.querySelector('.acts .main').after(omK);v.addEventListener('close',()=>omK.hidden=true)}
       omK.hidden=true;
       if(!t)return ferdig(o,0,hva,navn,'<p>På dagens tel berre den første løysinga, og berre same dagen.</p>');
-      if(!plass(o,t))return ferdig(o,t,hva);
-      el.innerHTML=`<form><h3></h3><label for="gjN">Skriv kallenamnet ditt. Alle som spelar, kan sjå det.</label><ol></ol><button class="main">OK</button></form>`;
+      if(!plassI(alle(o),t,5)){
+        if(!medLag()&&navn){mine[o]=topp([...(mine[o]||[]),{n:navn,t,w:Date.now()}]);skriv(KEY,mine)} // tida huskes her, i tilfelle spilleren blir med i et bygdelag
+        if(!medLag()||L.har(o,navn,t))return ferdig(o,t,hva);
+      }
+      el.innerHTML=`<form><h3></h3><label for="gjN"></label><ol></ol><button class="main">OK</button></form>`;
       const f=el.firstChild,li=document.createElement('li');li.className='meg';li.innerHTML=`<i></i><input id="gjN" maxlength="16" autocomplete="nickname" enterkeyhint="done" placeholder="Kallenamn"><span>${klokke(t)}</span>`;
-      const i=li.querySelector('input');i.value=navn;vises={el,o,tid:t,hva,meg:'',felt:{t:f.querySelector('h3'),ol:f.querySelector('ol'),li,i}};tegn();
+      const i=li.querySelector('input');i.value=navn;vises={el,o,tid:t,hva,meg:'',felt:{t:f.querySelector('h3'),l:f.querySelector('label'),ol:f.querySelector('ol'),li,i}};tegn();
       if(navn)setTimeout(()=>f.querySelector('button').focus({preventScroll:true}));
       f.onsubmit=e=>{e.preventDefault();const n=i.value.replace(/\s+/g,' ').trim().slice(0,16);if(!n){i.focus();return}
-        const betre=liste(o).some(x=>lik(x.n,n)&&x.t<=t);lagre(o,n,t);ferdig(o,betre?0:t,hva,n,betre?'<p>Du har alt ei betre tid her. Ho får stå.</p>':'')};
+        const betre=liste(o).some(x=>lik(x.n,n)&&x.t<=t);vises.felt=null;lagre(o,n,t);ferdig(o,betre?0:t,hva,n,betre?'<p>Du har alt ei betre tid her. Ho får stå.</p>':'')};
     }};
 };
 

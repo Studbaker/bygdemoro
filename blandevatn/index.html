@@ -90,6 +90,7 @@ dialog .book img{width:84px}
   <div class="acts"><button id="dMain" class="main"></button><button id="dShare">Kopier resultatet</button><button id="dClose">Tilbake til kjellaren</button></div>
   <div id="dBook"></div>
 </dialog>
+<script src="lag.js"></script>
 <script src="gjetord.js"></script>
 <script>
 {
@@ -347,7 +348,9 @@ addEventListener('resize',draw);
 $('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
 if(!A.heim){A.heim=1;A.at[1]=0} // Heimlaga fikk lettere brett 28.12.2026, så alle starter på det første
-const c=A.cur;c&&c.v===1&&!c.over&&(c.mode!=='day'||c.key===day())&&A.paa[oppg(c)]?start(c.mode,c):start('lev');
+// Listene på samlesiden lenker rett til en oppgave
+const dit=u=>u==='d'+day()?(start('day'),true):LISTE.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
+const c=A.cur;if(!gjet.inn||!dit(gjet.inn))c&&c.v===1&&!c.over&&(c.mode!=='day'||c.key===day())&&A.paa[oppg(c)]?start(c.mode,c):start('lev');
 window.__b={trykk,solve,make,LISTE,DAG,won,get B(){return B},get M(){return M},get G(){return G},get busy(){return V.length>0},get V(){return V}};
 }
 </script>
