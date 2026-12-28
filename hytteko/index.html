@@ -23,11 +23,11 @@
 <script>
 {
 // ---------- Tekster ----------
-const STAD=['Beitostølen','Filefjell','Golsfjellet','Vaset','Tisleidalen','Syndin'],NAMN=['raude','blå','gule','grøne','lilla','oransje'];
+const STAD=['Beitostølen','Filefjell','Golsfjellet','Vaset','Tisleidalen','Syndin'];
 const UT=['# neste. Ungane spør alt om dei er framme.','Ein er på veg til #. Nøkkelen ligg heime.','Han kom seg ut. No ventar brøytekanten på #.','#: fire prosent straum att, og han er optimist.','Fri veg til #. Skiboksen kjem seinare.','Ut mot #. Han tuta heile vegen.','Vel framme på #. Der er det òg kø.'];
 const FAST=['Han står fast. Sommardekk. Han seier dei er heilårs.','Fast på alle kantar. Han et matpakka no.','Han kjem ingen veg. GPS-en foreslår Sognefjellet.','Fastklemt. Han skriv klage til Vegvesenet.'];
 
-// Ferdige køer, ett sett per styrke: nøkkel på Gjetordslista (må ikke endres), brett og trekkene bestemor brukte. Lagd av verktoy/hytteko
+// Ferdige køer, ett sett per styrke: nøkkel på Gjetordslista (må ikke endres), brett og trekkene løseren brukte. Lagd av verktoy/hytteko
 const LISTE=[[[15348,"56|f0083100220l0306010r0303620b1208e20f|0035111222353000|",9],[18137,"56|000p110f3202e3085300020g030mb10m0103|0211104523123123|",10],[18487,"56|3005g10l220c030s1201130k130i52021204030g|0133100123243223|",12],[17258,"56|000r310g120d0303110k0100600552083107120o|0245120220453011|0m",12],[15585,"56|8005110lf20i430f2302110h120d5008030b|0012133322353045|",12],[18435,"56|200f0102320eg30l03085205100n13070100100d|0313101120353134|",14],[21499,"56|000r31091202f30c130f010b100oc10g3000|0123101322233323|",14],[17037,"56|e00b110912032305110k030c130j130a020q0200|0002114422013313|0n",15],[13930,"56|8007110a020n030d120m130b4200020p000h0203030s|0034112222343201|",17],[20319,"56|100i0100f20f130c40053003110o1009110f030r|0301103422023101|",16],[13904,"56|000g710lb205030k1101g003100og10d110n|0134130122013334|",16],[17317,"56|000f9105020r130e120d130k5302020a030l0300|0233120123013112|0n",18]],
  [[15220,"67|100t9109220c030x2400620u0413610j140i0207010r040v2403040l|03221045225633454201|",21],[15627,"67|600j11080201830l3406740v010s030ug10a100x13074103110y|01011312224430124345|",19],[16077,"67|000i210p2201g30y240v8009040de10o440m0404000g3100|03131213200031454023|0l",21],[15506,"67|300l7104120h0303140u04060101040c110zb10ie40g0113040i1208|01441023234432114301|",21],[15469,"67|g00d310ig200730s1405330l110p720vf303010800130302|03231002220131014234|",21],[16304,"67|200d010s320p8303a40xc20ic300100l140q1402300b110g|00351134231232354201|0a",24],[15387,"67|30021101d20l2311140a820ia00p300t010q100h0003030c1400|01021212202432554300|",24],[15590,"67|c00c010ae20g030e040q1101610y500v030j7402620u1200130x|00241123221333014334|",29],[16222,"67|d00ke10m0214130c040u0102000p540a010e0308g1000412120n0210|02461112234531454056|0j",31],[15297,"67|300j9109f20ka300340c0212d10s02040101540f100u130k|02351324204631354002|",29],[13772,"67|a006110z020ub30e140b940w21010112220q1104110i120n110j2407|00451001232431244256|",30],[13014,"67|700e910x020ae30g540o13002207140hc30q23010004110d0210|01121201232430134256|",31],[16084,"67|300od102820x330g640j7400140e140h000v011111050114030c|03341202224530244134|0l",33],[12410,"67|g00g910o020a83020412120t000c030u020j040r0406540e630y0300|01341313223430344001|",32],[12794,"67|8007210f120c330s140ta20v130l140u010o000243041200040w010j010m|01241055200133124245|",38],[16288,"67|b00v110pg20s0306040d820k020id4032000110b310o1209|00231144210232334312|0r",35]],
  [[34122,"77|800b110e2211730z0403010m1414130y02080118100p320h1200000q01010005440s010j010f|03241112223531454045|0u",46],[34045,"77|100w710a0203130o340u140ce40q2207030m000z010s120r201a120d100e2100040f0405|00011223225630454345|12",42],[34001,"77|100p210g1213g300g40x000lb10z2304100j310v100s140t100d1202240a030e021b|02561146221230344302|0o",45],[34210,"77|400e210102042316140v00080310040g2419g40c030a510o140m110x130n110r11001015|03341102206632234146|0q",41],[34035,"77|400x010z02113301140c0005e007110a01170119f00c30041309040s130o0302041b110p|03121001222230464156|0u",48],[23046,"77|b10i110902011304040m1111a1123205140s120a000x14001015000u120e01161406110w1408110t|03121212204631554345|",60],[34042,"77|c00i2116221103041402b30e7400g414c40a100s310k0219120q010u110t030e|02461146201233244112|0c",51],[34156,"77|100da1034212030o7413b40l130f0305010i721011020400110r1107410z030w020g1215|01331346210132454012|08",50],[34019,"77|50058109020h130zb40u720001032118200n100m001b410e410x110c1210140k010u|01461346201232454056|0q",54],[23018,"77|630oa10s6102g3003405000h040f700w001a000l130d140n110r221612151012000p1404|03231146221233564246|",66],[34295,"77|g011110c2209030n240v6100320t0002110i4214300d510e120l1413110z030g0005|02351323202431234201|0u",51],[23032,"77|001b110p140oe300g102540s4004f205140zd30m010q0319130x220g120y14010412|00451012230233454201|",63],[34119,"77|000ce10s1215430i140wc40a14144300130mf00u2202011002051208f40j140n|03451213214630234101|09",54],[34115,"77|900lg11172070309140z640qc40h1210140d22010005021a1315120c140w14001404|00451334223431564301|14",54],[34207,"77|b01301098211d30e040g4201620z140d100p010i9403g20n110r1200140x110l|02561012214630464302|0q",66],[34327,"77|10046111d20pf308040h120l1108011b6405100t0201100r1207020j120v1403630z140w|02341112201333564156|0o",61],[23044,"77|900u110be209740lc40744102100030c211a330j120k111204050114c203100z|00231313214532354112|",66],[23007,"77|9013g109040l800i1200030u4201021a0311000c300t0203030n0205140q140z0318020e|02351301204530114334|",60],[23000,"77|0217430x210o3100000c1412100w0109g00f1415820z10042101030i0005210s031a100k|02341124204533344300|",70],[23037,"77|d40pc20a0401610m300y44103006120v5304130ze00w10096100110l000e000i|02131145231230564013|",75]],
@@ -56,7 +56,7 @@ class Ko{
     for(const c of C)G[p+c]=2+i;if(ute){Q[0]=0;return 1}return m}
 }
 // Korteste vei til neste bil er ute, bredde først: {bil,n,vei:[[bil,til,fra]..],slutt}. null når det er flere enn maks tilstander eller ingen kan ut.
-// Like biler sorteres, så nummeret kan gjelde en annen bil av samme slag. Plassen den står på (fra), er alltid riktig
+// Spillet bruker den ikke selv, bare verktøyene som lager og prøver køene. Like biler sorteres, så nummeret kan gjelde en annen bil av samme slag. Plassen den står på (fra), er alltid riktig
 function leit(I,fra,maks=60000){
   const n=I.n,S=new Uint8Array((maks+400)*n),far=new Int32Array(maks+400),trk=new Uint16Array(maks+400),T=new Int32Array(1<<(33-Math.clz32(maks))).fill(-1),tmp=new Uint8Array(n),Q=new Int32Array(400),B=T.length-1;let m=0;
   const inn=(f,t)=>{for(const g of I.like)for(let i=1;i<g.length;i++)for(let j=i;j>0&&tmp[g[j]]<tmp[g[j-1]];j--){const t=tmp[g[j]];tmp[g[j]]=tmp[g[j-1]];tmp[g[j-1]]=t}
@@ -75,27 +75,24 @@ const F=Spel({id:'hytteko',mappe:'hytteko',namn:'Hyttekø på E16',v:1,dagNamn:'
   bokTekst:'I ei av dei er ikkje vegen brøytt i det heile.',fot:'Berging er ikkje inkludert.',attendeKnapp:'Tilbake til køen',iMorgon:'Ny kø i morgon.',ovKnapp:'Øv på fleire køar',nesteKnapp:'Neste kø',
   bokwin:['Køen er løyst. Her er ein som burde ha snudd.','Køen er løyst. Her er ein veg ingen har brøytt.','Køen er løyst. Her har to kommunar stått fast sidan 1740.'],
   knappar:[{id:'rygg',t:'Rygg',fn:()=>rygg(),av:()=>F.stopp()||!hist.length}],
-  lag(def,s,st){B=lesBrett(def[1]);I=new Ko(B);P=I.P;par=def[2];vri=def[0]%6;S=st?st.S.match(/../g).map(t=>parseInt(t,36)):I.start.slice();hist=[];dra=peik=tips=null;elgsagt=false;vis=S.map(q=>({x:q%P-1,y:(q/P|0)-1,rute:[],ut:-1,vekk:!q,rist:0}))},
+  lag(def,s,st){B=lesBrett(def[1]);I=new Ko(B);P=I.P;par=def[2];vri=def[0]%6;S=st?st.S.match(/../g).map(t=>parseInt(t,36)):I.start.slice();hist=[];dra=peik=null;elgsagt=false;vis=S.map(q=>({x:q%P-1,y:(q/P|0)-1,rute:[],ut:-1,vekk:!q,rist:0}))},
   tilstand:()=>({S:S.map(q=>q.toString(36).padStart(2,'0')).join('')}),ferdig:()=>S.every(q=>!q),
   stat:()=>{const k=S.filter(Boolean).length;return[k===1?'1 bil att':k+' bilar att',F.G.n+' trekk']},
-  plan:w=>plan(w),teikn:()=>teikn(),rad,
-  vunne:()=>{const n=F.G.n;return{t:'Køen er løyst!',p:`Alle ${S.length} er på veg til hytta. Du brukte ${n} trekk. Bestemor brukte ${par}${n<par?' og vil ikkje snakke om det':''}.`,del:`Løyste ein kø med ${S.length} bilar`,bok:[1,0,1,2][F.G.i%4],bilde:kopi()}}});
+  plan:w=>plan(w),teikn:()=>teikn(),
+  vunne:()=>{const n=F.G.n;return{t:'Køen er løyst!',p:`Alle ${S.length} er på veg til hytta. Du brukte ${n} trekk. Bilbergaren brukte ${par}${n<par?' og vil gjerne tilsetje deg':''}.`,del:`Løyste ein kø med ${S.length} bilar`,bok:[1,0,1,2][F.G.i%4],bilde:kopi()}}});
 
 // ---------- Tilstand og trekk ----------
-let B,I,P,S=[],hist=[],vis=[],par=0,vri=0,dra=null,peik=null,tips=null,elgsagt=false,dunka=0;
+let B,I,P,S=[],hist=[],vis=[],par=0,vri=0,dra=null,peik=null,elgsagt=false,dunka=0;
 const xy=q=>[q%P-1,(q/P|0)-1],farge=i=>(B.bil[i].f+vri)%6;
 // Alle plasser bil i kan skyves til (fra), og hvilke av dem som fører rett ut (ute)
 function flate(i){const G=I.fyll(S),C=I.C[i],p=S[i],fra=new Map([[p,0]]),ute=new Map,Q=[p];for(const c of C)G[p+c]=0;
   for(const q of Q){const s=I.side(i,q,G);if(s>=0){ute.set(q,s);continue}for(const d of I.D){const r=q+d;if(!fra.has(r)&&C.every(c=>!G[r+c])){fra.set(r,q);Q.push(r)}}}return{fra,ute}}
 // Veien fra a til b over ledige plasser, uten a selv
 function veg(a,b,fl){const f=new Map([[a,0]]),Q=[a];for(const q of Q){if(q===b)break;if(q!==a&&fl.ute.has(q))continue;for(const d of I.D)if(fl.fra.has(q+d)&&!f.has(q+d)){f.set(q+d,q);Q.push(q+d)}}const v=[];if(f.has(b))for(let q=b;q!==a;q=f.get(q))v.unshift(q);return v}
-function gjort(i,q){hist.push(S.slice());if(hist.length>400)hist.shift();S[i]=q;tips=null;F.tier(true)}
+function gjort(i,q){hist.push(S.slice());if(hist.length>400)hist.shift();S[i]=q;F.tier(true)}
 function ut(i,q,side){vis[i].ut=side;vis[i].fart=5;dra=null;const n=S.filter(Boolean).length-1;gjort(i,0);const h=[392,440,494,523,587,659][n%6];F.tone(h,h,.1,'square',.045);F.tone(h,h,.16,'square',.045,.15);
   if(n===1)F.say('Berre éin att. Han har sovna ved rattet.');else if(n&&Math.random()<.55)F.say(F.pick('ut',UT).replace('#',STAD[farge(i)]));F.trekk(1,1100)}
-function rygg(){const f=hist.pop();if(!f)return;F.tier(true);tips=null;f.forEach((q,i)=>{if(q===S[i])return;const v=vis[i],[x,y]=xy(q);v.rute=[];v.fart=0;if(!S[i]){v.x=x;v.y=y;v.vekk=false;v.inn=performance.now()}v.ut=-1});S=f;F.tone(240,170,.14,'triangle',.09);F.trekk(-1)}
-function rad(){const r=leit(I,S);if(!r)return{t:'Bestemor ser berre kø. Flytt på nokon og spør att.',gratis:true};const[k,til,fra]=r.vei[0],i=S.findIndex((q,j)=>q===fra&&B.bil[j].s===B.bil[k].s&&B.bil[j].f===B.bil[k].f);tips={i,til};
-  const kva=`den ${NAMN[farge(i)]} bilen`;if(!til){const fl=flate(i);tips.til=[...fl.ute.keys()][0];tips.side=fl.ute.get(tips.til);return{t:`${kva[0].toUpperCase()+kva.slice(1)} har fri veg ut. Trykk på han.`}}
-  return{t:`Skyv ${kva} dit pila peikar.${r.vei.length>9?' Så er det langt att.':''}`}}
+function rygg(){const f=hist.pop();if(!f)return;F.tier(true);f.forEach((q,i)=>{if(q===S[i])return;const v=vis[i],[x,y]=xy(q);v.rute=[];v.fart=0;if(!S[i]){v.x=x;v.y=y;v.vekk=false;v.inn=performance.now()}v.ut=-1});S=f;F.tone(240,170,.14,'triangle',.09);F.trekk(-1)}
 
 // ---------- Tegning ----------
 const L=F.lerret('Kø med bilar på isen. Flytt merket med piltastane, grip ein bil med mellomrom, skyv han med piltastane og slepp med mellomrom.'),x=L.c.getContext('2d');L.c.style.touchAction='none';
@@ -162,20 +159,16 @@ function teikn(){
   const t=performance.now();let liv=rull(sist?Math.min(.05,(t-sist)/1000):.016);x.clearRect(0,0,W,c*B.H+2*K+4);x.drawImage(grunn(),0,0,W,c*B.H+2*K+4);
   const rekkje=vis.map((v,i)=>i).filter(i=>!vis[i].vekk).sort((a,b)=>(vis[a].ut>=0)-(vis[b].ut>=0)||(dra?.i===a)-(dra?.i===b));
   for(const i of rekkje){const v=vis[i],f=FORM[B.bil[i].s];let a=X+v.x*c,b=Y+v.y*c;const r=(t-v.rist)/300;if(r<1&&!F.calm){liv=true;a+=Math.sin(r*28)*c*.05*(1-r)}const e=v.inn?Math.min(1,(t-v.inn)/200):1;if(e<1)liv=true;x.globalAlpha=e;if(dra?.i===i){x.shadowColor='rgba(20,45,66,.5)';x.shadowBlur=c*.25;x.shadowOffsetY=c*.08}x.drawImage(bilbilde(i),a,b,f.w*c+c*.1,f.h*c+c*.1);x.shadowColor='transparent';x.shadowBlur=x.shadowOffsetY=0;x.globalAlpha=1}
-  if(tips&&S[tips.i]){const F2=FORM[B.bil[tips.i].s],[a,b]=xy(S[tips.i]),[m,n]=xy(tips.til),z=(u,v)=>[X+(u+F2.w/2)*c,Y+(v+F2.h/2)*c],p=F.calm?0:Math.sin(t/170)*2;
-    if(tips.til!==S[tips.i]){x.setLineDash([c*.16,c*.12]);x.strokeStyle='#c41e18';x.lineWidth=Math.max(3,c*.075);for(const[u,v]of F2.c){const har=(d,e)=>F2.c.some(q=>q[0]===u+d&&q[1]===v+e),l=X+(m+u)*c,o=Y+(n+v)*c;x.beginPath();if(!har(0,-1)){x.moveTo(l,o);x.lineTo(l+c,o)}if(!har(0,1)){x.moveTo(l,o+c);x.lineTo(l+c,o+c)}if(!har(-1,0)){x.moveTo(l,o);x.lineTo(l,o+c)}if(!har(1,0)){x.moveTo(l+c,o);x.lineTo(l+c,o+c)}x.stroke()}x.setLineDash([])}
-    const A=z(a,b),M=z(m,n);if(tips.side!==undefined){M[0]+=[1,0,-1,0][tips.side]*c*(F2.w/2+.3);M[1]+=[0,1,0,-1][tips.side]*c*(F2.h/2+.3)}const v=Math.atan2(M[1]-A[1],M[0]-A[0]),s=c*.3+p;
-    for(const[f,b]of[['#fff',c*.24],['#c41e18',c*.13]]){x.strokeStyle=x.fillStyle=f;x.lineWidth=b;x.lineCap=x.lineJoin='round';x.beginPath();x.arc(A[0],A[1],c*.06,0,7);x.moveTo(A[0],A[1]);x.lineTo(M[0],M[1]);x.moveTo(M[0]-Math.cos(v-.6)*s,M[1]-Math.sin(v-.6)*s);x.lineTo(M[0],M[1]);x.lineTo(M[0]-Math.cos(v+.6)*s,M[1]-Math.sin(v+.6)*s);x.stroke()}if(!F.calm)liv=true}
   if(peik!==null&&!(dra&&dra.id==='tast')){const[a,b]=xy(peik);x.strokeStyle='#0f4384';x.lineWidth=3.5;x.strokeRect(X+a*c+2,Y+b*c+2,c-4,c-4)}
   if(dra&&dra.id==='tast'){const f=FORM[B.bil[dra.i].s],v=vis[dra.i];x.strokeStyle='#0f4384';x.lineWidth=4;x.strokeRect(X+v.x*c+1,Y+v.y*c+1,f.w*c-2,f.h*c-2)}
   if(liv){sist=t;if(!rame)rame=requestAnimationFrame(()=>{rame=0;teikn()})}else sist=0;
 }
 // Slik så køen ut fra start, i lite format til slutten
-function kopi(){const s=vis,d=S,g=tips;tips=peik=null;S=I.start.slice();vis=S.map(q=>({x:q%P-1,y:(q/P|0)-1,rute:[],ut:-1,vekk:false,rist:0}));sist=0;teikn();const k=document.createElement('canvas'),p=Math.min(2.5,devicePixelRatio||1),b=B.W*c+2*K,h=B.H*c+2*K+4,m=Math.min(230/b,230/h),r=L.c.width/W;k.width=b*m*p;k.height=h*m*p;k.style.width=b*m+'px';k.setAttribute('role','img');k.setAttribute('aria-label','Slik såg køen ut frå starten');const q=k.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(L.c,(X-K)*r,0,b*r,h*r,0,0,k.width,k.height);S=d;vis=s;tips=g;teikn();return k}
+function kopi(){const s=vis,d=S;peik=null;S=I.start.slice();vis=S.map(q=>({x:q%P-1,y:(q/P|0)-1,rute:[],ut:-1,vekk:false,rist:0}));sist=0;teikn();const k=document.createElement('canvas'),p=Math.min(2.5,devicePixelRatio||1),b=B.W*c+2*K,h=B.H*c+2*K+4,m=Math.min(230/b,230/h),r=L.c.width/W;k.width=b*m*p;k.height=h*m*p;k.style.width=b*m+'px';k.setAttribute('role','img');k.setAttribute('aria-label','Slik såg køen ut frå starten');const q=k.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(L.c,(X-K)*r,0,b*r,h*r,0,0,k.width,k.height);S=d;vis=s;teikn();return k}
 
 // ---------- Fingeren: dra en bil dit det er plass. Et trykk sender den ut når veien er fri ----------
 const bilPaa=e=>{const[a,b]=L.pos(e),u=Math.floor((a-X)/c),v=Math.floor((b-Y)/c);if(u<0||v<0||u>=B.W||v>=B.H)return-1;const q=(v+1)*P+u+1;return S.findIndex((p,i)=>p&&I.C[i].some(d=>p+d===q))};
-function grip(i,id,a=0,b=0){tips=null;const[px,py]=xy(S[i]);dra={id,i,x0:a,y0:b,px,py,ox:px,oy:py,q:S[i],fl:flate(i),flytt:false,dx:0,dy:0}}
+function grip(i,id,a=0,b=0){const[px,py]=xy(S[i]);dra={id,i,x0:a,y0:b,px,py,ox:px,oy:py,q:S[i],fl:flate(i),flytt:false,dx:0,dy:0}}
 const dunk=()=>{const t=performance.now();if(t-dunka>260){dunka=t;F.tone(120,70,.09,'triangle',.12)}};
 function gaaTil(q){const d=dra,v=veg(d.q,q,d.fl);vis[d.i].rute.push(...v);d.q=q;F.tone(190,170,.035,'triangle',.05);if(d.fl.ute.has(q))ut(d.i,q,d.fl.ute.get(q))}
 function folg(){const d=dra;if(d.fl.ute.has(d.q))return ut(d.i,d.q,d.fl.ute.get(d.q));
@@ -195,7 +188,7 @@ L.c.onkeydown=e=>{if(F.stopp())return;const D={ArrowRight:1,ArrowLeft:-1,ArrowDo
 L.c.onblur=()=>{if(dra&&dra.id==='tast')slepp();peik=null;teikn()};
 document.fonts?.ready.then(()=>{if(B){bileta={};teikn()}});
 F.byrja();
-window.__t={LISTE,DAG,F,FORM,Ko,lesBrett,leit,flate,trykk,rygg,kjoretoy,elg,get B(){return B},get I(){return I},get S(){return S},get vis(){return vis},get tips(){return tips},get geo(){return{X,Y,c,K}}}; // til testing
+window.__t={LISTE,DAG,F,FORM,Ko,lesBrett,leit,flate,trykk,rygg,kjoretoy,elg,get B(){return B},get I(){return I},get S(){return S},get vis(){return vis},get geo(){return{X,Y,c,K}}}; // til testing
 }
 </script>
 </body>

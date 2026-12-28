@@ -5,7 +5,7 @@
      tilstand()     det som må lagres for å fortsette senere
      ferdig()       er oppgaven løst?
      plan(bredde)   regner ut mål for lerretene, og teikn() tegner
-     rad()          råd fra bestemor: {t:tekst, gratis:true hvis rådet ikke skal koste noe}
+     rad()          råd fra bestemor: {t:tekst, gratis:true hvis rådet ikke skal koste noe}. Uten denne har spillet ingen Bestemor-knapp
      vunne()        {t:overskrift, p:tekst, del:linje i delt resultat, bok:nummer, bilde:lerret} */
 window.Spel=function(o){
   const SHARE_URL='https://bygdemoro.no/'+o.mappe+'/';
@@ -28,7 +28,7 @@ window.Spel=function(o){
   <div id="stat"><b id="tid">0:00</b><span id="n"></span><span id="h"></span></div>
   <div id="say"><p id="line" aria-live="polite"></p></div>
   <div id="brett"></div>
-  <div id="tools"><button id="hint"></button>${(o.knappar||[]).map(k=>`<button id="${k.id}">${k.t}</button>`).join('')}<button id="again">Start på nytt</button></div>
+  <div id="tools">${o.rad?'<button id="hint"></button>':''}${(o.knappar||[]).map(k=>`<button id="${k.id}">${k.t}</button>`).join('')}<button id="again">Start på nytt</button></div>
   <p id="reglar"><b>Slik gjer du:</b> ${o.reglar}</p>
 </main>
 <section id="books"><div><h2>Bøker frå same bygda</h2><p style="margin-top:8px;max-width:60ch">Spelet er gratis. Det blir betalt av folk som kjøper bygdehumor-romanane til Erik Eggum. ${o.bokTekst}</p><div class="shelf">${BOOKS.map(b=>bookHTML(b)).join('')}</div></div></section>
@@ -74,7 +74,7 @@ window.Spel=function(o){
     $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');$('tLev').textContent='Øving: '+STR[A.s]+' '+(A.at[A.s]+1);
     $('str').hidden=G.mode==='day';$('str').innerHTML=STR.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===G.s}">${t}</button>`).join('');
     $('tid').textContent=clock(G.sec);const[a,b]=o.stat();$('n').textContent=a;$('h').textContent=(G.mode==='day'&&b?STR[s]+'. ':G.mode==='day'?STR[s]:'')+b;
-    $('hint').textContent=s>1?`Bestemor (${Math.max(0,3-G.hints)})`:'Bestemor';$('hint').disabled=stopp()||s>1&&G.hints>=3;
+    if(o.rad){$('hint').textContent=s>1?`Bestemor (${Math.max(0,3-G.hints)})`:'Bestemor';$('hint').disabled=stopp()||s>1&&G.hints>=3}
     for(const k of o.knappar||[]){if(k.av)$(k.id).disabled=k.av();if(k.tekst)$(k.id).textContent=k.tekst()}
     $('snd').textContent=A.sound?'Lyd på':'Lyd av';$('snd').setAttribute('aria-pressed',A.sound);o.teikn();
   }
@@ -87,8 +87,8 @@ window.Spel=function(o){
     if(!dag&&A.s===G.s&&A.at[G.s]===G.i)A.at[G.s]=(G.i+1)%o.liste[G.s].length;
     save();ui();[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.3,'sine',.13,i*.13));
     const v=o.vunne(),bi=v.bok??(dag?G.key:G.i)%3;
-    visD(v.t,`${v.p}${G.hints?` Bestemor hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''}${dag?' '+o.iMorgon:''}`,dag?o.ovKnapp:o.nesteKnapp,()=>start('lev'),
-      `${o.namn}, ${dag?o.dagNamn.toLowerCase()+' '+dayTxt(G.key)+', '+STR[F.s].toLowerCase():oppgNavn()}\n${v.del} på ${clock(G.sec)}${G.hints?'\n👵 × '+G.hints:''}\n${SHARE_URL}`,bookHTML(BOOKS[bi],o.bokwin[bi]));
+    visD(v.t,`${v.p}${o.rad&&G.hints?` Bestemor hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''}${dag?' '+o.iMorgon:''}`,dag?o.ovKnapp:o.nesteKnapp,()=>start('lev'),
+      `${o.namn}, ${dag?o.dagNamn.toLowerCase()+' '+dayTxt(G.key)+', '+STR[F.s].toLowerCase():oppgNavn()}\n${v.del} på ${clock(G.sec)}${o.rad&&G.hints?'\n👵 × '+G.hints:''}\n${SHARE_URL}`,bookHTML(BOOKS[bi],o.bokwin[bi]));
     if(v.bilde)$('dBilde').append(v.bilde);
     gjet.resultat($('gj'),oppg(),tid,dag?o.dagNamn.toLowerCase():oppgNavn());gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]})); // lista til neste oppgave er klar når spilleren går videre
   }
@@ -99,12 +99,12 @@ window.Spel=function(o){
     tapt(t,p,knapp,bok){G.over=true;ui();save();tone(300,70,.6,'sawtooth',.07);visD(t,p+' Klokka går vidare når du prøver att.',knapp,igjen,'',bookHTML(BOOKS[G.i%3],bok))}};
 
   // ---------- Knapper ----------
-  $('hint').onclick=()=>{if(stopp()||F.s>1&&G.hints>=3)return;const r=o.rad();if(!r)return;say(r.t,true);if(!r.gratis&&G.tips!==G.n+'|'+r.t){G.hints++;G.sec+=30;G.tips=G.n+'|'+r.t}ui();save()}; // samme råd to ganger koster bare én gang
+  if(o.rad)$('hint').onclick=()=>{if(stopp()||F.s>1&&G.hints>=3)return;const r=o.rad();if(!r)return;say(r.t,true);if(!r.gratis&&G.tips!==G.n+'|'+r.t){G.hints++;G.sec+=30;G.tips=G.n+'|'+r.t}ui();save()}; // samme råd to ganger koster bare én gang
   $('again').onclick=()=>{if(G.slutt&&!G.over)return;if(G.over)igjen();else if(G.st&&G.n)Sikker(o.sikker,igjen);else say(o.urort)}; // etter siste trekk må seieren få komme først
   $('snd').onclick=()=>{A.sound=!A.sound;save();ui()};
   $('tDay').onclick=()=>{if(G.mode!=='day'||G.key!==day())start('day')};$('tLev').onclick=()=>{if(G.mode!=='lev')start('lev')};
   $('str').onclick=e=>{const q=e.target.closest('button');if(q){A.s=+q.dataset.i;start('lev');$('str').children[A.s].focus({preventScroll:true})}};
-  $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+'. Kvart råd frå bestemor kostar 30 sekund.');
+  $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+(o.rad?'. Kvart råd frå bestemor kostar 30 sekund.':''));
   for(const k of o.knappar||[])$(k.id).onclick=()=>{if(!stopp()||k.alltid){k.fn();ui()}};
   $('dMain').onclick=()=>{$('dlg').close();act()};$('dClose').onclick=()=>$('dlg').close();
   $('dlg').addEventListener('close',()=>{if(G.over&&!G.vunne)igjen()});
