@@ -205,15 +205,16 @@ function board(seed,n,maxLen,hard){
 }
 const day=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
 const dayTxt=k=>k%100+'. '+MND[Math.floor(k/100)%100-1];
-// Ferdige brett. Øvingsbrettene begynner med nøkkelen sin på Gjetordslista. Den følger brettet for alltid, så rekkefølgen kan endres og nye brett settes inn hvor som helst
-const {s:STERK,l:LIV,g:GAL,ds:DAG_STERK,dl:DAG_LIV}=RAKBRETT,FERDIG=[,,STERK,LIV,GAL];
+// Ferdige brett. Øvingsbrettene slutter med nøkkelen sin på Gjetordslista. Den følger brettet for alltid, så rekkefølgen kan endres og nye brett settes inn hvor som helst.
+// Har nettleseren en brett.js fra før nøklene kom, er nøkkelen plassen i lista
+const {s:STERK,l:LIV,g:GAL,ds:DAG_STERK,dl:DAG_LIV}=RAKBRETT,FERDIG=[,,STERK,LIV,GAL],NK=FERDIG.map((l,r)=>l.map((t,i)=>t.split(':')[2]||'slg'[r-2]+(i+1)));
 const STR=['Mild','Mogen','Sterk','Livsfarleg','Galskap'],LV=[1,4,9,9+STERK.length,9+STERK.length+LIV.length],SISTE=LV[4]+GAL.length-1,rung=l=>LV.filter(x=>l>=x).length-1; // styrkene er trinn på samme stige av øvingstønner. LV: første tønne i hver
-const nokkel=l=>{const r=rung(l);return r<2?'m'+l:FERDIG[r][l-LV[r]].split(' ')[0]}; // tønne nummer l på stigen -> nøkkelen
-const nivaa=o=>{if(o[0]==='m')return+o.slice(1);const r='slg'.indexOf(o[0])+2,i=FERDIG[r]?.findIndex(t=>t.startsWith(o+' '))??-1;return i<0?0:LV[r]+i}; // og tilbake. 0 når brettet ikke finnes lenger
+const nokkel=l=>{const r=rung(l);return r<2?'m'+l:NK[r][l-LV[r]]}; // tønne nummer l på stigen -> nøkkelen
+const nivaa=o=>{if(o[0]==='m')return+o.slice(1);const r='slg'.indexOf(o[0])+2,i=NK[r]?.indexOf(o)??-1;return i<0?0:LV[r]+i}; // og tilbake. 0 når brettet ikke finnes lenger
 const dagNr=k=>Math.round(Date.UTC(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100)/864e5),dagLiv=k=>dagNr(k)%2===1; // annenhver dag sterk og livsfarlig
 const make=(mode,lev,key)=>{
   if(mode==='day'){const p=dagLiv(key)?DAG_LIV:DAG_STERK;return lesBrett(p[Math.floor(dagNr(key)/2)%p.length])}
-  const r=rung(lev);if(r>1)return lesBrett(FERDIG[r][lev-LV[r]].split(' ')[1]);
+  const r=rung(lev);if(r>1)return lesBrett(FERDIG[r][lev-LV[r]]);
   return board(7000+lev,[6,8,9,10,11,12][lev-1]||13,Math.min(9,3+lev),lev>1?2:0);
 };
 const navn=l=>STR[rung(l)]+' '+(l-LV[rung(l)]+1),liv=()=>G.mode==='day'?dagLiv(G.key):rung(G.level)>=3;

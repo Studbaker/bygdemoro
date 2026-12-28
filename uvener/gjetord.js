@@ -85,7 +85,7 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
     lag.querySelector('h2').innerHTML=esc(hva)+(lost(o)?' <span role="img" aria-label="løyst">✓</span>':'');
     fyrre.hidden=neste.hidden=valg.hidden=!n;fyrre.disabled=!i;neste.disabled=i===n-1;
     // Tittelen er en velger, så spilleren kan hoppe rett til en oppgave. De løste har hake. Den tegnes bare på nytt når noe er endret, ellers lukkes den mens spilleren blar i den
-    if(n){const namn=hva.replace(/\d+$/,''),h=Array.from({length:n},(_,j)=>`<option value="${j}">${esc(namn)+(j+1)}${lost(nk(j))?' ✓':''}</option>`).join('');if(valg.h!==h){valg.h=h;valg.innerHTML=h}valg.value=i}
+    if(n){const namn=hva.replace(/\d+$/,''),h=Array.from({length:n},(_,j)=>`<option value="${j}">${esc(namn)+(j+1)}${nk&&lost(nk(j))?' ✓':''}</option>`).join('');if(valg.h!==h){valg.h=h;valg.innerHTML=h}valg.value=i}
     gaa.textContent=ny?'Start':`Hald fram frå ${klokke(sek)}`;
     const paa=f?'i bygdelaget':'på Gjetordslista',namnet=f?'bygdelaget':'Gjetordslista';
     lag.querySelector('p').textContent=!tel?'Tida di i dag er ført. No er det for moro.':nr?nr>1?`Du er nummer ${nr} ${paa}.`:`Du leier ${paa}.`:l.length?`${l[1]?'Desse':'Denne'} må du slå ${paa}:`:venter?`Hentar ${namnet} …`:uten?`Får ikkje tak i ${namnet} no.`:f?'Ingen i bygdelaget har tid her enno.':'Ingen står på Gjetordslista enno.';
