@@ -22,7 +22,7 @@ function tegn(){
   const lister=Object.keys(OPPGAVER).map(s=>{const o=OPPGAVER[s],l=[...Object.keys(r.t).filter(k=>k.startsWith(s+'|d')&&KJEND(k)).sort().reverse(),...REKKJE.filter(k=>r.t[k]&&k.startsWith(s+'|'))];if(!l.length)return'';
     return`<details data-s="${s}"${opne.has(s)?' open':''}><summary><b>${o.namn}</b> <span>${l.length} ${l.length===1?'liste':'lister'}</span></summary><div class="lister">${l.map(k=>{
       const q=k.split('|')[1],dag=q[0]==='d'?+q.slice(1):0,e=L.rader(r,k),eg=e.findIndex(e=>lik(e.n,jeg)),tittel=dag?dag===idag?o.dag:`${o.dag} ${dag%100}.${Math.floor(dag/100)%100}.`:NAMN[k];
-      return`<div><h4>${dag&&dag!==idag?esc(tittel):`<a href="${o.sti}/#u=${q}">${esc(tittel)}</a>`}</h4><ol>${[0,1,2,3,Math.max(4,eg)].filter(i=>e[i]).map(i=>`<li${i===eg?' class="meg"':''}><i>${i+1}</i><b>${esc(e[i].n)}</b><span>${klokke(e[i].t)}</span></li>`).join('')}</ol></div>`}).join('')}</div></details>`}).join('');
+      return`<div><h4>${dag&&dag!==idag?esc(tittel):`<a href="${o.sti}/#u=${q}">${esc(tittel)}</a>`}</h4><ol>${e.map((x,i)=>i<20||i===eg?`<li${i===eg?' class="meg"':''}><i>${i+1}</i><b>${esc(x.n)}</b><span>${klokke(x.t)}</span></li>`:'').join('')}</ol></div>`}).join('')}</div></details>`}).join('');
   boks.firstElementChild.innerHTML=`<div class="bl med"><div><h2>${L.lag.length>1?'Bygdelaga dine':'Bygdelag'}</h2>
 ${hilsen&&`<p class="hilsen" role="status">${esc(hilsen)}</p>`}
 ${L.lag.length>1?`<div class="faner" role="group" aria-label="Vel bygdelag">${L.lag.map(l=>`<button data-gjer="vel" data-k="${l.k}" aria-pressed="${l.k===valt}">${esc(l.n)}</button>`).join('')}</div>`:`<h3>${namn}</h3>`}
