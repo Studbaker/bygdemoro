@@ -4,4 +4,5 @@ Gratis nettspel frå bygda, på [bygdemoro.no](https://bygdemoro.no/). Rein HTML
 
 - `index.html`: samlesida, med lenkje til dagens sudoku på sudokurs.no
 - `rakfisk-ut/`, `blandevatn/`, `vedskjulet/`: spela
-- `gjetord.js`: Gjetordslista, «Er du sikker?» og påbyrja oppgåver. Same fil i alle spelmappene, så endringar må kopierast til alle tre.
+- `gjetord.js`: Gjetordslista, «Er du sikker?» og påbyrja oppgåver. Same fil i alle spelmappene, så endringar må kopierast til alle. Øvst står adressa til den felles lista.
+- `rakfisk-ut/brett.js`: ferdige brett til Sterk, Livsfarleg, Galskap og dagens tønne. Nummeret i lista er nøkkelen på Gjetordslista, så nye brett må leggjast til sist.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Rakfisk ut!</title>
-<meta name="claude:search" content="Eit lite norsk puslespel på nynorsk der du trykkjer rakfisk ut av ei tønne utan at han krasjar. Pilspel (arrow puzzle, tap away) med fisk i staden for piler, tre forsøk, dagens tønne og øvingstønner i fire styrkar, ein teljar for kor mange som har klart dagens tønne, og Gjetordslista med dei fem beste tidene for kvar tønne. Raud låvevegg, tretønne eller firkanta butt sedd ovanfrå og tørr bygdehumor, med humorbøker frå Valdres nedst.">
+<meta name="claude:search" content="Eit lite norsk puslespel på nynorsk der du trykkjer rakfisk ut av ei tønne utan at han krasjar. Pilspel (arrow puzzle, tap away) med fisk i staden for piler, tre forsøk, dagens tønne og øvingstønner i fem styrkar. Sterk og Livsfarleg er store brett med hundrevis av tynne fiskar, og Galskap er ei kasse i 3D som du snur på. Det er òg ein teljar for kor mange som har klart dagens tønne, og Gjetordslista med dei fem beste tidene for kvar tønne. Raud låvevegg, tretønne eller firkanta butt sedd ovanfrå og tørr bygdehumor, med humorbøker frå Valdres nedst.">
 <meta name="description" content="Trykk fisken ut av tønna utan at han krasjar. Ny tønne kvar dag, heilt gratis.">
 <meta property="og:title" content="Rakfisk ut!">
 <meta property="og:description" content="Trykk fisken ut av tønna utan at han krasjar. Ny tønne kvar dag, heilt gratis.">
@@ -28,18 +28,21 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(
 header,#tabs,#stat,#say,#tools{padding-inline:16px}
 #hjem{display:inline-block;margin:-6px 16px 0;padding:6px 0;font-size:15px;text-underline-offset:3px}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{font-size:clamp(26px,8vw,42px);white-space:nowrap}
+h1{font-size:clamp(24px,7.2vw,42px);white-space:nowrap}
 header nav{display:flex;gap:14px}
-header button{background:none;padding:10px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+header button{white-space:nowrap;background:none;padding:10px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #tabs{display:flex;gap:8px;margin-top:8px}
 #tabs button{flex:1}
 #tabs [aria-pressed=true]{background:var(--cream);color:var(--ink)}
-#str{display:grid;grid-template-columns:repeat(4,auto);gap:4px;margin:8px 16px 0;padding:4px;border-radius:10px;background:var(--deep)}
-#str button{padding:6px 4px;font-size:15px;background:none}
+#str{display:grid;grid-template-columns:repeat(5,auto);gap:3px;margin:8px 16px 0;padding:4px;border-radius:10px;background:var(--deep)}
+#str button{padding:6px 2px;font-size:clamp(13px,3.9vw,15px);background:none}
 #str [aria-pressed=true]{background:var(--gul);color:var(--ink)}
 #cnt{margin:8px 16px 0;padding:10px 12px;border-radius:10px;background:var(--deep);font-weight:600;font-size:15px;line-height:1.35;text-align:center}
 #hint:disabled{opacity:.5}
 .tall #stat{position:sticky;top:0;z-index:2;background:var(--barn);padding-block:6px}
+.tall #say{position:sticky;top:44px;z-index:1;pointer-events:none}
+.tall #tools button{padding-inline:6px;font-size:clamp(14px,4vw,16px)}
+.tall #tools .zoom{font-size:24px}
 .tall #tools{position:sticky;bottom:0;z-index:2;padding-block:8px;background:var(--barn)}
 #stat{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-weight:600}
 #pins{display:flex;gap:3px}
@@ -56,6 +59,7 @@ canvas{display:block;width:100%;cursor:pointer;-webkit-tap-highlight-color:trans
 #haze{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(circle,rgba(176,196,60,.75),rgba(150,175,40,.35) 55%,transparent 72%)}
 #tools{display:flex;gap:8px;padding-bottom:26px}
 #tools button{flex:1}
+#tools .zoom{flex:0 0 46px;padding:0;font-size:24px}
 #books{background:var(--cream);color:var(--ink);padding:36px 16px 44px}
 #books>div{max-width:920px;margin:0 auto}
 h2{font-size:clamp(26px,6vw,36px)}
@@ -90,7 +94,7 @@ dialog .book img{width:84px}
   <div id="stat"><div id="pins" role="img"></div><span id="left"></span><span id="smell"></span></div>
   <div id="say"><p id="line" aria-live="polite"></p></div>
   <div id="wrap"><canvas id="c" tabindex="0" role="application" aria-label="Tønne med rakfisk. Vel fisk med piltastane og trykk Enter for å sende han ut."></canvas><div id="haze"></div></div>
-  <div id="tools"><button id="hint">Spør bestemor</button><button id="again">Start på nytt</button></div>
+  <div id="tools"><button id="hint">Spør bestemor</button><button id="ut" class="zoom" aria-label="Vis mindre" hidden>−</button><button id="inn" class="zoom" aria-label="Vis større" hidden>+</button><button id="again">Start på nytt</button></div>
 </main>
 <section id="books"><div>
   <h2>Bøker frå same bygda</h2>
@@ -105,6 +109,7 @@ dialog .book img{width:84px}
   <div id="dBook"></div>
 </dialog>
 <script src="gjetord.js"></script>
+<script src="brett.js"></script>
 <script>
 {
 // ---------- Innhold som er lett å endre ----------
@@ -158,45 +163,34 @@ function tryBoard(n,maxLen,r,mix=.55,rows=0){ // rows gir firkantet butt, ellers
   }
   return{n,h,box:!!rows,fish,cells,own,inn,k,fill:own.size/cells.length};
 }
-// Livsfarlige butter: hver ny fisk legges slik at den sperrer for flest mulig av dem som hadde fri vei
-function trang(n,rows,r){
-  const own=new Map,fish=[],inn=(x,y)=>x>=0&&y>=0&&x<n&&y<rows,k=(x,y)=>y*64+x,cells=[];
-  for(let y=0;y<rows;y++)for(let x=0;x<n;x++)cells.push([x,y]);
-  const ray=(x,y,d)=>{const o=[];for(;;){x+=DIR[d][0];y+=DIR[d][1];if(!inn(x,y))return o;if(own.has(k(x,y)))return null;o.push(k(x,y))}};
-  let free=[]; // veiene ut for fiskene som er ledige nå
-  for(;;){
-    const opt=[],hot=new Map;free.forEach(q=>q.forEach(c=>hot.set(c,(hot.get(c)||0)+1)));
-    for(const[x,y]of cells)if(!own.has(k(x,y)))for(let d=0;d<4;d++){
-      const bx=x-DIR[d][0],by=y-DIR[d][1];if(!inn(bx,by)||own.has(k(bx,by)))continue;
-      const q=ray(x,y,d);if(q)opt.push([x,y,d,q,q.length*.6+(hot.get(k(x,y))||0)*4+(hot.get(k(bx,by))||0)*4+r()*n*.8]);
-    }
-    if(!opt.length)break;
-    opt.sort((a,b)=>b[4]-a[4]);
-    const long=r()<.08,want=long?25+Math.floor(r()*45):3+Math.floor(r()*5);let best=null;
-    for(let i=0;i<Math.min(opt.length,60);i++){
-      const[x,y,d,q]=opt[i],ban=new Set(q),body=[[x,y],[x-DIR[d][0],y-DIR[d][1]]],used=new Set(body.map(p=>k(...p)));
-      let left=free.filter(f=>!f.some(c=>used.has(c)));
-      while(body.length<want||left.length&&body.length<want+12){
-        const[a,b]=body[body.length-1],nx=[];
-        for(const[p,s]of DIR){const u=a+p,v=b+s,c=k(u,v);if(inn(u,v)&&!own.has(c)&&!used.has(c)&&!ban.has(c)){
-          let f=0,near=99;for(const[g,j]of DIR)if(inn(u+g,v+j)&&!own.has(k(u+g,v+j))&&!used.has(k(u+g,v+j)))f++;
-          for(const l of left)for(const c of l)near=Math.min(near,Math.abs((c&63)-u)+Math.abs((c>>6)-v));
-          nx.push([u,v,f*.7+r()*1.2+(left.length?near*1.1:0)])}}
-        if(!nx.length)break;
-        nx.sort((s,t)=>s[2]-t[2]);const c=k(nx[0][0],nx[0][1]);body.push(nx[0].slice(0,2));used.add(c);left=left.filter(l=>!l.includes(c));
-      }
-      const cost=left.length*10+(q.length<2?8-q.length*3:0)-Math.min(body.length,want)*(long?.25:.35);
-      if(!best||cost<best.cost)best={cost,body,d,q,left};
-    }
-    if(best.left.length>1&&own.size>cells.length*.68)break;
-    const id=fish.length;best.body.forEach(p=>own.set(k(...p),id));free=[...best.left,best.q];
-    fish.push({body:best.body.reverse(),d:best.d,hue:Math.floor(r()*4)});
+// Sterk, Livsfarleg og Galskap: store ferdige brett fra brett.js, med tynne fisker. En kasse har seks sider, og fiskene ligger rundt kantene.
+// Sidene: foran, høyre, bak, venstre, topp, bunn. Hver har et hjørne O, retningene U og V, og N som peker ut av kassa. X går mot høyre, Y ned og Z innover
+const kryss=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],prikk=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];
+const sider=([a,b,c])=>(c?[[[0,0,0],[1,0,0],[0,1,0],a,b],[[a,0,0],[0,0,1],[0,1,0],c,b],[[a,0,c],[-1,0,0],[0,1,0],a,b],[[0,0,c],[0,0,-1],[0,1,0],c,b],[[0,0,c],[1,0,0],[0,0,-1],a,c],[[0,b,0],[1,0,0],[0,0,1],a,c]]:[[[0,0,0],[1,0,0],[0,1,0],a,b]]).map(([O,U,V,w,h])=>({O,U,V,w,h,N:kryss(U,V).map(v=>-v)}));
+// Ett steg i retning d fra ruta [x,y,side]. Gir ny rute og retningen videre der, også rundt kanten på en kasse
+function videre(F,[x,y,s],d){
+  const f=F[s],X=x+DIR[d][0],Y=y+DIR[d][1];if(X>=0&&Y>=0&&X<f.w&&Y<f.h)return[[X,Y,s],d];
+  const D=[0,1,2].map(q=>f.U[q]*DIR[d][0]+f.V[q]*DIR[d][1]),t=F.findIndex(g=>prikk(g.N,D)>.5),g=F[t],P=[0,1,2].map(q=>f.O[q]+f.U[q]*(x+.5)+f.V[q]*(y+.5)+D[q]*.5-f.N[q]*.5-g.O[q]);
+  return[[Math.floor(prikk(P,g.U)),Math.floor(prikk(P,g.V)),t],DIR.findIndex(([p,q])=>Math.abs(prikk(f.N,g.U)+p)<.1&&Math.abs(prikk(f.N,g.V)+q)<.1)];
+}
+function lesBrett(t){
+  const[m,kode]=t.split(':'),mal=m.split(',').map(Number),F=sider(mal),raa=atob(kode),k=(x,y,s=0)=>s*4096+y*64+x,own=new Map,fish=[];
+  let n=0,p=0;for(const f of F){f.s=n;n+=f.w*f.h}
+  const les=b=>{let v=0;while(b--){v=v*2+(raa.charCodeAt(p>>3)>>(7-(p&7))&1);p++}return v},bit=Math.ceil(Math.log2(n));
+  for(let antal=les(9);antal--;){
+    let c=les(bit),s=F.length-1;while(F[s].s>c)s--;c-=F[s].s;
+    const d=les(2),body=[[c%F[s].w,Math.floor(c/F[s].w),s]],inn=[],ut=[d];let e=(d+2)%4; // body går fra hodet og bakover. inn og ut er sidene av ruta kroppen går gjennom
+    for(;;){inn.push(e);const[q,kurs]=videre(F,body[body.length-1],e);body.push(q);ut.push((kurs+2)%4);const r=les(2);if(r===3)break;e=(kurs+(r===2?3:r))%4}
+    inn.push(-1);const id=fish.length;for(const q of body)own.set(k(...q),id);
+    fish.push({body:body.reverse(),inn:inn.reverse(),ut:ut.reverse(),d});
   }
-  return{n,h:rows,box:true,fish,cells,own,inn,k,fill:own.size/cells.length};
+  // naboer får ulik farge, så strekene er lettere å skille
+  fish.forEach((f,i)=>{const tal=[0,0,0,0,0,0];for(const q of f.body)for(let d=0;d<4;d++){const x=q[0]+DIR[d][0],y=q[1]+DIR[d][1],o=own.get(k(x,y,q[2]));if(o!==undefined&&o<i)tal[fish[o].hue]++}let b=i*5%6;for(let j=0;j<6;j++)if(tal[(i*5+j)%6]<tal[b])b=(i*5+j)%6;f.hue=b});
+  return{n:mal[0],h:mal[1],box:true,strek:true,kube:mal.length===3?mal:null,F,fish,own,k,inn:(x,y,s=0)=>x>=0&&y>=0&&x<F[s].w&&y<F[s].h,fill:own.size/n};
 }
 function ahead(b,i,gone){ // [antall frie ruter, fisken som sperrer eller -1]
-  const f=b.fish[i];let[x,y]=f.body[f.body.length-1],c=0;
-  for(;;){x+=DIR[f.d][0];y+=DIR[f.d][1];if(!b.inn(x,y))return[c,-1];const o=b.own.get(b.k(x,y));if(o!==undefined&&!gone.has(o))return[c,o];c++}
+  const f=b.fish[i];let[x,y,s]=f.body[f.body.length-1],c=0;
+  for(;;){x+=DIR[f.d][0];y+=DIR[f.d][1];if(!b.inn(x,y,s))return[c,-1];const o=b.own.get(b.k(x,y,s));if(o!==undefined&&!gone.has(o))return[c,o];c++}
 }
 function waves(b){const g=new Set;let w=0;while(g.size<b.fish.length){const f=b.fish.map((_,i)=>i).filter(i=>!g.has(i)&&ahead(b,i,g)[1]<0);if(!f.length)return 0;f.forEach(i=>g.add(i));w++}return w}
 function board(seed,n,maxLen,hard){
@@ -207,23 +201,20 @@ function board(seed,n,maxLen,hard){
 }
 const day=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
 const dayTxt=k=>k%100+'. '+MND[Math.floor(k/100)%100-1];
-const LV=[1,4,9,29],STR=['Mild','Mogen','Sterk','Livsfarleg'],rung=l=>LV.filter(x=>l>=x).length-1; // styrkene er trinn på samme stige av øvingstønner
-const BUTT=[1101425,1100291,1301869,1200846,1101278,1100414,1300899,1100998,1102210,1202262,1301415,1201770,1300427,1101145,1101899,1302243,1301179,1100712,1100172,1201714,1300956,1200650,1301717,1300906,1201567,1200727,1201999,1100084,1102148,1300409,1202333,1301827,1301326,1101375,1300235,1301965,1200424,1101586,1200970,1100545]; // frø til de vanskeligste av flere tusen genererte butter, lettest først
-const KJEMPE=[10400391,10200321,10100103,10300292,10200482,10400857,10300118,10100038,10400580,10400116,10100045,10100294,10300540,10300786,10400256,10200447,10400681,10100842,10400483,10100644,10300707,10300532,10400450,10100334,10100484,10400049,10300230,10200562,10400486,10100112,10200521,10300537,10200766,10300067,10200651,10400530,10100139,10400022,10400700,10100413],DAG_STERK=[3200467,3200392,3102166,3101223,3202138,3100572,3102046,3100143,3200223,3201662,3101928,3100905,3101648,3100028,3101203,3100440,3201367,3201908,3201673,3101898,3201965,3201967,3101728,3201949,3100884,3200964,3201195,3200691,3200002,3201600,3200473,3201496,3200034,3100870,3201850,3101785,3100232,3201003,3201163,3200544,3101436,3102038,3200272,3100957,3202121,3201188,3201084,3102003,3101324,3201431],DAG_LIV=[10100298,10200598,10100696,10400678,10200516,10300370,10300571,10200419,10300594,10100230,10400520,10400247,10200344,10400800,10300710,10200002,10300694,10200222,10100296,10100796,10400141,10400154,10300393,10100786,10300628,10400533,10200134,10100216,10400650,10200118,10200485,10400451,10100687,10100457,10400558,10100154,10400401,10100815,10300146,10300821]; // frø til livsfarlige butter og til dagens butt
-const kjempe=f=>trang(18,36,rng(f)),sterk=f=>tryBoard(18,6,rng(f),.05,21);
+const LV=[1,4,9,29,69],STR=['Mild','Mogen','Sterk','Livsfarleg','Galskap'],rung=l=>LV.filter(x=>l>=x).length-1; // styrkene er trinn på samme stige av øvingstønner
+const {s:STERK,l:LIV,g:GAL,ds:DAG_STERK,dl:DAG_LIV}=RAKBRETT; // ferdige brett. Nummeret i lista er også nøkkelen på Gjetordslista, så nye brett må legges til sist
 const dagNr=k=>Math.round(Date.UTC(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100)/864e5),dagLiv=k=>dagNr(k)%2===1; // annenhver dag sterk og livsfarlig
 const make=(mode,lev,key)=>{
-  if(mode==='day'){const p=dagLiv(key)?DAG_LIV:DAG_STERK,f=p[Math.floor(dagNr(key)/2)%p.length];return dagLiv(key)?kjempe(f):sterk(f)}
-  if(lev>=LV[3])return kjempe(KJEMPE[(lev-LV[3])%KJEMPE.length]);
-  if(lev>=LV[2])return sterk(BUTT[(lev-LV[2])%BUTT.length]);
+  if(mode==='day'){const p=dagLiv(key)?DAG_LIV:DAG_STERK;return lesBrett(p[Math.floor(dagNr(key)/2)%p.length])}
+  const r=rung(lev),l=[,,STERK,LIV,GAL][r];if(l)return lesBrett(l[(lev-LV[r])%l.length]);
   return board(7000+lev,[6,8,9,10,11,12][lev-1]||13,Math.min(9,3+lev),lev>1?2:0);
 };
-const navn=l=>STR[rung(l)]+' '+(l-LV[rung(l)]+1),liv=()=>G.mode==='day'?dagLiv(G.key):rung(G.level)===3;
+const navn=l=>STR[rung(l)]+' '+(l-LV[rung(l)]+1),liv=()=>G.mode==='day'?dagLiv(G.key):rung(G.level)>=3;
 
 // ---------- Tilstand ----------
 const $=i=>document.getElementById(i),KEY='rakfisk-ut-1';
-let A={level:1,at:[],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,B,gone,anim=new Map,shake=new Map,hintF=-1,hintT=0,sel=-1,raf=0;
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let A={level:1,at:[],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,B,gone,anim=new Map,shake=new Map,hintF=-1,hintT=0,sel=-1,raf=0,klar=false; // klar: siden er lastet, og videre valg er spillerens
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,NAER=matchMedia('(pointer:coarse)').matches?'Med to fingrar ser du nærare.':'Trykk på pluss for å sjå nærare.';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let bag={};
@@ -236,20 +227,21 @@ const forfra=g=>({...g,gone:[],miss:0,log:'',sec:g.over&&g.miss<3?0:g.sec,tries:
 const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v||g.over&&g.miss<3?ny:g.over?forfra(g):g};
 function start(mode,keep){
   const key=day();
-  G=keep||fortsett({v:7,mode,level:A.level,key,gone:[],miss:0,log:'',sec:0,tries:1,hints:0,over:false});
-  A.cur=G;if(!G.over)huskOppgave(A.paa,oppg(),G,key);B=make(G.mode,G.level,G.key);gone=new Set(G.gone);anim.clear();shake.clear();hintF=sel=-1;
-  say(G.over?LAST:G.gone.length||G.miss?'Tønna står slik du gjekk frå ho. Det gjer lukta òg.':G.mode==='day'?'Dagens tønne, '+dayTxt(G.key)+'. Alle får den same.'+(liv()?' Bestemor hjelper berre tre gonger.':''):G.level===1?'Trykk på ein fisk som har fri veg ut. Hovudet viser retninga.':['Mild tønne. Ho kan serverast til byfolk.','Mogen tønne. No byrjar det å smake noko.','Sterk butt. Naboen er varsla.','Livsfarleg butt. Bestemor hjelper berre tre gonger.'][rung(G.level)]);
+  G=keep||fortsett({v:8,mode,level:A.level,key,gone:[],miss:0,log:'',sec:0,tries:1,hints:0,over:false});
+  A.cur=G;if(!G.over)huskOppgave(A.paa,oppg(),G,key);B=make(G.mode,G.level,G.key);gone=new Set(G.gone);anim.clear();shake.clear();hintF=sel=press=-1;nyttSyn();
+  say(G.over?LAST:G.gone.length||G.miss?'Tønna står slik du gjekk frå ho. Det gjer lukta òg.':G.mode==='day'?'Dagens tønne, '+dayTxt(G.key)+'. Alle får den same.':G.level===1?'Trykk på ein fisk som har fri veg ut. Hovudet viser retninga.':['Mild tønne. Ho kan serverast til byfolk.','Mogen tønne. No byrjar det å smake noko.','Sterk butt. Fisken er tynn no. '+NAER,'Livsfarleg butt. '+NAER,'Galskap. Dra for å snu kassa. Lukta er på alle seks sidene.'][rung(G.level)]);
   layout();ui();save();gjet.hent(oppg());
+  if(klar&&B.strek)setTimeout(()=>scrollTo({top:cv.getBoundingClientRect().top+scrollY-50,behavior:calm?'auto':'smooth'})); // store brett trenger hele skjermen
 }
 const retry=()=>start(G.mode,forfra(G));
 function ui(){
   $('tDay').setAttribute('aria-pressed',G.mode==='day');$('tLev').setAttribute('aria-pressed',G.mode!=='day');
-  $('tLev').textContent='Øving: '+navn(A.level);$('hint').textContent=liv()?'Bestemor ('+Math.max(0,3-G.hints)+')':'Spør bestemor';$('hint').disabled=liv()&&G.hints>=3;$('game').classList.toggle('tall',B.h>30);cntUi();
+  $('tLev').textContent='Øving: '+navn(A.level);$('hint').textContent=liv()?'Bestemor ('+Math.max(0,3-G.hints)+')':B.strek?'Bestemor':'Spør bestemor';$('hint').disabled=liv()&&G.hints>=3;$('game').classList.toggle('tall',!!B.strek);$('inn').hidden=$('ut').hidden=!B.strek;$('ut').disabled=syn.z<=1;$('inn').disabled=syn.z>=4;cntUi();
   $('str').hidden=G.mode==='day';$('str').innerHTML=STR.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===rung(G.level)}">${t}</button>`).join('');
   $('pins').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 17 32" class="${i<3-G.miss?'':'off'}"><path d="M2 2h5v11l-2 3 2 3v11H4L1 17z" fill="#f0c27a"/><path d="M15 2h-5v11l2 3-2 3v11h3l3-13z" fill="#d79a4c"/><path d="M3 14h11v4H3z" fill="#5d5a57"/></svg>`).join('');
   $('pins').setAttribute('aria-label',3-G.miss+' av 3 forsøk att');
   const l=B.fish.length-gone.size;$('left').innerHTML=`<b id="tid">${clock(G.sec)}</b> ${l} fisk`;
-  $('smell').textContent=SMELL[G.miss];$('haze').style.opacity=[0,.3,.6,1][G.miss];
+  $('smell').textContent=SMELL[G.miss];$('haze').style.opacity=(B.strek?[0,.16,.32,1]:[0,.3,.6,1])[G.miss];
   $('snd').textContent=A.sound?'Lyd på':'Lyd av';$('snd').setAttribute('aria-pressed',A.sound);
 }
 
@@ -265,7 +257,7 @@ function tone(f,g,t,type='sine',v=.16){
 const cv=$('c'),main=cv.getContext('2d');let cx=main,still=document.createElement('canvas'),stillKey='',press=-1;let W=0,H=0,S=0,O=0,base;
 const COL=[['#c9d8dc','#8fa9b3','#f3f7f4'],['#f0a893','#cf7663','#ffe3d3'],['#d9c27a','#a88d44','#fbf0c4'],['#b9a5c9','#8a7099','#efe3f3']];
 function layout(){
-  W=cv.clientWidth||360;{const lim=innerWidth>innerHeight?Math.max(B.box?520:330,innerHeight-120):1e9;S=B.box?Math.min(W/(B.n+1.7),B.h>30?1e9:lim/(B.h+1.9)):Math.min(W,lim)/(B.n+2.1);H=Math.round(S*(B.h+(B.box?1.9:2.1)))}
+  W=cv.clientWidth||360;if(B.strek)return strekLayout();cv.style.touchAction='';{const lim=innerWidth>innerHeight?Math.max(B.box?520:330,innerHeight-120):1e9;S=B.box?Math.min(W/(B.n+1.7),B.h>30?1e9:lim/(B.h+1.9)):Math.min(W,lim)/(B.n+2.1);H=Math.round(S*(B.h+(B.box?1.9:2.1)))}
   const p=Math.min(2,devicePixelRatio||1)*1;cv.width=W*p;cv.height=H*p;cv.style.height=H+'px';
   O=[(W-S*B.n)/2,(H-S*B.h)/2];
   stillKey='';still.width=cv.width;still.height=cv.height;base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;
@@ -314,6 +306,7 @@ function drawFish(i,off,mood){
   if(i===hintF||i===sel||i===press){cx.strokeStyle='#f5bd3b';cx.lineWidth=S*(B.box?.16:.1);poly(bod);cx.stroke()}
 }
 function draw(){
+  if(B.strek)return strekTeikn();
   const t=performance.now(),top=[],idle=[],hit=[];let live=false;
   B.fish.forEach((f,i)=>{
     const a=anim.get(i),s=shake.get(i);
@@ -333,6 +326,127 @@ function draw(){
   if(hintF>=0&&t>hintT){hintF=-1}else if(hintF>=0)live=true;
   cancelAnimationFrame(raf);if(live||anim.size)raf=requestAnimationFrame(draw);
 }
+
+// ---------- Strekbrett: tynne fisker på en stor butt, eller på en kasse som kan snus ----------
+const SCOL=['#d3e0e4','#f4a58d','#e9ca64','#cbb0ea','#95d4ab','#88bff2'];
+let syn={z:1,x:0,y:0,R:null},linjer=null,linjeKey='',prikkar=null,snurr=false,fart=[0,0],vend=-1,sistT=0; // syn: zoom, forskyvning og hvordan kassa er snudd. vend: sida som skal fram
+function nyttSyn(){syn={z:1,x:0,y:0,R:[[1,0,0],[0,1,0],[0,0,1]]};linjeKey='';prikkar=null;fart=[0,0];vend=-1;snurr=!!B.kube&&!calm;if(B.kube){drei(-.62,0);drei(0,.5)}}
+function strekLayout(){
+  const lim=Math.max(330,innerHeight-112),p=Math.min(2.5,devicePixelRatio||1);
+  if(B.kube){H=Math.round(Math.min(W,lim));S=(Math.min(W,H)/2-4)/(Math.hypot(...B.kube)*.465)}
+  else{S=Math.min((W-4)/(B.n+1.2),Math.max(lim/(B.h+1.2),9));H=Math.round(S*(B.h+1.2))}
+  cv.width=W*p;cv.height=H*p;cv.style.height=H+'px';O=[(W-S*B.n)/2,(H-S*B.h)/2];zoom(1);
+}
+// Gjør kassa om til skjerm: snu den a radianer mot høyre og b nedover
+function drei(a,b){
+  const blande=(u,v,c,s)=>u.map((q,i)=>q*c+v[i]*s);let[x,y,z]=syn.R;
+  [x,z]=[blande(x,z,Math.cos(a),-Math.sin(a)),blande(z,x,Math.cos(a),Math.sin(a))];[y,z]=[blande(y,z,Math.cos(b),-Math.sin(b)),blande(z,y,Math.cos(b),Math.sin(b))];
+  const l=Math.hypot(...z);z=z.map(q=>q/l);const d=prikk(x,z);x=x.map((q,i)=>q-d*z[i]);const m=Math.hypot(...x);x=x.map(q=>q/m);syn.R=[x,kryss(z,x),z];
+}
+const synleg=s=>!B.kube||prikk(syn.R[2],B.F[s].N)<-.02;
+function mat(s){ // fra ruter på side s til punkter på skjermen
+  const q=S*syn.z;if(!B.kube)return[q,0,0,q,W/2+(O[0]-W/2-syn.x)*syn.z,H/2+(O[1]-H/2-syn.y)*syn.z];
+  const f=B.F[s],[a,b]=syn.R,P=f.O.map((v,i)=>v-B.kube[i]/2);return[q*prikk(a,f.U),q*prikk(b,f.U),q*prikk(a,f.V),q*prikk(b,f.V),W/2+q*prikk(a,P),H/2+q*prikk(b,P)];
+}
+function zoom(k,X=W/2,Y=H/2){ // zoomer rundt et punkt på skjermen
+  const z=Math.max(1,Math.min(4,syn.z*k));
+  if(!B.kube){syn.x+=(X-W/2)*(1/syn.z-1/z);syn.y+=(Y-H/2)*(1/syn.z-1/z)}
+  syn.z=z;const mx=W/2*(1-1/z),my=H/2*(1-1/z);syn.x=Math.max(-mx,Math.min(mx,syn.x));syn.y=Math.max(-my,Math.min(my,syn.y));
+  cv.style.touchAction=B.kube||z>1?'none':'pan-y';$('ut').disabled=z<=1;$('inn').disabled=z>=4;draw();
+}
+function vis(i){ // sørger for at hodet til fisk i er på skjermen
+  const[x,y,s]=B.fish[i].body.at(-1);if(B.kube){vend=s;snurr=false;fart=[0,0]}else if(syn.z>1){syn.x=O[0]+(x+.5)*S-W/2;syn.y=O[1]+(y+.5)*S-H/2;zoom(1)}
+}
+// Stedet u ruter fra halen: [side, x, y, retning]. Etter hodet går veien rett fram, også ut over kanten
+function sted(f,u){
+  const L=f.body.length,j=Math.round(u);
+  if(j>=L-1||j<0){const q=f.body[j<0?0:L-1],v=DIR[j<0?f.ut[0]:f.d],w=j<0?u:u-L+1;return[q[2],q[0]+.5+v[0]*w,q[1]+.5+v[1]*w,v[0],v[1]]}
+  const q=f.body[j],b=DIR[f.ut[j]],a=j?DIR[f.inn[j]]:[-b[0],-b[1]],t=u-j+.5,w=1-t;
+  return[q[2],q[0]+.5+.5*(w*w*a[0]+t*t*b[0]),q[1]+.5+.5*(w*w*a[1]+t*t*b[1]),t*b[0]-w*a[0],t*b[1]-w*a[1]];
+}
+function stripe(f,ny){ // kroppen når fisken ligger stille. ny(side) gir banen på den sida
+  let s=-1,P;f.body.forEach(([x,y,q],j)=>{const a=x+.5,b=y+.5,i=f.inn[j]<0?[0,0]:DIR[f.inn[j]],o=j<f.body.length-1?DIR[f.ut[j]]:[0,0];if(q!==s||!j){P=ny(q);s=q;P.moveTo(a+i[0]/2,b+i[1]/2)}P.quadraticCurveTo(a,b,a+o[0]/2,b+o[1]/2)});
+}
+const form=(P,l,x,y,c,s)=>{const f=([a,b])=>[x+a*c-b*s,y+a*s+b*c];P.moveTo(...f(l[0]));for(let i=1;i<l.length;i+=2)P.quadraticCurveTo(...f(l[i]),...f(l[i+1]));P.closePath()};
+const HOVUD=[[-.5,-.18],[-.34,-.5],[.04,-.43],[.44,-.34],[.7,0],[.44,.34],[.04,.43],[-.34,.5],[-.5,.18]],HALE=[[.04,-.18],[-.1,-.17],[-.2,-.07],[-.28,-.16],[-.46,-.42],[-.33,-.12],[-.33,0],[-.33,.12],[-.46,.42],[-.28,.16],[-.2,.07],[-.1,.17],[.04,.18]];
+const hovud=(P,x,y,c,s)=>form(P,HOVUD,x,y,c,s),hale=(P,x,y,c,s)=>form(P,HALE,x,y,c,s);
+function auge(Q,R,x,y,c,s,mood){const a=x+.14*c+.13*s,b=y+.14*s-.13*c;Q.moveTo(a+.17,b);Q.arc(a,b,.17,0,7);if(mood){for(const k of[1,-1]){R.moveTo(a-.09,b-.09*k);R.lineTo(a+.09,b+.09*k)}}else{R.moveTo(a+.05*c+.08,b+.05*s);R.arc(a+.05*c,b+.05*s,.08,0,7)}}
+function bygg(l){ // samler alle fiskene som ligger stille, i én bane per farge og side, så kassa kan snus uten hakk
+  linjer=B.F.map(()=>({kropp:SCOL.map(()=>new Path2D),hode:SCOL.map(()=>new Path2D),kvit:new Path2D,svart:new Path2D}));
+  for(const i of l){const f=B.fish[i],h=f.hue;stripe(f,s=>linjer[s].kropp[h]);const e=f.body.at(-1),v=DIR[f.d],t=f.body[0],u=DIR[f.ut[0]];hovud(linjer[e[2]].hode[h],e[0]+.5,e[1]+.5,...v);hale(linjer[t[2]].hode[h],t[0]+.5,t[1]+.5,...u);auge(linjer[e[2]].kvit,linjer[e[2]].svart,e[0]+.5,e[1]+.5,...v)}
+  if(!prikkar)prikkar=B.F.map(f=>{const P=new Path2D;for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++)P.rect(x+.45,y+.45,.1,.1);return P});
+}
+function flateMed(s){const m=mat(s),p=cv.width/W;main.setTransform(...m.map(v=>v*p))}
+function grunn(s){ // bunnen av butten, eller én side av kassa
+  const f=B.F[s],r=(d,c)=>{main.fillStyle=farge(c,s);main.fillRect(-d,-d,f.w+2*d,f.h+2*d)};
+  if(!B.kube){r(.6,'#c98d4a');main.fillStyle='#d59a55';main.fillRect(-.6,-.6,f.w+1.2,.45);r(.15,'#5e3513')}else r(0,'#c98d4a');
+  const g=main.createLinearGradient(0,0,f.w*.6,f.h);g.addColorStop(0,farge('#24504f',s));g.addColorStop(1,farge('#12302f',s));main.fillStyle=g;const d=B.kube?.17:0;main.fillRect(d,d,f.w-2*d,f.h-2*d);
+  main.fillStyle='rgba(255,255,255,.17)';main.fill(prikkar[s]);
+}
+const blandet={};function farge(c,s){ // fargen c slik den er på side s, mørkere jo mer sida vender bort
+  if(!B.kube)return c;const m=Math.round(Math.max(0,1+prikk(syn.R[2],B.F[s].N))*24);return blandet[c+m]??=((q,w)=>'#'+[1,3,5].map((i,j)=>Math.round(parseInt(q.slice(i,i+2),16)*(1-w)+[16,6,4][j]*w).toString(16).padStart(2,'0')).join(''))(c,m/48);
+}
+function strekFisk(i,off,mood,lysar,framme){ // én fisk for seg: på vei ut, i krasj eller markert. framme: bare sidene vi ser, eller bare de andre
+  const f=B.fish[i],L=f.body.length,del=[];for(let u=off;;u=Math.min(u+.125,off+L-1)){const q=sted(f,u);if(!del.length||del.at(-1).s!==q[0])del.push({s:q[0],P:[]});del.at(-1).P.push(q);if(u>=off+L-1)break}
+  main.lineJoin='round';main.lineCap='round';
+  del.forEach((d,j)=>{if(synleg(d.s)!==framme)return;flateMed(d.s);const P=new Path2D;d.P.forEach((q,k)=>k?P.lineTo(q[1],q[2]):P.moveTo(q[1],q[2]));const Q=new Path2D,K=new Path2D,R=new Path2D;
+    if(!j){const q=d.P[0],n=Math.hypot(q[3],q[4])||1;hale(Q,q[1],q[2],q[3]/n,q[4]/n)}if(j===del.length-1){const q=d.P.at(-1);hovud(Q,q[1],q[2],q[3],q[4]);auge(K,R,q[1],q[2],q[3],q[4],mood)}
+    if(lysar){main.strokeStyle='#f5bd3b';main.lineWidth=.74;main.stroke(P);main.lineWidth=.42;main.stroke(Q)}
+    main.strokeStyle=main.fillStyle=farge(SCOL[f.hue],d.s);main.lineWidth=.36;main.stroke(P);main.fill(Q);main.fillStyle=farge('#ffffff',d.s);main.fill(K);main.fillStyle=main.strokeStyle='#241512';if(mood){main.lineWidth=.07;main.stroke(R)}else main.fill(R)});
+}
+function snuSteg(t){ // kassa snur seg selv: rolig før første trykk, etter et drag, og når bestemor peker. Gir true så lenge den er i bevegelse
+  const dt=Math.min(40,t-sistT||16)/16;sistT=t;if(!B.kube||fing.size)return false;
+  if(vend>=0){const n=syn.R.map(r=>prikk(r,B.F[vend].N));if(calm||n[2]<-.86){if(calm)for(let k=0;k<60&&syn.R[2]&&prikk(syn.R[2],B.F[vend].N)>-.86;k++)mot(1);vend=-1;return true}mot(dt);return true}
+  if(snurr){drei(.0055*dt,0);return true}
+  if(Math.hypot(...fart)>.0006){drei(fart[0]*dt,fart[1]*dt);fart=fart.map(v=>v*.94**dt);return true}
+  return false;
+}
+function mot(dt){const n=syn.R.map(r=>prikk(r,B.F[vend].N)),a=Math.hypot(n[0],n[2])<.25?0:Math.atan2(n[0],-n[2]);drei(-Math.sign(a)*Math.min(Math.abs(a)*.16+.01,.14)*dt,-Math.asin(Math.max(-1,Math.min(1,n[1])))*.16*dt)}
+function strekTeikn(){
+  const t=performance.now(),p=cv.width/W,ro=[],rort=[];let live=snuSteg(t);
+  B.fish.forEach((f,i)=>{
+    const a=anim.get(i),s=shake.get(i);
+    if(a){const e=(t-a.t)/a.ms;live=true;if(e>=1){anim.delete(i);if(a.end)return a.end();if(!gone.has(i))ro.push(i)}else if(a.out)rort.push([i,a.to*e*e,0,Math.min(1,(1-e)*4)]);else rort.push([i,a.to*(e<.4?(e/.4)*(e/.4):1-(e-.4)/.6),e>.38,1])}
+    else if(gone.has(i))return;else if(s&&t-s<420){live=true;const e=(t-s)/420;rort.push([i,Math.sin(e*32)*.2*(1-e),1,1])}else{shake.delete(i);ro.push(i)}
+  });
+  const nk=ro.join();if(nk!==linjeKey||!linjer){linjeKey=nk;bygg(ro)}
+  main.setTransform(p,0,0,p,0,0);main.clearRect(0,0,W,H);
+  if(B.kube)for(const[i,o,m,g]of rort){main.globalAlpha=g;strekFisk(i,o,m,0,false);main.globalAlpha=1}
+  B.F.forEach((f,s)=>{if(!synleg(s))return;flateMed(s);grunn(s);const l=linjer[s];main.lineJoin='round';main.lineCap='butt';
+    SCOL.forEach((c,h)=>{main.strokeStyle=main.fillStyle=farge(c,s);main.lineWidth=.36;main.stroke(l.kropp[h]);main.fill(l.hode[h])});main.fillStyle=farge('#ffffff',s);main.fill(l.kvit);main.fillStyle='#241512';main.fill(l.svart)});
+  for(const i of new Set([hintF,sel,press]))if(i>=0&&!gone.has(i)&&!anim.has(i))strekFisk(i,0,0,1,true);
+  for(const[i,o,m,g]of rort){main.globalAlpha=g;strekFisk(i,o,m,0,true);main.globalAlpha=1}
+  if(hintF>=0&&t>hintT&&vend<0)hintF=-1;if(hintF>=0)live=true;
+  cancelAnimationFrame(raf);if(live||anim.size)raf=requestAnimationFrame(draw);
+}
+function naerStrek(e){ // fisken nærmest fingeren. Er to omtrent like nær, får spilleren den som har fri vei
+  const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,M=B.F.map((_,s)=>synleg(s)&&mat(s)),l=[],maks=Math.max(16,S*syn.z*1.1);
+  B.fish.forEach((f,i)=>{if(gone.has(i))return;let d=1e9;for(const[x,y,s]of f.body){const m=M[s];if(m)d=Math.min(d,Math.hypot(m[0]*(x+.5)+m[2]*(y+.5)+m[4]-X,m[1]*(x+.5)+m[3]*(y+.5)+m[5]-Y))}if(d<maks)l.push([d,i])});
+  l.sort((a,b)=>a[0]-b[0]);return l.length?(l.find(([d,i])=>d<l[0][0]+6&&ahead(B,i,gone)[1]<0)||l[0])[1]:-1;
+}
+// Én finger flytter eller snur, to fingre zoomer, og et kort trykk sender ut fisken
+const fing=new Map;let drag=null,klyp=0;
+cv.addEventListener('pointerdown',e=>{
+  if(!B.strek||e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch{}
+  fing.set(e.pointerId,[e.clientX,e.clientY]);snurr=false;fart=[0,0];say('');
+  if(fing.size===1){drag={x:e.clientX,y:e.clientY,flytt:false,t:performance.now()};press=G.over?-1:naerStrek(e)}else{press=-1;drag.flytt=true;const[a,b]=[...fing.values()];klyp=Math.hypot(a[0]-b[0],a[1]-b[1])}
+  draw();
+});
+cv.addEventListener('pointermove',e=>{
+  const f=fing.get(e.pointerId);if(!f||!B.strek)return;const dx=e.clientX-f[0],dy=e.clientY-f[1];
+  if(fing.size===1&&!drag.flytt&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;
+  if(!drag.flytt){drag.flytt=true;press=-1}fing.set(e.pointerId,[e.clientX,e.clientY]);
+  if(fing.size===1){
+    if(B.kube){const r=S*syn.z*Math.hypot(...B.kube)*.36,t=performance.now(),dt=Math.max(1,(t-drag.t)/16);drag.t=t;drei(dx/r,dy/r);fart=[fart[0]*.4+dx/r/dt*.6,fart[1]*.4+dy/r/dt*.6]}else{syn.x-=dx/syn.z;syn.y-=dy/syn.z}
+    zoom(1);
+  }else{const[a,b]=[...fing.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]),r=cv.getBoundingClientRect();if(!B.kube){syn.x-=dx/2/syn.z;syn.y-=dy/2/syn.z}zoom(l/(klyp||l),(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);klyp=l}
+});
+cv.addEventListener('pointerup',e=>{
+  if(!fing.delete(e.pointerId)||!B.strek)return;
+  if(fing.size)return;if(performance.now()-drag.t>90)fart=[0,0];const i=press;press=-1;sel=-1;if(!drag.flytt&&i>=0)tap(i);else draw();
+});
+cv.addEventListener('pointercancel',e=>{fing.delete(e.pointerId);press=-1;if(B.strek)draw()});
+cv.addEventListener('wheel',e=>{if(B.strek&&(e.ctrlKey||e.metaKey)){e.preventDefault();const r=cv.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top)}},{passive:false});
 
 // ---------- Teller: hvor mange har prøvd og klart dagens tønne ----------
 let cnt=null,cdb=null,cuid=null;
@@ -361,7 +475,7 @@ async function cntInit(){
 // ---------- Gjetordslista ----------
 // Nøkkelen følger selve brettet, så lista stemmer også om rekkefølgen på øvingstønnene endres
 const gjet=Gjetord({spill:'rakfisk'}),clock=gjet.klokke;
-const oppg=(g=G)=>{const l=g.level;return g.mode==='day'?'d'+g.key:l>=LV[3]?'k'+KJEMPE[(l-LV[3])%KJEMPE.length]:l>=LV[2]?'b'+BUTT[(l-LV[2])%BUTT.length]:'m'+l};
+const oppg=(g=G)=>{const l=g.level,r=rung(l);return g.mode==='day'?'d'+g.key:r>1?'slg'[r-2]+((l-LV[r])%[STERK,LIV,GAL][r-2].length+1):'m'+l};
 const oppgNavn=()=>G.mode==='day'?'Dagens tønne, '+dayTxt(G.key):navn(G.level);
 
 // ---------- Spill ----------
@@ -371,15 +485,16 @@ function tap(i){
   hintF=-1;const[c,o]=ahead(B,i,gone),t=performance.now(),L=B.fish[i].body.length;
   if(o<0){
     gone.add(i);G.gone.push(i);G.log+='o';const n=B.fish.length-gone.size;
-    const to=c+L+1.6;anim.set(i,{t,ms:calm?1:260+to*45,to,out:true,end:n?null:win});
+    const to=c+L+(B.strek?3:1.6);anim.set(i,{t,ms:calm?1:B.strek?Math.min(1100,240+to*13):260+to*45,to,out:true,end:n?null:win});
     tone(260+gone.size*18,520+gone.size*22,.16);
     if(!n){G.over=true;say(LAST)}else if(gone.size%3===1)say(pick('o',OUT));
   }else{
-    G.miss++;G.log+='x';const to=c+.32,ms=calm?1:260+c*60;
+    G.miss++;G.log+='x';const to=c+.32,ms=calm?1:B.strek?170+c*16:260+c*60;
     anim.set(i,{t,ms:ms/.4,to,out:false});setTimeout(()=>{shake.set(o,performance.now());tone(150,60,.25,'square',.09);if(navigator.vibrate)navigator.vibrate(60);draw()},ms);
     say(pick('x',CRASH));
     if(G.miss>=3){G.over=true;const g=G;setTimeout(()=>{if(G===g)lose()},ms+900)}
   }
+  if(B.kube&&!synleg(B.fish[i].body.at(-1)[2]))vis(i); // hodet er på baksida, så kassa snur seg og viser hvordan det går
   ui();save();draw();
 }
 const bookHTML=(b,h)=>`<div class="book"><img src="img/${b.id}.jpg" alt="Omslaget til ${esc(b.t)}"><div><h3>${esc(h||b.t)}</h3><p>${h?`<b>${esc(b.t)}.</b> `:''}${esc(b.s)}</p><div class="links"><a href="https://valdresbok.no/" target="_blank" rel="noopener">Valdresbok.no</a><a href="${b.ark}" target="_blank" rel="noopener">Ark</a><a href="${b.norli}" target="_blank" rel="noopener">Norli</a></div></div></div>`;
@@ -417,20 +532,21 @@ function lose(){show('Bygda er evakuert',`Tre krasj, og lukta har nådd kommuneg
 
 const near=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-O[0])/S-.5,y=(e.clientY-r.top-O[1])/S-.5;
   let bi=-1,bd=B.box?1:.75;B.fish.forEach((f,i)=>{if(!gone.has(i))for(const[a,b]of f.body){const d=Math.hypot(a-x,b-y);if(d<bd){bd=d;bi=i}}});return bi};
-cv.addEventListener('click',e=>{sel=press=-1;const i=near(e);if(i>=0)tap(i);else draw()});
-cv.addEventListener('pointerdown',e=>{if(!G.over){press=near(e);draw()}}); // viser hvilken fisk fingeren treffer
-for(const n of['pointercancel','pointerleave'])cv.addEventListener(n,()=>{if(press>=0){press=-1;draw()}});
+cv.addEventListener('click',e=>{if(B.strek)return;sel=press=-1;const i=near(e);if(i>=0)tap(i);else draw()});
+cv.addEventListener('pointerdown',e=>{if(!B.strek&&!G.over){press=near(e);draw()}}); // viser hvilken fisk fingeren treffer
+for(const n of['pointercancel','pointerleave'])cv.addEventListener(n,()=>{if(!B.strek&&press>=0){press=-1;draw()}});
 cv.addEventListener('keydown',e=>{const l=B.fish.map((_,i)=>i).filter(i=>!gone.has(i));if(!l.length)return;
   const s=/Right|Down/.test(e.key)?1:/Left|Up/.test(e.key)?-1:0;
-  if(s){e.preventDefault();sel=l[(l.indexOf(sel)+s+l.length)%l.length];draw()}else if((e.key==='Enter'||e.key===' ')&&sel>=0){e.preventDefault();const i=sel;sel=-1;tap(i)}});
-$('hint').onclick=()=>{if(G.over)return;const i=B.fish.findIndex((_,i)=>!gone.has(i)&&ahead(B,i,gone)[1]<0);if(i<0)return;if(liv()&&G.hints>=3)return;G.hints++;G.sec+=30;ui();hintF=i;hintT=performance.now()+2600;say(liv()&&G.hints===3?'Bestemor peikar ein siste gong. No går ho ut.':'Bestemor peikar med gaffelen: «Den der.»');save();draw();if(B.h>30){const[x,y]=B.fish[i].body.at(-1),q=cv.getBoundingClientRect().top+O[1]+y*S;if(q<120||q>innerHeight-110)scrollBy({top:q-innerHeight/2,behavior:calm?'auto':'smooth'})}};
+  if(s){e.preventDefault();sel=l[(l.indexOf(sel)+s+l.length)%l.length];if(B.strek)vis(sel);draw()}else if((e.key==='Enter'||e.key===' ')&&sel>=0){e.preventDefault();const i=sel;sel=-1;tap(i)}});
+$('hint').onclick=()=>{if(G.over)return;const i=B.fish.findIndex((_,i)=>!gone.has(i)&&ahead(B,i,gone)[1]<0);if(i<0)return;if(liv()&&G.hints>=3)return;G.hints++;G.sec+=30;ui();hintF=i;hintT=performance.now()+2600;say(liv()&&G.hints===3?'Bestemor peikar ein siste gong. No går ho ut.':'Bestemor peikar med gaffelen: «Den der.»');save();if(B.strek)vis(i);draw();if(B.strek&&!B.kube){const[x,y]=B.fish[i].body.at(-1),q=cv.getBoundingClientRect().top+mat(0)[5]+y*S*syn.z;if(q<120||q>innerHeight-110)scrollBy({top:q-innerHeight/2,behavior:calm?'auto':'smooth'})}};
+$('inn').onclick=()=>zoom(1.5);$('ut').onclick=()=>zoom(1/1.5);
 $('again').onclick=()=>{
   if(G.over&&anim.size)return; // den siste fisken er på vei ut, og seieren må få komme først
   if(G.over)retry();else if(gone.size||G.miss)Sikker('All fisken må tilbake i tønna, og klokka går vidare.',retry);else say('Tønna er urørt. Det er berre å byrje.');
 };
 $('tDay').onclick=()=>{const k=day();if(A.done[k]){start('day',{mode:'day',level:A.level,key:k,gone:make('day',0,k).fish.map((_,i)=>i),miss:A.done[k].miss,log:A.done[k].log,sec:A.done[k].sec,tries:1,hints:0,over:true});teller=0;dayResult(A.done[k],k)}else if(G.mode!=='day'||G.key!==k)start('day')};
-$('tLev').onclick=()=>{if(G.mode==='day')start('lev')};
-$('str').onclick=e=>{const i=e.target.dataset.i;if(i===undefined||+i===rung(G.level))return;A.level=Math.max(LV[i],Math.min((A.at[i]||0)+1,(LV[+i+1]||1e9)-1));start('lev');$('str').children[i].focus({preventScroll:true})};
+$('tLev').onclick=()=>{if(G.mode==='day'||G.over)start('lev')};
+$('str').onclick=e=>{const i=e.target.dataset.i;if(i===undefined||+i===rung(G.level)&&!G.over)return;A.level=Math.max(LV[i],Math.min((A.at[i]||0)+1,(LV[+i+1]||1e9)-1));start('lev');$('str').children[i].focus({preventScroll:true})};
 $('snd').onclick=()=>{A.sound=!A.sound;ui();save();tone(400,600,.12)};
 $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+'. Kvart råd frå bestemor kostar 30 sekund.');
 $('dMain').onclick=()=>{$('dlg').close();act()};
@@ -445,16 +561,16 @@ if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://clau
 setInterval(()=>{if(G&&!G.over&&!document.hidden&&!document.querySelector('dialog[open]')){G.sec++;$('tid').textContent=clock(G.sec);if(G.sec%5===0)save()}},1000);
 
 function boot(d){
-  try{const s=d?.A||JSON.parse(localStorage.getItem(KEY));if(s){A={...A,...s};if(A.v!==5){ // ny stige: gamle nivåer flyttes, og dagens tønne kan tas på nytt
+  try{const s=d?.A||JSON.parse(localStorage.getItem(KEY));if(s){A={...A,...s};if(A.v===5){A.v=6;A.done={};A.cur=null}else if(A.v!==6){ // ny stige: gamle nivåer flyttes, og dagens tønne kan tas på nytt
     const l=A.level||1;A.level=l>=11?Math.min(28,l-2):l>=7?7:l;A.at=[];A.done={};A.cur=null}}}catch{}
-  A.v=5
+  A.v=6;
   const c=A.cur;
-  if(c&&!c.over&&c.v===7&&(c.mode==='lev'||c.key===day()))start(c.mode,c);else if(A.level>1&&!A.done[day()])start('day');else start('lev');
+  if(c&&!c.over&&c.v===8&&(c.mode==='lev'||c.key===day()))start(c.mode,c);else if(A.level>1&&!A.done[day()])start('day');else start('lev');klar=true;
   const ro=new ResizeObserver(()=>{if(cv.clientWidth!==W)layout()});ro.observe(cv);cntInit();
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({A}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__t={make,ahead,waves,tap,get G(){return G},get B(){return B},get gone(){return gone},get geo(){return{S,O}}};
+window.__t={make,ahead,waves,tap,mat,drei,zoom,synleg,get syn(){return syn},get fart(){return fart},get G(){return G},get B(){return B},get gone(){return gone},get geo(){return{S,O}}};
 }
 </script>
 </body>
