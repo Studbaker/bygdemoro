@@ -58,7 +58,7 @@ window.Spel=function(o){
 
   // Påbegynte oppgaver (A.paa) ligger klare når spilleren kommer tilbake. Er oppgaven tapt, begynner den på nytt, men klokka går videre.
   const forfra=g=>({...g,st:null,n:0,sec:g.vunne?0:g.sec,hints:g.vunne?0:g.hints,tips:'',over:false,vunne:false,slutt:false});
-  const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v?ny:g.over?forfra(g):g};
+  const fortsett=ny=>{const g=A.paa[oppg(ny)];return!g||g.v!==ny.v?ny:{...(g.over?forfra(g):g),i:ny.i}}; // brettet kan ha fått et annet nummer i lista
   const igjen=()=>start(G.mode,forfra(G));
   function start(mode,keep){
     const key=day();G=keep||fortsett({v:o.v,mode,s:A.s,i:A.at[A.s],key,st:null,n:0,sec:0,hints:0,over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);
@@ -114,7 +114,7 @@ window.Spel=function(o){
   // Kalles når spillet er klart (o kan da bruke F)
   F.byrja=()=>{
     try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
-    const c=A.cur;c&&c.v===o.v&&!c.over&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');klar=true;
+    const c=A.cur;c&&c.v===o.v&&!c.over&&A.paa[oppg(c)]&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');klar=true;
     let W=$('brett').clientWidth;new ResizeObserver(()=>{const w=$('brett').clientWidth;if(w&&w!==W){W=w;o.plan(w);o.teikn()}}).observe($('brett'));
   };
   // Lerret med riktig oppløsning. set(w,h) gir størrelsen i punkter

@@ -181,7 +181,7 @@ function spol(){ // spiller trekkene på nytt fra start
   lavNy();  sett=new Set(G.sett);vises();
 }
 // En påbegynt kjeller (A.paa) ligger klar når spilleren kommer tilbake, med flasker og klokke som før
-const fortsett=ny=>{const g=A.paa[oppg(ny)];return g&&g.v===ny.v?Object.assign(g,{over:false}):ny};
+const fortsett=ny=>{const g=A.paa[oppg(ny)];return g&&g.v===ny.v?Object.assign(g,{over:false,i:ny.i}):ny};
 const forfra=()=>start(G.mode,{...G,log:[],n:0,sec:G.over?0:G.sec,hints:M.s>1&&!G.over?G.hints:0,tips:'',over:false});
 function start(mode,keep){
   const key=day();G=keep||fortsett({v:1,mode,s:A.s,i:A.at[A.s],key,log:[],n:0,sec:0,hints:0,sett:[],over:false});A.cur=G;huskOppgave(A.paa,oppg(),G,key);V=[];sel=-1;
