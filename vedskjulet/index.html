@@ -96,7 +96,6 @@ dialog .book img{width:84px}
 <script>
 {
 // ---------- Innhold som er lett å endre ----------
-const TELLER_URL='';           // adressen til teller.gs (…/exec) når spillet ligger på egen nettside
 const SHARE_URL='https://bygdemoro.no/vedskjulet/';            // adressen som skal stå i delte resultater når spillet er lagt ut
 const BOOKS=[
  {id:'stemmen-sa-snu',t:'Stemmen sa snu',s:'Fem tonar bak øyret, og verda har fått ein kant.',win:'Veden er stabla. Stemma bak øyret seier han er skeiv.',
@@ -179,7 +178,7 @@ const dayTxt=k=>k%100+'. '+MND[Math.floor(k/100)%100-1];
 let bag={};const pick=(k,l)=>{if(!bag[k]?.length)bag[k]=l.map((_,i)=>i).sort(()=>Math.random()-.5);return l[bag[k].pop()]};
 // En beskjed står til neste trykk. Er den fast (oppskrift eller råd), står den til et trekk er gjort.
 let fast=false;const say=(t,f=false)=>{$('line').textContent=t;fast=f},tier=trekk=>{if(trekk||!fast)say('')};
-const gjet=Gjetord({spill:'ved',teller:TELLER_URL}),clock=gjet.klokke;
+const gjet=Gjetord({spill:'ved'}),clock=gjet.klokke;
 const oppg=(g=G)=>{const m=make(g.mode,g.s,g.i,g.key);return g.mode==='day'?'d'+g.key:'k'+m.s+'-'+m.f};
 const oppgNavn=()=>G.mode==='day'?'Dagens skjul, '+dayTxt(G.key):STR[G.s]+' '+(G.i+1);
 const mal=()=>SLAG[M.s].mal,kurven=()=>[0,1,2].map(k=>brukt[k]?null:Q.ved(runde*3+k)),sort=k=>(runde*3+k)*7%4; // sort: hvilket tre veden er av

@@ -108,7 +108,6 @@ dialog .book img{width:84px}
 <script>
 {
 // ---------- Innhold som er lett å endre ----------
-const TELLER_URL='';           // adressen til teller.gs (…/exec) når spillet ligger på egen nettside
 const SHARE_URL='https://bygdemoro.no/rakfisk-ut/';            // adressen som skal stå i delte resultater når spillet er lagt ut
 const BOOKS=[
  {id:'stemmen-sa-snu',t:'Stemmen sa snu',s:'Fem tonar bak øyret, og verda har fått ein kant.',win:'Fisken lyder deg. Geitene trur du er Gud.',
@@ -361,7 +360,7 @@ async function cntInit(){
 
 // ---------- Gjetordslista ----------
 // Nøkkelen følger selve brettet, så lista stemmer også om rekkefølgen på øvingstønnene endres
-const gjet=Gjetord({spill:'rakfisk',teller:TELLER_URL}),clock=gjet.klokke;
+const gjet=Gjetord({spill:'rakfisk'}),clock=gjet.klokke;
 const oppg=(g=G)=>{const l=g.level;return g.mode==='day'?'d'+g.key:l>=LV[3]?'k'+KJEMPE[(l-LV[3])%KJEMPE.length]:l>=LV[2]?'b'+BUTT[(l-LV[2])%BUTT.length]:'m'+l};
 const oppgNavn=()=>G.mode==='day'?'Dagens tønne, '+dayTxt(G.key):navn(G.level);
 

@@ -2,8 +2,12 @@
 
    Gjetordslista viser de fem beste tidene for hver oppgave.
    En rad er {n: kallenavn, t: sekunder, w: når (ms)}. Et kallenavn står bare én gang per oppgave, med sin beste tid.
-   Lagres i nettleseren, og deles gjennom databasen hos Claude eller gjennom teller.gs når spillet ligger på egen nettside. */
-window.Gjetord=function({spill,teller=''}){
+   Lagres i nettleseren, og deles gjennom databasen hos Claude eller gjennom skriptet hos Google når spillet ligger på bygdemoro.no. */
+
+// Adressen til skriptet (teller.gs i mappa rakfisk-ut, ligger hos script.google.com). Tom alle andre steder, så prøvespill ikke havner på lista.
+window.TELLER_URL=/(^|\.)bygdemoro\.no$/.test(location.hostname)?'https://script.google.com/macros/s/AKfycbwexIGA0HtRvzStUYHEL94_z9m4KcoHWOB97R_r9f1G1EaenoeWFnuBWZsIYRahg-f-/exec':'';
+
+window.Gjetord=function({spill,teller=window.TELLER_URL}){
   const KEY='gjetord-'+spill,NAVN='valdres-kallenavn',MND=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
   const les=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},skriv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -36,7 +40,7 @@ window.Gjetord=function({spill,teller=''}){
     const e={n,t,w:Date.now()};navn=n;skriv(NAVN,n);mine[o]=topp([...(mine[o]||[]),e]);
     const gml=Date.now()-60*864e5;for(const k in mine)if(k[0]==='d'&&mine[k].every(x=>x.w<gml))delete mine[k]; // gamle dagsbrett ryddes
     skriv(KEY,mine);
-    try{if(teller){const r=await(await fetch(teller+'?'+new URLSearchParams({spill,o,h:'tid',n,t}))).json();if(Array.isArray(r.topp)){andre[o]=r.topp;tegn()}}
+    try{if(teller){const r=await(await fetch(teller+'?'+new URLSearchParams({spill,o,h:'tid',n,t}))).json();if(Array.isArray(r.topp)){andre[o]=r.topp;delt=true;tegn()}}
       else if(db&&uid)await db.doc('tid/'+uid).set({l:mine,navn:n})}catch{delt=false;tegn()}
   }
   const klar=(async()=>{

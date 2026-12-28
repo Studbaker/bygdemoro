@@ -93,7 +93,6 @@ dialog .book img{width:84px}
 <script>
 {
 // ---------- Innhold som er lett å endre ----------
-const TELLER_URL='';           // adressen til teller.gs (…/exec) når spillet ligger på egen nettside
 const SHARE_URL='https://bygdemoro.no/blandevatn/';            // adressen som skal stå i delte resultater når spillet er lagt ut
 const BOOKS=[
  {id:'stemmen-sa-snu',t:'Stemmen sa snu',s:'Fem tonar bak øyret, og verda har fått ein kant.',win:'Safta er sortert. Det er meir enn ein kan seie om geitene.',
@@ -153,7 +152,7 @@ const LISTE=[[[1,10,3],[1,14,4],[1,17,5],[1,19,6],[1,21,7],[1,23,8]],[[1016,29],
 const DAG=[[[21016,40],[30839,39],[20089,41],[30919,38],[20104,39],[30957,40],[20106,39],[30964,39],[20114,37],[30013,42],[20226,38],[30217,37],[20285,39],[30221,41],[20311,38],[30405,42],[20717,37],[30613,37],[21010,41],[30768,41],[21095,40],[30880,40],[20116,41],[30915,39],[20131,38],[30968,37],[20176,39],[30980,39],[20300,40],[30101,40],[20304,36],[30188,39],[20332,38],[30193,38],[20399,39],[30223,38],[20526,37],[30259,41],[20541,36],[30404,38]],[[40232,53],[50258,52],[40385,50],[50291,53],[40391,53],[50339,54],[40398,54],[50368,48],[40426,49],[50413,54],[40093,52],[50463,51],[40118,53],[50046,48],[40150,52],[50063,45],[40154,48],[50065,50],[40197,52],[50080,52],[40267,54],[50106,50],[40268,48],[50160,50],[40274,52],[50200,52],[40331,49],[50231,52],[40337,51],[50245,47],[40348,50],[50257,47],[40358,49],[50354,53],[40359,52],[50365,54],[40403,50],[50387,54],[40458,53],[50402,53]]];
 const SORT=[0,9,12,12],HOY=[4,4,4,5];
 const dagNr=k=>Math.round(Date.UTC(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100)/864e5),dagStr=k=>dagNr(k)%2?2:3; // motsatt av Rakfisk ut!
-const gjet=Gjetord({spill:'blandevatn',teller:TELLER_URL}),clock=gjet.klokke;
+const gjet=Gjetord({spill:'blandevatn'}),clock=gjet.klokke;
 // Nøkkelen følger selve brettet: farger, høyde og frø
 const oppg=(g=G)=>{if(g.mode==='day')return'd'+g.key;const l=LISTE[g.s],[f,,c]=l[g.i%l.length];return'k'+(c||SORT[g.s])+'-'+HOY[g.s]+'-'+f};
 const oppgNavn=()=>G.mode==='day'?'Dagens kjellar, '+dayTxt(G.key):STR[G.s]+' '+(G.i+1);
