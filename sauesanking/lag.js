@@ -101,7 +101,7 @@ if(/(^|\.)bygdemoro\.no$/.test(location.hostname)&&!document.querySelector('link
    Sender bare antall til skriptet statistikk-skript.txt hos Google, samlet når spilleren går videre: ingen id, og ingenting lagres i nettleseren til spilleren.
    Tallene: b (besøk, altså kommet utenfra), v.<side> (visning), s.<spill> og l.<spill> (startet og løst, sd og ld er dagens), k.<butikk>.<bok>, k.sudokurs og k.facebook (klikk). */
 // Adressen til skriptet. Er den tom, telles ingenting
-window.STAT_URL??=/(^|\.)bygdemoro\.no$/.test(location.hostname)?'':'';
+window.STAT_URL??=/(^|\.)bygdemoro\.no$/.test(location.hostname)?'https://script.google.com/macros/s/AKfycbzJg4GC_krWrBQEWMXuC8WKD9W0xP3cIZiaUGtEmjYTHKS8Ii0NBVl8ZjC59G_XkFX-/exec':'';
 window.Tel=(()=>{
   const url=window.STAT_URL;let tal={},med=!!url&&!navigator.webdriver;
   try{if(localStorage.getItem('bygdemoro-statistikk'))med=false}catch{} // Erik har åpnet statistikksiden her, så hans egne besøk telles ikke
