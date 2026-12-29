@@ -149,8 +149,8 @@ function solve(b0,h,cap=60000,r){
     return false};
   const ok=go(b0);return{path:ok?path:null,out};
 }
-// [frø, bestemors rekord, antall farger når det ikke er SORT]. Heimlaga går gradvis fra 82 til 5 prosent sjanse for en vanlig spiller. Sterk og livsfarlig er valgt fordi de er lette å kjøre fast i.
-const LISTE=[[[1,10,3],[1,14,4],[1,17,5],[1,19,6],[1,21,7],[1,23,8]],[[7232,21,7],[7017,24,7],[7163,22,7],[8016,25,8],[8117,27,8],[8155,22,8],[8064,25,8],[9021,29,9],[9073,29,9],[9202,29,9],[9071,25,9],[9096,29,9],[1186,29],[1016,29],[1319,30],[1298,27]],[[20438,41],[30680,34],[20791,39],[31027,41],[20199,40],[30290,40],[21048,42],[30608,39],[20323,39],[30001,43],[20375,39],[30335,37],[20545,40],[30452,41],[20549,38],[30646,37],[20558,39],[30725,39],[20628,38],[30825,39],[20714,40],[30082,39],[20761,39],[30228,39],[20882,38],[30571,39],[20899,36],[30753,38],[20992,43],[30778,38]],[[40012,54],[50005,52],[40069,49],[50122,48],[40102,51],[50148,51],[40235,54],[50194,52],[40257,48],[50207,49],[40280,55],[50218,53],[40307,49],[50238,54],[40310,54],[50373,53],[40375,52],[50417,54],[40481,50],[50454,52],[40490,53],[50008,51],[40495,47],[50087,53],[40523,51],[50101,51],[40033,55],[50131,50],[40143,52],[50159,51]]];
+// [frø, bestemors rekord, antall farger når det ikke er SORT]. I Lettsaft klarer en uøvd spiller alle på første forsøk, og i Heimlaga går det jevnt fra 100 til 60 av 100 forsøk. De ti første i Sterk er de vanskeligste fra det gamle Heimlaga (47 til 5 av 100). Resten av Sterk og Livsfarleg er valgt fordi de er lette å kjøre fast i.
+const LISTE=[[[1,10,3],[1,14,4],[4001,11,4],[5001,15,5],[5009,15,5],[1,19,6],[5071,16,5],[6190,18,6],[6042,15,6],[7390,21,7]],[[5069,16,5],[6052,18,6],[6275,16,6],[7011,20,7],[6148,18,6],[7344,22,7],[7072,19,7],[6098,19,6],[8094,24,8],[7359,21,7],[1,23,8],[1,21,7],[1,17,5],[7232,21,7],[8214,24,8],[9051,25,9],[8392,25,8],[9251,23,9],[7017,24,7],[9126,27,9],[7163,22,7],[8016,25,8],[8155,22,8],[8117,27,8]],[[9073,29,9],[9021,29,9],[8064,25,8],[9202,29,9],[9071,25,9],[9096,29,9],[1186,29,9],[1319,30,9],[1016,29,9],[1298,27,9],[20438,41],[30680,34],[20791,39],[31027,41],[20199,40],[30290,40],[21048,42],[30608,39],[20323,39],[30001,43],[20375,39],[30335,37],[20545,40],[30452,41],[20549,38],[30646,37],[20558,39],[30725,39],[20628,38],[30825,39],[20714,40],[30082,39],[20761,39],[30228,39],[20882,38],[30571,39],[20899,36],[30753,38],[20992,43],[30778,38]],[[40012,54],[50005,52],[40069,49],[50122,48],[40102,51],[50148,51],[40235,54],[50194,52],[40257,48],[50207,49],[40280,55],[50218,53],[40307,49],[50238,54],[40310,54],[50373,53],[40375,52],[50417,54],[40481,50],[50454,52],[40490,53],[50008,51],[40495,47],[50087,53],[40523,51],[50101,51],[40033,55],[50131,50],[40143,52],[50159,51]]];
 const DAG=[[[21016,40],[30839,39],[20089,41],[30919,38],[20104,39],[30957,40],[20106,39],[30964,39],[20114,37],[30013,42],[20226,38],[30217,37],[20285,39],[30221,41],[20311,38],[30405,42],[20717,37],[30613,37],[21010,41],[30768,41],[21095,40],[30880,40],[20116,41],[30915,39],[20131,38],[30968,37],[20176,39],[30980,39],[20300,40],[30101,40],[20304,36],[30188,39],[20332,38],[30193,38],[20399,39],[30223,38],[20526,37],[30259,41],[20541,36],[30404,38]],[[40232,53],[50258,52],[40385,50],[50291,53],[40391,53],[50339,54],[40398,54],[50368,48],[40426,49],[50413,54],[40093,52],[50463,51],[40118,53],[50046,48],[40150,52],[50063,45],[40154,48],[50065,50],[40197,52],[50080,52],[40267,54],[50106,50],[40268,48],[50160,50],[40274,52],[50200,52],[40331,49],[50231,52],[40337,51],[50245,47],[40348,50],[50257,47],[40358,49],[50354,53],[40359,52],[50365,54],[40403,50],[50387,54],[40458,53],[50402,53]]];
 const SORT=[0,9,12,12],HOY=[4,4,4,5];
 const dagNr=k=>Math.round(Date.UTC(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100)/864e5),dagStr=k=>dagNr(k)%2?2:3; // motsatt av Rakfisk ut!
@@ -183,7 +183,7 @@ function spol(){ // spiller trekkene på nytt fra start
   lavNy();  sett=new Set(G.sett);vises();
 }
 // En påbegynt kjeller (A.paa) ligger klar når spilleren kommer tilbake, med flasker og klokke som før
-const fortsett=ny=>{const g=A.paa[oppg(ny)];return g&&g.v===ny.v?Object.assign(g,{over:false,i:ny.i}):ny};
+const fortsett=ny=>{const g=A.paa[oppg(ny)];return g&&g.v===ny.v?Object.assign(g,{over:false,s:ny.s,i:ny.i}):ny};
 const forfra=()=>start(G.mode,{...G,log:[],n:0,sec:G.over?0:G.sec,hints:M.s>1&&!G.over?G.hints:0,tips:'',over:false},true);
 // Startkortet med Gjetordslista. Her blar spilleren mellom øvingskjellerne, tar dem på nytt eller går videre der han slapp
 const kort=()=>gjet.start($('brett'),oppg(),G.mode==='day'?'Dagens kjellar':oppgNavn(),{ny:!G.sec&&!G.n&&!G.log.length,sek:G.sec,tel:!(G.mode==='day'&&A.done[G.key]),...(G.mode==='lev'&&{i:G.i,n:LISTE[G.s].length,nk:i=>oppg({mode:'lev',s:G.s,i}),til(i){A.at[G.s]=i;start('lev')}})});
@@ -347,7 +347,8 @@ $('dShare').onclick=async()=>{try{await navigator.clipboard.writeText(shareTxt);
 addEventListener('resize',draw);
 $('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
-if(!A.heim){A.heim=1;A.at[1]=0} // Heimlaga fikk lettere brett 28.12.2026, så alle starter på det første
+// Heimlaga fikk lettere brett 30.12.2026, så alle starter på det første. Ti brett er flyttet derfra til starten av Sterk. Påbegynte brett ligger i A.paa under nøkkelen sin og blir med dit de er flyttet
+if(A.heim!==2){A.heim=2;A.at[1]=0;if(A.at[2])A.at[2]+=10;if(A.cur?.mode==='lev')A.cur=null}
 // Listene på samlesiden lenker rett til en oppgave
 const dit=u=>u==='d'+day()?(start('day'),true):LISTE.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
 const c=A.cur;if(!gjet.inn||!dit(gjet.inn))c&&c.v===1&&!c.over&&(c.mode!=='day'||c.key===day())&&A.paa[oppg(c)]?start(c.mode,c):start('lev');
