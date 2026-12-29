@@ -120,8 +120,9 @@ const LITEN=['##','#/#','###','#/#/#','##/##','##/#.','##/.#','#./##','.#/##'].m
 const MIDT=['####','#/#/#/#','###/.#.','.#./###','#./##/#.','.#/##/.#','###/#..','###/..#','#./#./##','.#/.#/##','.##/##.','##./.##','#./##/.#','.#/##/#.','###/###','##/##/##'].map(lag);
 const STOR=['###/###/###','#####','#/#/#/#/#','###/#../#..','###/..#/..#','#../#../###','..#/..#/###'].map(lag);
 const KVIST=['.#./###/.#.','#.#/###','###/#.#','##/#./##','##/.#/##','#./.#','.#/#.','##./.#./.##','.##/.#./##.'].map(lag);
-// antall rader som skal i ovnen, vekt på liten, middels, stor og kvistete ved, og kubber som ligger der fra før
-const SLAG=[{mal:8,v:[5,4,1,0],rot:0},{mal:14,v:[3,5,3,0],rot:6},{mal:18,v:[2,5,4,2],rot:12},{mal:24,v:[1,4,5,4],rot:18}];
+// Slag ved: vekt på liten, middels, stor og kvistete, og kubber som ligger der fra før. Tallet på slaget står i nøkkelen på Gjetordslista, så et slag må aldri endres eller brukes om igjen.
+// 0 er den gamle småveden. 1 til 3 var de gamle Bjørk, Kvistete og Livsfarleg, som nesten ingen klarte (tatt ut 29.12.2026)
+const SLAG={0:{v:[5,4,1,0],rot:0},4:{v:[8,2,0,0],rot:0},5:{v:[5,4,1,0],rot:2},6:{v:[4,5,1,1],rot:4},7:{v:[3,5,2,2],rot:8}};
 function rekke(seed,s){ // samme frø gir samme ved i samme rekkefølge
   const r=rng(seed),S=SLAG[s],L=[LITEN,MIDT,STOR,KVIST],sum=S.v.reduce((a,b)=>a+b),b=[0,0,0,0,0,0,0,0];
   for(let k=0;k<S.rot;){const y=Math.floor(r()*8),x=Math.floor(r()*8);if(!(b[y]&1<<x)&&b[y]!==(255&~(1<<x))){b[y]|=1<<x;k++}}
@@ -165,9 +166,17 @@ function finnVei(b,i,brukt,n,ved,mal){
   }
   return fra?{t:fra,ok:false}:null;
 }
-const LISTE=[[498,484,480,474,469,467,449,445,416,465],[1752,1719,1689,1678,1628,1560,1495,1731,1729,1566,1477,1428,1750,1749,1612,1736,1554,1410,1404,1802],[2412,2415,2439,2443,2445,2465,2483,2506,2507,2528,2531,2547,2615,2636,2642,2652,2714,2725,2726,2732,2738,2749,2759,2776,2787,2801,2827,2860,2863,2869,2891,2906,2909,2912,2921,2924,2931,2946,2953,2955],[4000,4001,4002,4004,4014,4015,4018,4019,4020,4028,4029,4030,4036,4037,4039,4044,4049,4050,4051,4052,4053,4059,4060,4061,4062,4064,4067,4068,4070,4072,4078,4081,4085,4086,4088,4089,4092,4093,4094,4095]],DAG=[[2988,2990,2400,2406,2414,2426,2428,2429,2434,2435,2444,2463,2466,2480,2495,2510,2521,2550,2566,2567,2590,2597,2605,2620,2624,2631,2724,2729,2747,2761,2788,2809,2829,2830,2840,2848,2874,2886,2901,2905],[4096,4097,4102,4105,4109,4110,4111,4112,4115,4118,4125,4126,4127,4128,4133,4135,4137,4139,4140,4143,4150,4152,4155,4156,4157,4158,4159,4165,4172,4174,4175,4176,4177,4179,4183,4186,4187,4190,4192,4194]];
+// Brettene: [slag, frø, rader som skal i ovnen]. De blir jevnt vanskeligere, målt med simulerte spillere fra nybegynner til svært god (verktoy/vedskjulet)
+const LISTE=[
+[[4,30029,5],[4,30031,5],[4,30043,5],[4,30048,5],[4,30018,5],[4,30032,6],[4,30061,6],[4,30139,6],[4,30055,6],[4,30188,6],[4,30036,7],[4,30045,7],[4,30047,7],[4,30011,7],[4,30174,7],[4,30063,8],[4,30041,8],[4,30025,8],[4,30026,8],[4,30027,8]],
+[[0,31133,8],[0,31184,8],[5,32024,8],[5,32025,8],[0,31017,8],[5,32239,8],[0,31115,8],[5,32021,8],[0,31153,9],[0,474,8],[0,31000,9],[0,31041,9],[0,31001,9],[5,32181,9],[0,31139,10],[0,31172,10],[0,484,8],[5,32008,10],[0,31132,10],[0,31018,10]],
+[[6,33217,10],[6,33064,10],[6,33334,10],[6,33105,10],[6,33256,10],[6,33305,10],[6,33172,10],[6,33116,10],[6,33019,10],[6,33350,10],[6,33128,11],[6,33059,11],[0,498,8],[6,33251,11],[6,33162,11],[6,33124,11],[0,480,8],[6,33348,11],[6,33165,11],[6,33149,11],[6,33323,12],[6,33209,12],[6,33011,12],[6,33043,12],[6,33244,12],[6,33367,12],[6,33164,12],[6,33189,12],[6,33133,12],[6,33034,12],[6,33168,13],[6,33040,13],[6,33176,13],[6,33121,13],[6,33343,13],[6,33030,13],[6,33055,13],[6,33315,13],[6,33373,13],[6,33397,13]],
+[[7,34040,14],[7,34053,14],[7,34115,14],[7,34112,14],[7,34072,14],[7,34328,14],[7,34423,14],[7,34382,14],[7,34160,14],[7,34036,14],[7,34421,15],[7,34031,15],[7,34394,15],[7,34138,15],[7,34027,15],[7,34372,15],[7,34304,15],[7,34201,15],[7,34219,15],[7,34106,15],[7,34364,16],[7,34163,16],[7,34414,16],[7,34349,16],[7,34157,16],[7,34227,16],[7,34401,16],[7,34386,16],[7,34082,16],[7,34100,16],[7,34327,17],[7,34167,17],[7,34062,17],[7,34078,17],[7,34410,17],[7,34161,17],[7,34361,17],[7,34155,17],[7,34151,17],[7,34171,17],[7,34407,18],[7,34132,18],[7,34399,18],[7,34417,18],[7,34164,18],[7,34154,18],[7,34088,18],[7,34061,18],[7,34348,18],[7,34413,18],[7,34179,20],[7,34306,20],[7,34323,20],[7,34336,20],[7,34058,20],[7,34070,20],[7,34086,20],[7,34068,20],[7,34326,20],[7,34384,20]]],
+DAG=[
+[[6,33185,12],[6,33320,12],[6,33110,12],[6,33196,12],[6,33183,12],[6,33046,12],[6,33157,12],[6,33231,12],[6,33058,12],[6,33317,12],[6,33193,12],[6,33267,12],[6,33303,12],[6,33068,12],[6,33129,12],[6,33215,12],[6,33326,12],[6,33017,12],[6,33066,12],[6,33337,12],[6,33016,12],[6,33127,12],[6,33336,12],[6,33126,12],[6,33002,12],[6,33261,12],[6,33199,12],[6,33001,12],[6,33050,12],[6,33161,12],[6,33210,12]],
+[[7,34037,16],[7,34024,16],[7,34122,16],[7,34134,16],[7,34393,16],[7,34220,16],[7,34405,16],[7,34022,16],[7,34059,16],[7,34046,16],[7,34354,16],[7,34032,16],[7,34217,16],[7,34044,16],[7,34303,16],[7,34130,16],[7,34080,16],[7,34129,16],[7,34166,16],[7,34314,16],[7,34153,16],[7,34375,16],[7,34004,16],[7,34028,16],[7,34176,16],[7,34188,16],[7,34175,16],[7,34002,16],[7,34051,16],[7,34125,16],[7,34026,16]]];
 const dagNr=k=>Math.round(Date.UTC(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100)/864e5),dagStr=k=>dagNr(k)%2?2:3;
-const make=(mode,s,i,key)=>{if(mode==='day'){s=dagStr(key);const l=DAG[s-2];return{s,f:l[Math.floor(dagNr(key)/2)%l.length]}}return{s,f:LISTE[s][i%LISTE[s].length]}};
+const make=(mode,s,i,key)=>{let l=LISTE[s];if(mode==='day'){s=dagStr(key);l=DAG[s-2];i=Math.floor(dagNr(key)/2)}const[t,f,mal]=l[i%l.length];return{s,t,f,mal}};
 
 // ---------- Tilstand ----------
 const $=i=>document.getElementById(i),KEY='vedskjulet-1';
@@ -181,9 +190,9 @@ let bag={};const pick=(k,l)=>{if(!bag[k]?.length)bag[k]=l.map((_,i)=>i).sort(()=
 // En beskjed står til neste trykk. Er den fast (oppskrift eller råd), står den til et trekk er gjort.
 let fast=false;const say=(t,f=false)=>{$('line').textContent=t;fast=f},tier=trekk=>{if(trekk||!fast)say('')};
 const gjet=Gjetord({spill:'ved'}),clock=gjet.klokke;
-const oppg=(g=G)=>{const m=make(g.mode,g.s,g.i,g.key);return g.mode==='day'?'d'+g.key:'k'+m.s+'-'+m.f};
+const oppg=(g=G)=>{const m=make(g.mode,g.s,g.i,g.key);return g.mode==='day'?'d'+g.key:'k'+m.t+'-'+m.f};
 const oppgNavn=()=>G.mode==='day'?'Dagens skjul, '+dayTxt(G.key):STR[G.s]+' '+(G.i+1);
-const mal=()=>SLAG[M.s].mal,kurven=()=>[0,1,2].map(k=>brukt[k]?null:Q.ved(runde*3+k)),sort=k=>(runde*3+k)*7%4; // sort: hvilket tre veden er av
+const mal=()=>M.mal,kurven=()=>[0,1,2].map(k=>brukt[k]?null:Q.ved(runde*3+k)),sort=k=>(runde*3+k)*7%4; // sort: hvilket tre veden er av
 function sett(k,x,y,vis){ // legger vedstykke k og brenner fulle rader
   const p=Q.ved(runde*3+k),r=legg(b,p,x,y),f=sort(k);for(let i=0;i<p.h;i++)for(let j=0;j<p.w;j++)if(p.r[i]>>j&1)farge[(y+i)*8+x+j]=f;
   if(vis&&r.n&&!calm){const t=performance.now();for(let q=0;q<64;q++)if(r.rad.includes(q>>3)||r.kol>>(q&7)&1)brann.push([q,farge[q],t+((q&7)+(q>>3))*14])}
@@ -201,8 +210,8 @@ const igjen=()=>start(G.mode,forfra(G),true);
 const kort=()=>gjet.start($('brett'),oppg(),G.mode==='day'?'Dagens skjul':oppgNavn(),{ny:!G.sec&&!G.log.length,sek:G.sec,tel:!(G.mode==='day'&&A.done[G.key]),...(G.mode==='lev'&&{i:G.i,n:LISTE[G.s].length,nk:i=>oppg({mode:'lev',s:G.s,i}),til(i){A.at[G.s]=i;start('lev')}})});
 // rett: et nytt forsøk mens klokka går, så startkortet hoppes over
 function start(mode,keep,rett){
-  const key=day();G=keep||fortsett({v:2,mode,s:A.s,i:A.at[A.s],key,log:[],sec:0,hints:0,over:false});A.cur=G;if(G.mode==='lev'){A.s=G.s;A.at[G.s]=G.i}huskOppgave(A.paa,oppg(),G,key);M=make(G.mode,G.s,G.i,G.key);
-  Q=rekke(M.f,M.s);b=Q.b;farge=Array(64).fill(4);n=0;runde=0;brukt=[false,false,false];valg=-1;mark=null;brann=[];fall=null;drag=null;$('dra').hidden=true;
+  const key=day();G=keep||fortsett({v:3,mode,s:A.s,i:A.at[A.s],key,log:[],sec:0,hints:0,over:false});A.cur=G;if(G.mode==='lev'){A.s=G.s;A.at[G.s]=G.i}huskOppgave(A.paa,oppg(),G,key);M=make(G.mode,G.s,G.i,G.key);
+  Q=rekke(M.f,M.t);b=Q.b;farge=Array(64).fill(4);n=0;runde=0;brukt=[false,false,false];valg=-1;mark=null;brann=[];fall=null;drag=null;$('dra').hidden=true;
   for(const[k,x,y]of G.log)sett(k,x,y);
   say(G.log.length?'Veden ligg der du la han. Det er meir enn ein kan seie om hammaren.':G.mode==='day'?`Dagens skjul, ${dayTxt(G.key)}. Alle får den same veden.`:M.s===0&&G.i===0?'Dra veden inn i skjulet. Fulle rader går rett i omnen, på langs og på tvers.':['Småved. Han går inn nesten av seg sjølv.','Bjørk. Den finaste veden, og han veit det.','Kvistete gran. Ingenting passar med noko.','Livsfarleg. Her har kløyvemaskina gitt opp.'][M.s],!G.log.length&&G.mode!=='day'&&M.s===0&&G.i===0);
   layout();ui();save();const fast=umulig(b,kurven());if(n>=mal()||fast||rett&&G.sec)gjet.lukk();else kort();if(n>=mal())seier();else if(fast)fullt();
@@ -331,9 +340,10 @@ setInterval(()=>{if(!stopp()&&!document.hidden&&!document.querySelector('dialog[
 addEventListener('pagehide',save); // klokka skal ikke gå tilbake når siden lastes på nytt
 $('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
+if(!A.nye){A.nye=1;A.at=[0,0,0,0]} // nye og lettere brett 29.12.2026, så alle begynner på det første i hver styrke
 // Listene på samlesiden lenker rett til en oppgave
 const dit=u=>u==='d'+day()?(start('day'),true):LISTE.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
-const c=A.cur;if(!gjet.inn||!dit(gjet.inn))c&&c.v===2&&!c.over&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
+const c=A.cur;if(!gjet.inn||!dit(gjet.inn))c&&c.v===3&&!c.over&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
 new ResizeObserver(()=>{if(cv.clientWidth!==W)layout()}).observe(cv);
 window.__v={finnVei,make,rekke,LISTE,DAG,SLAG,legge,kurven,get S(){return S},get O(){return O},get b(){return b},get n(){return n},get G(){return G},vei:()=>finnVei(b,runde*3,brukt,n,Q.ved,mal())};
 }
