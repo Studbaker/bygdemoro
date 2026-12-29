@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Bygdemoro</title>
-<meta name="claude:search" content="Samleside på nynorsk for gratis nettspel med Valdres-tema og nytt brett kvar dag: Rakfisk ut! (pilspel med fisk i tønne), Blandevatn (hellespel), Vedskjulet (stable ved), Jordskifte (grensekrangel), Uvener på stølen (kyr), Hyttekø på E16 (skyv bilane), Sauesanking (gjetarhund), Møkkakjellaren (fallspel med kyr) og dagens sudoku på sudokurs.no. Ein kan spele åleine eller lage eit bygdelag og invitere vener med QR-kode, SMS eller e-post. Fargerike band, eitt for kvart spel, tørr bygdehumor, og humorbøker frå Valdres nedst.">
-<meta name="description" content="Gratis spel frå bygda, med nytt brett kvar dag. Spel åleine eller i bygdelag med venene dine. Rakfisk, ved, grensekrangel, sure kyr, hyttekø, sauer, møkk og sudoku.">
+<meta name="claude:search" content="Samleside på nynorsk for gratis nettspel med Valdres-tema og nytt brett kvar dag: Rakfisk ut! (pilspel med fisk i tønne), Blandevatn (hellespel), Vedskjulet (stable ved), Jordskifte (grensekrangel), Uvener på stølen (kyr), Hyttekø på E16 (skyv bilane), Sauesanking (gjetarhund) og Møkkakjellaren (fallspel med kyr). Ein kan spele åleine eller lage eit bygdelag og invitere vener med QR-kode, SMS eller e-post. Fargerike band, eitt for kvart spel, tørr bygdehumor, og humorbøker frå Valdres nedst.">
+<meta name="description" content="Gratis spel frå bygda, med nytt brett kvar dag. Spel åleine eller i bygdelag med venene dine. Rakfisk, ved, grensekrangel, sure kyr, hyttekø, sauer og møkk.">
 <meta property="og:title" content="Bygdemoro">
-<meta property="og:description" content="Gratis spel frå bygda, med nytt brett kvar dag. Spel åleine eller i bygdelag med venene dine. Rakfisk, ved, grensekrangel, sure kyr, hyttekø, sauer, møkk og sudoku.">
+<meta property="og:description" content="Gratis spel frå bygda, med nytt brett kvar dag. Spel åleine eller i bygdelag med venene dine. Rakfisk, ved, grensekrangel, sure kyr, hyttekø, sauer og møkk.">
 <meta property="og:url" content="https://bygdemoro.no/">
 <meta property="og:image" content="https://bygdemoro.no/img/rakfisk.jpg">
 <meta property="og:locale" content="nn_NO">
@@ -42,8 +42,6 @@ header p{margin-top:8px;font-size:18px;text-wrap:balance}
 #h{background:#3b434c;color:#f4f7f9}#h .btn{background:#ffcf2e;color:#1c2126}#h a:focus-visible{outline-color:#ffcf2e}
 #sau{background:#a94e1b;color:#fff4e0}#sau .btn{background:#ffd04a;color:#2a1508}#sau a:focus-visible{outline-color:#ffd04a}
 #m{background:#a23b5e;color:#fff1ea}#m .btn{background:#ffd04a;color:#2b1018}#m a:focus-visible{outline-color:#ffd04a}
-#s{background:#ffc72c}#s .btn{background:#22282f;color:#fff}
-#s svg{max-width:340px;background:#fff}
 /* Bygdelag: ruta øverst og vinduene (bygdelag.js) */
 button{font:inherit;color:inherit;cursor:pointer}button.btn,a.btn{border:0;justify-content:center;text-align:center}
 #bygdelag{scroll-margin-top:12px}#bygdelag .in{padding-bottom:24px}
@@ -76,7 +74,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .links{display:flex;flex-wrap:wrap;gap:0 16px}
 .links a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:#8f2b20;text-underline-offset:3px}
 footer{background:var(--ink);color:var(--cream);padding:18px 16px 26px;text-align:center;font-size:15px}
-@media(min-width:760px){header .in{padding-block:30px 26px}.om{grid-auto-flow:column;grid-auto-columns:1fr;gap:36px;margin-top:18px}#bygdelag .in{padding-bottom:32px}.bl{grid-template-columns:1fr 1fr;gap:20px 44px;padding:26px 28px}.bl>.steg{grid-row:1/3;grid-column:2;align-content:center}.spill .in{grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding-block:44px}.spill:nth-of-type(even) .bilde{order:2}#s .bilde{justify-self:center;width:100%;max-width:340px}}
+@media(min-width:760px){header .in{padding-block:30px 26px}.om{grid-auto-flow:column;grid-auto-columns:1fr;gap:36px;margin-top:18px}#bygdelag .in{padding-bottom:32px}.bl{grid-template-columns:1fr 1fr;gap:20px 44px;padding:26px 28px}.bl>.steg{grid-row:1/3;grid-column:2;align-content:center}.spill .in{grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding-block:44px}.spill:nth-of-type(even) .bilde{order:2}}
 </style>
 </head>
 <body>
@@ -108,9 +106,6 @@ footer{background:var(--ink);color:var(--cream);padding:18px 16px 26px;text-alig
 <section class="spill" id="m"><div class="in"><a class="bilde" data-l="m" tabindex="-1" aria-hidden="true"><img src="img/mokkakjellaren.jpg" alt=""></a><div>
   <h2>Møkkakjellaren</h2><p class="dag" id="md"></p><p>Tre kyr må på do samstundes. Fyll radene i kjellaren, og pump møkka ut på jordet framfor hyttefolket. Gebisset til bestefar ligg der nede ein stad.</p>
   <div class="lenker"><a class="btn" data-l="m">Opne luka</a></div></div></div></section>
-<section class="spill" id="s"><div class="in"><a class="bilde" data-l="s" tabindex="-1" aria-hidden="true"><svg id="grid" viewBox="0 0 186 186"></svg></a><div>
-  <h2>Dagens sudoku</h2><p class="dag" id="sd"></p><p>Åttiein ruter, ni tal og inga lukt. Du løyser han på sudokurs.no.</p>
-  <div class="lenker"><a class="btn" data-l="s">Løys dagens sudoku</a><a href="https://sudokurs.no/#oppgaver" target="_blank" rel="noopener">Fleire sudokuar</a><a href="https://sudokurs.no/#kurs" target="_blank" rel="noopener">Lær sudoku</a></div></div></div></section>
 </main>
 <section id="bok"><div class="in"><h2>Bøker frå same bygda</h2><p style="margin-top:8px;max-width:60ch">Spela er gratis. Dei blir betalte av folk som kjøper bygdehumor-romanane til Erik Eggum.</p><div class="shelf" id="shelf"></div></div></section>
 <footer>Laga i Valdres av Erik Eggum. <a href="https://valdresbok.no/" target="_blank" rel="noopener">valdresbok.no</a></footer>
@@ -130,15 +125,10 @@ const BOOKS=[
 // På egen nettside ligger spillene i hver sin mappe ved siden av denne siden.
 const hosClaude=!!window.claude||/claude/.test(location.hostname);
 const LENKE={r:hosClaude?'https://claude.ai/artifact/TP6uCtLZgTwahMx3s7pdx8':'rakfisk-ut/',b:hosClaude?'https://claude.ai/artifact/LiRXFEvV9kJN6wvCZConxE':'blandevatn/',v:hosClaude?'https://claude.ai/artifact/J2RzoA6PrgBwdrJDcqM5KW':'vedskjulet/',j:hosClaude?'https://claude.ai/artifact/16xAJYmJdMfdXhKLUjgsSK':'jordskifte/',u:hosClaude?'https://claude.ai/artifact/EVCWH42cKg81vyGP2LhFWx':'uvener/',h:hosClaude?'https://claude.ai/artifact/X25TaWUbXeLY2F2hwUjeTL':'hytteko/',sau:hosClaude?'https://claude.ai/artifact/TfqQiWtG7KPUsf3o5b55v5':'sauesanking/',m:hosClaude?'https://claude.ai/artifact/2z7imGwbFUmuosUDQr9xKp':'mokkakjellaren/'};
-// Dagens sudoku har fast adresse. Nivået følger ukedagen, etter samme plan som DAGNIVAA i sudokurs/js/side.js.
-const d=new Date,nr=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),ukedag=(nr+3)%7;
-LENKE.s='https://sudokurs.no/#dagens';
+const d=new Date,nr=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 const $=i=>document.getElementById(i),liv=nr%2===1;
-$('rd').textContent='Dagens tønne: '+(liv?'livsfarleg':'sterk');$('bd').textContent='Dagens kjellar: '+(liv?'sterk':'livsfarleg');$('vd').textContent='Dagens skjul: '+(liv?'kvistete':'livsfarleg');$('jd').textContent='Dagens tvist: '+(liv?'rettssak':'livsfarleg');$('ud').textContent='Dagens støl: '+(liv?'livsfarleg':'krig');$('hd').textContent='Dagens kø: '+(liv?'påske':'livsfarleg');$('saud').textContent='Dagens sanking: '+(liv?'livsfarleg':'vêr');$('md').textContent='Dagens møkk: '+(liv?'okse':'livsfarleg');$('sd').textContent=['Måndag: lett','Tysdag: lett','Onsdag: middels','Torsdag: middels','Fredag: vanskeleg','Laurdag: vanskeleg','Søndag: ekspert'][ukedag];
-for(const a of document.querySelectorAll('[data-l]')){const k=a.dataset.l;a.href=LENKE[k];if(k==='s'||hosClaude){a.target='_blank';a.rel='noopener'}}
-// Pynt: et sudokubrett med noen tall
-let g='';for(let i=0;i<=9;i++){const p=3+i*20,w=i%3?.8:2.6;g+=`<path d="M${p} 3V183M3 ${p}H183" stroke="#22282f" stroke-width="${w}"/>`}
-'530070000600195000098000060800060003400803001700020006060000280000419005000080079'.split('').forEach((t,i)=>{if(+t)g+=`<text x="${13+i%9*20}" y="${18+Math.floor(i/9)*20}" text-anchor="middle" font-family="Bitter,Georgia,serif" font-weight="700" font-size="14" fill="#22282f">${10-t}</text>`});$('grid').innerHTML=g;
+$('rd').textContent='Dagens tønne: '+(liv?'livsfarleg':'sterk');$('bd').textContent='Dagens kjellar: '+(liv?'sterk':'livsfarleg');$('vd').textContent='Dagens skjul: '+(liv?'kvistete':'livsfarleg');$('jd').textContent='Dagens tvist: '+(liv?'rettssak':'livsfarleg');$('ud').textContent='Dagens støl: '+(liv?'livsfarleg':'krig');$('hd').textContent='Dagens kø: '+(liv?'påske':'livsfarleg');$('saud').textContent='Dagens sanking: '+(liv?'livsfarleg':'vêr');$('md').textContent='Dagens møkk: '+(liv?'okse':'livsfarleg');
+for(const a of document.querySelectorAll('[data-l]')){const k=a.dataset.l;a.href=LENKE[k];if(hosClaude){a.target='_blank';a.rel='noopener'}}
 $('shelf').innerHTML=BOOKS.map(b=>`<div class="book"><img src="img/${b.id}.jpg" alt="Omslaget til ${b.t}"><div><h3>${b.t}</h3><p>${b.s}</p><div class="links"><a href="https://valdresbok.no/" target="_blank" rel="noopener">Valdresbok.no</a><a href="${b.ark}" target="_blank" rel="noopener">Ark</a><a href="${b.norli}" target="_blank" rel="noopener">Norli</a></div></div></div>`).join('');
 }
 </script>

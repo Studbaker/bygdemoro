@@ -32,7 +32,7 @@ window.Gjetord=function({spill,teller=window.TELLER_URL}){
 .gj h3{font-size:20px;margin-top:14px}.gj p{margin:6px 0 0}
 .gj label{display:block;margin-top:4px;font-size:15px;line-height:1.35}
 .gj input{grid-column:2/4;width:100%;min-width:0;font:700 16px Bitter,Georgia,serif;height:40px;padding:0 8px;border:2px solid #4a3a2a;border-radius:8px;background:#fff;color:#22282f}
-.gj form li.meg{align-items:center}
+.gj form li.meg{align-items:center}.gj form ol{max-height:clamp(130px,calc(100dvh - 430px),240px)}
 .gj form button{width:100%;margin-top:10px}
 dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 #gjD p{margin-top:8px}#gjD>button{width:100%;margin-top:14px}#gjD ol{max-height:max(200px,calc(100dvh - 310px))}
@@ -48,7 +48,8 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
 .gjF{position:relative;display:flex;gap:6px;margin:8px 0 0;overflow-x:auto;scrollbar-width:none}.gjF::-webkit-scrollbar{display:none}
 .gjF button,#dlg .gjF button{flex:0 0 auto;min-height:38px;padding:4px 12px;font-size:15px;white-space:nowrap;background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}.gjF button[aria-pressed=true],#dlg .gjF button[aria-pressed=true]{background:#f5bd3b;color:#22282f;box-shadow:none}
 #tLev span{white-space:pre}#tLev[aria-pressed=true] span{display:none}#tLev[aria-pressed=true]::after{content:'▾';margin-left:7px}
-#dlg .acts{display:flex;flex-wrap:wrap}#dlg .acts button{flex:1 1 40%;padding-inline:6px;font-size:15px}#dlg .acts .main:not(:has(+#gjOm:not([hidden]))){flex-basis:100%;font-size:16px}`;document.head.append(stil);
+#dlg .acts{display:flex;flex-wrap:wrap}#dlg .acts button{flex:1 1 40%;padding-inline:6px;font-size:15px}#dlg .acts .main:not(:has(+#gjOm:not([hidden]))){flex-basis:100%;font-size:16px}
+#dlg .acts #gjUtan{flex-basis:100%;margin-top:-4px;background:none;color:inherit;box-shadow:none;text-decoration:underline;text-underline-offset:3px}`;document.head.append(stil);
   const d=document.createElement('dialog');d.id='gjD';d.setAttribute('aria-labelledby','gjT');d.innerHTML='<h2 id="gjT">Gjetordslista</h2><p></p><div class="gj"></div><p hidden>Vil du spele mot folk du kjenner? <a href="../#bygdelag">Lag eit bygdelag på framsida</a>.</p><button class="main">Lukk</button>';document.body.append(d);d.querySelector('button').onclick=()=>d.close();
   const rad=(i,e)=>{const t=new Date(e.w);return`<li${lik(e.n,vises?.meg)?' class="meg"':''}><i>${i}</i><b>${esc(e.n.slice(0,16))}</b><small>${t.getDate()}.${t.getMonth()+1}.${t.getFullYear()}</small><span>${klokke(e.t)}</span></li>`};
   const avsides=()=>fane()?L.nede?'<p>Får ikkje tak i bygdelaget no. Tidene dine blir sende seinare.</p>':'':delt?'':'<p>Førebels ser du berre tider frå denne eininga.</p>';
@@ -60,8 +61,8 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
     const du=tid&&!l.some(e=>lik(e.n,meg)&&e.t===tid)?`<li class="meg"><i>–</i><b>Du</b><small></small><span>${klokke(tid)}</span></li>`:'';
     el.innerHTML=(over?.()||'')+faner()+(l.length||du?'<ol>'+l.map((e,i)=>rad(i+1,e)).join('')+du+'</ol>':fane()?'<p>Ingen i bygdelaget har tid her enno.</p>':'<p>Ingen har skaffa seg gjetord her enno. Lista er ledig.</p>')+avsides();visFane(el);if(over)framme(el);
   }
-  // Er lista lenger enn vinnervinduet har plass til, rulles raden til spilleren midt fram når vinduet er åpent
-  const framme=el=>requestAnimationFrame(()=>{const ol=el.querySelector('ol'),m=ol?.querySelector('.meg');if(m)ol.scrollTop=m.offsetTop-(ol.clientHeight-m.offsetHeight)/2});
+  // Er lista lenger enn vinnervinduet har plass til, rulles raden til spilleren midt fram når vinduet er åpent. Raden henger fast i kanten av lista (sticky) og må slippes løs mens plassen måles
+  const framme=el=>requestAnimationFrame(()=>{const ol=el.querySelector('ol'),m=ol?.querySelector('.meg');if(!m)return;m.style.position='static';const y=m.offsetTop;m.style.position='';ol.scrollTop=y-(ol.clientHeight-m.offsetHeight)/2});
   // Tiden holder: hele lista med spillerens egen rad på rett plass, og feltet for kallenavn i den raden. I et bygdelag teller alle tidene
   function tegnFelt(){
     const{el,o,tid,felt,hva}=vises,iAlle=plassI(alle(o),tid);if(!iAlle&&!medLag())return ferdig(o,tid,hva);
@@ -73,8 +74,15 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
   }
   // «Ta denne på nytt» står ved siden av «Neste» når en øvingsoppgave er løst og navnet er på plass
   const omK=document.createElement('button');omK.id='gjOm';omK.textContent='Ta denne på nytt';omK.hidden=true;omK.onclick=()=>{omK.closest('dialog').close();document.getElementById('again').click()};
+  // Så lenge spillet spør om kallenavn, fører «Neste» navnet som står i feltet, og knappen under går videre uten å føre verken navn eller tid
+  const utan=document.createElement('button');utan.id='gjUtan';utan.hidden=true;
+  // Fører tida på navnet i feltet. Er feltet tomt, blir ingenting ført
+  function noter(){
+    const{o,tid,hva,felt}=vises,n=felt.i.value.replace(/\s+/g,' ').trim().slice(0,16);if(!n)return false;
+    const betre=liste(o).some(x=>lik(x.n,n)&&x.t<=tid);vises.felt=null;lagre(o,n,tid);ferdig(o,betre?0:tid,hva,n,betre?'<p>Du har alt ei betre tid her. Ho får stå.</p>':'');return true;
+  }
   const ferdig=(o,tid,hva,meg=navn,tillegg='')=>{
-    omK.hidden=o[0]==='d';vises={el:vises.el,o,meg,tid,over(){
+    omK.hidden=o[0]==='d';utan.hidden=true;vises={el:vises.el,o,meg,tid,over(){
       const l=liste(o),mi=l.find(e=>lik(e.n,meg)),kom=!tid||mi?.t===tid?'':fane()?mi?'Du har alt ei betre tid. Ho får stå.':'':plass(o,tid)?'':`Du må under ${klokke(l.at(-1).t)} for å kome på lista.`;
       return`<h3>${medLag()?'Tidene på':'Gjetordslista for'} ${hva}</h3>${tillegg}${kom&&`<p>${kom}</p>`}`}};tegn()};
   // Startkortet er en åpen dialog. Så lenge den er der, står klokka i spillet, og brettet er uklart. «Start» står over lista, så knappen er i ro uansett hvor lang lista er
@@ -148,8 +156,12 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
     resultat(el,o,t,hva){
       if(iSpel===o){iSpel='';tel('l',o)}
       el.classList.add('gj');vises={el};if(t){hent(o);if(fane())L.hent()}if(o[0]!=='d'){loyste[o]=1;skriv(KEY+'-loyst',loyste)}
-      if(!omK.parentNode){const v=el.closest('dialog');v.querySelector('.acts .main').after(omK);v.addEventListener('close',()=>omK.hidden=true)}
-      omK.hidden=true;
+      if(!omK.parentNode){
+        const v=el.closest('dialog'),vidare=v.querySelector('.acts .main');vidare.after(omK,utan);v.addEventListener('close',()=>{if(!v.open)omK.hidden=utan.hidden=true});
+        v.addEventListener('click',e=>{if(e.target.closest('.acts .main')&&vises?.felt?.i.isConnected)noter()},true); // før spillet selv går videre
+        utan.onclick=()=>{vises=null;vidare.click()};
+      }
+      omK.hidden=utan.hidden=true;
       if(!t)return ferdig(o,0,hva,navn,'<p>På dagens tel berre den første løysinga, og berre same dagen.</p>');
       if(!plassI(alle(o),t)){
         if(!medLag()&&navn){mine[o]=topp([...(mine[o]||[]),{n:navn,t,w:Date.now()}]);skriv(KEY,mine)} // tida huskes her, i tilfelle spilleren blir med i et bygdelag
@@ -157,10 +169,9 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
       }
       el.innerHTML=`<form><h3></h3><label for="gjN"></label><ol></ol><button class="main">OK</button></form>`;
       const f=el.firstChild,li=document.createElement('li');li.className='meg';li.innerHTML=`<i></i><input id="gjN" maxlength="16" autocomplete="nickname" enterkeyhint="done" placeholder="Kallenamn"><span>${klokke(t)}</span>`;
-      const i=li.querySelector('input');i.value=navn;vises={el,o,tid:t,hva,meg:'',felt:{t:f.querySelector('h3'),l:f.querySelector('label'),ol:f.querySelector('ol'),li,i}};tegn();
+      const i=li.querySelector('input');i.value=navn;vises={el,o,tid:t,hva,meg:'',felt:{t:f.querySelector('h3'),l:f.querySelector('label'),ol:f.querySelector('ol'),li,i}};utan.textContent='Ikkje registrer namn, gå '+(o[0]==='d'?'vidare':'til neste');utan.hidden=false;tegn();
       if(navn)setTimeout(()=>f.querySelector('button').focus({preventScroll:true}));
-      f.onsubmit=e=>{e.preventDefault();const n=i.value.replace(/\s+/g,' ').trim().slice(0,16);if(!n){i.focus();return}
-        const betre=liste(o).some(x=>lik(x.n,n)&&x.t<=t);vises.felt=null;lagre(o,n,t);ferdig(o,betre?0:t,hva,n,betre?'<p>Du har alt ei betre tid her. Ho får stå.</p>':'')};
+      f.onsubmit=e=>{e.preventDefault();if(!noter())i.focus()};
     }};
 };
 
