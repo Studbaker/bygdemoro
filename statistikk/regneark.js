@@ -1,7 +1,7 @@
 // Knappen «Last ned som Excel» på statistikksiden: lager filen i nettleseren, uten bibliotek, med fanene Lag, Spillere og Besøk.
 // Navn på lag og spillere kan skrives av hvem som helst. De lagres som ren tekst (inlineStr), så de aldri blir til formler.
 window.Regneark=(()=>{
-  const LISTE='https://script.google.com/macros/s/AKfycbwexIGA0HtRvzStUYHEL94_z9m4KcoHWOB97R_r9f1G1EaenoeWFnuBWZsIYRahg-f-/exec'; // samme adresse som TELLER_URL i gjetord.js
+  const LISTE='https://script.google.com/macros/s/AKfycby8jQ-JPkkdS6SVs9u9Sc3oqA_QkUEGFcj1JP5TK0E_GiHATAft9MnRe0jhnXMAHI5Q/exec'; // samme adresse som TELLER_URL i gjetord.js
   const START=46023; // et regneark lagrer en dato som et tall, og 1. januar 2026 er 46023. Skriptene for lag og liste teller dager derfra
   // ---------- Innholdet ----------
   const hent=async(url,nokkel)=>{try{return await(await fetch(url+'?h=alle&nokkel='+encodeURIComponent(nokkel),{signal:AbortSignal.timeout(40000)})).json()}catch{return{}}};
