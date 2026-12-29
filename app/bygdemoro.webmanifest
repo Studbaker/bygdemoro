@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Bygdemoro",
+  "short_name": "Bygdemoro",
+  "description": "Gratis spel frå bygda, med nytt brett kvar dag.",
+  "lang": "nn",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff3dc",
+  "theme_color": "#fff3dc",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/app/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app/ikon-512-rund.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/app/skjerm-rakfisk.jpg", "sizes": "585x1170", "type": "image/jpeg", "form_factor": "narrow", "label": "Rakfisk ut!" },
+    { "src": "/app/skjerm-hytteko.jpg", "sizes": "585x1170", "type": "image/jpeg", "form_factor": "narrow", "label": "Hyttekø på E16" },
+    { "src": "/app/skjerm-uvener.jpg", "sizes": "585x1170", "type": "image/jpeg", "form_factor": "narrow", "label": "Uvener på stølen" },
+    { "src": "/app/skjerm-blandevatn.jpg", "sizes": "585x1170", "type": "image/jpeg", "form_factor": "narrow", "label": "Blandevatn" }
+  ]
+}

@@ -89,6 +89,14 @@ window.Folg=(()=>{
     botn(){document.querySelector('#books .shelf')?.insertAdjacentHTML('afterend',kort());document.querySelector('footer')?.insertAdjacentHTML('beforeend',`<p class="drift">${DRIFT}</p>`)}};
 })();
 
+/* Appen på telefonen (samleside/app/): spillsidene viser til den samme appen, så «Legg til på Hjem-skjermen» gir Bygdemoro med geita herfra også.
+   Knappen står bare på samlesiden. Chrome kan ellers legge sitt eget tilbud over brettet, og det stopper vi her. */
+if(/(^|\.)bygdemoro\.no$/.test(location.hostname)&&!document.querySelector('link[rel=manifest]')){
+  document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="/app/bygdemoro.webmanifest"><link rel="apple-touch-icon" href="/app/ikon-180.png"><meta name="apple-mobile-web-app-title" content="Bygdemoro">');
+  addEventListener('beforeinstallprompt',e=>e.preventDefault());
+  if(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches){const m=document.createElement('meta');m.name='theme-color';m.content=getComputedStyle(document.body).backgroundColor;document.head.append(m)} // linja øverst på telefonen får samme farge som spillet
+}
+
 /* Teller for statistikken til Erik (bygdemoro.no/statistikk/). Ligger her fordi lag.js lastes på alle sidene.
    Sender bare antall til skriptet statistikk-skript.txt hos Google, samlet når spilleren går videre: ingen id, og ingenting lagres i nettleseren til spilleren.
    Tallene: b (besøk, altså kommet utenfra), v.<side> (visning), s.<spill> og l.<spill> (startet og løst, sd og ld er dagens), k.<butikk>.<bok>, k.sudokurs og k.facebook (klikk). */

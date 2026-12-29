@@ -10,7 +10,11 @@
 <meta property="og:url" content="https://bygdemoro.no/">
 <meta property="og:image" content="https://bygdemoro.no/img/rakfisk.jpg">
 <meta property="og:locale" content="nn_NO">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
+<link rel="icon" href="app/ikon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="app/ikon-180.png">
+<link rel="manifest" href="app/bygdemoro.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Bygdemoro">
+<meta name="theme-color" content="#fff3dc">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bitter:wght@400;600;700&display=swap">
 <style>
@@ -115,6 +119,7 @@ footer{background:var(--ink);color:var(--cream);padding:18px 16px 26px;text-alig
 <footer>Laga i Valdres av Erik Eggum. <a href="https://valdresbok.no/" target="_blank" rel="noopener">valdresbok.no</a></footer>
 <script src="lag.js"></script>
 <script src="oppgaver.js"></script>
+<script src="app/app.js"></script>
 <script src="qr.js"></script>
 <script src="bygdelag.js"></script>
 <script>
@@ -132,6 +137,8 @@ const LENKE={r:hosClaude?'https://claude.ai/artifact/TP6uCtLZgTwahMx3s7pdx8':'ra
 const d=new Date,nr=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 const $=i=>document.getElementById(i),liv=nr%2===1;
 $('rd').textContent='Dagens tønne: '+(liv?'livsfarleg':'sterk');$('bd').textContent='Dagens kjellar: '+(liv?'sterk':'livsfarleg');$('vd').textContent='Dagens skjul: '+(liv?'kvistete':'livsfarleg');$('jd').textContent='Dagens tvist: '+(liv?'rettssak':'livsfarleg');$('ud').textContent='Dagens støl: '+(liv?'livsfarleg':'krig');$('hd').textContent='Dagens kø: '+(liv?'påske':'livsfarleg');$('saud').textContent='Dagens sanking: '+(liv?'livsfarleg':'vêr');$('md').textContent='Dagens møkk: '+(liv?'okse':'livsfarleg');
+// Som app kan siden bli liggende åpen til neste dag. Da hentes den på nytt, så dagens brett stemmer
+if(!hosClaude)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==d.toDateString())location.reload()});
 for(const a of document.querySelectorAll('[data-l]')){const k=a.dataset.l;a.href=LENKE[k];if(hosClaude){a.target='_blank';a.rel='noopener'}}
 // Valdresbok på Facebook (lag.js): kortet øverst er for den som har spilt før, til han har trykket på det
 const F=window.Folg;let kjend=false;try{kjend=!!localStorage.getItem('valdres-kallenavn')}catch{}

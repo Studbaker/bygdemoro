@@ -6,7 +6,7 @@
 const NETT='https://bygdemoro.no/',L=Lag(),boks=document.getElementById('bygdelag'),opne=new Set(innerWidth<760?[]:['alle']),NAMN={},KJEND=k=>!!NAMN[k]||OPPGAVER[k.split('|')[0]]&&/\|d\d{8}$/.test(k);let heile=false,valt=L.vald||L.lag[0]?.k||'',hilsen='',D;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),rens=s=>String(s||'').replace(/\s+/g,' ').trim(),lik=(a,b)=>!!a&&!!b&&a.toLowerCase()===b.toLowerCase();
 const klokke=s=>{const h=Math.floor(s/3600),m=Math.floor(s/60)%60,q=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+q:m+':'+q};
-const og=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' og '+l.at(-1),mobil=matchMedia('(pointer:coarse)').matches,laget=k=>L.lag.find(x=>x.k===k);
+const og=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' og '+l.at(-1),mobil=matchMedia('(pointer:coarse)').matches,IAPP=navigator.standalone===true,laget=k=>L.lag.find(x=>x.k===k);
 for(const s in OPPGAVER)for(const st in OPPGAVER[s].l)OPPGAVER[s].l[st].forEach((o,i)=>NAMN[s+'|'+o]=st+' '+(i+1));
 const REKKJE=Object.keys(NAMN); // nøklene i samme rekkefølge som i spillene
 
@@ -16,7 +16,7 @@ function tegn(){
   if(!laget(valt))valt=L.vald||L.lag[0]?.k||'';const x=laget(valt),jeg=L.navn();
   if(!x){boks.firstElementChild.innerHTML=`<div class="bl"><div><h2>Bygdelag</h2><p>Laget får si eiga liste i alle spela.</p></div>
 <ol class="steg"><li>Lag eit lag, og gje det eit namn.</li><li>Inviter med QR, SMS eller e-post.</li><li>Spel, og sjå kven som er raskast.</li></ol>
-<div><button class="btn" data-gjer="nytt">Lag eit bygdelag</button><p class="lite">Har du fått ein invitasjon? Skann koden eller trykk på lenka, så er du med.</p></div></div>`;return}
+<div><button class="btn" data-gjer="nytt">Lag eit bygdelag</button>${IAPP?'<p class="valg"><button data-gjer="lim">Har du fått ein invitasjon? Lim inn lenka her</button></p>':'<p class="lite">Har du fått ein invitasjon? Skann koden eller trykk på lenka, så er du med.</p>'}</div></div>`;return}
   const r=L.full(valt),t=L.tavle(valt,KJEND),idag=(d=>d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate())(new Date),namn=esc(x.n);
   const eg=t.findIndex(m=>lik(m.n,jeg)),nr=t.length<8||heile?t.map((_,i)=>i):[0,1,2,3,Math.max(4,eg)]; // et stort lag vises kort til spilleren vil se alle
   const lister=Object.keys(OPPGAVER).map(s=>{const o=OPPGAVER[s],l=[...Object.keys(r.t).filter(k=>k.startsWith(s+'|d')&&KJEND(k)).sort().reverse(),...REKKJE.filter(k=>r.t[k]&&k.startsWith(s+'|'))];if(!l.length)return'';
@@ -30,7 +30,7 @@ ${L.lag.length>1?`<div class="faner" role="group" aria-label="Vel bygdelag">${L.
 ${L.nede?'<p class="lite">Får ikkje tak i bygdelaget no. Tidene dine blir sende seinare.</p>':''}
 <button class="btn" data-gjer="inviter">Inviter til ${namn}</button><p class="lite">${t.length<2?'Du er åleine i laget enno. ':''}Du kan bruke QR-kode, SMS eller e-post.</p></div>
 <div>${lister?`<details class="alle" data-s="alle"${opne.has('alle')?' open':''}><summary><h3>Bla i listene til laget</h3><span></span></summary><p>Trykk på eit spel for å sjå tidene, og på ei oppgåve for å prøve å slå dei.</p>${lister}</details>`:'<p>Ingen i laget har løyst noko enno. Vel eit spel lenger nede, så kjem tida di på lista.</p>'}
-<p class="valg"><button data-gjer="nytt">Lag eit bygdelag til</button><button data-gjer="ut">Gå ut av ${namn}</button></p></div></div>`;
+<p class="valg"><button data-gjer="nytt">Lag eit bygdelag til</button>${IAPP?'<button data-gjer="lim">Lim inn ein invitasjon</button>':''}<button data-gjer="ut">Gå ut av ${namn}</button></p></div></div>`;
   for(const d of boks.querySelectorAll('details'))d.ontoggle=()=>opne[d.open?'add':'delete'](d.dataset.s);
 }
 
@@ -79,16 +79,25 @@ function bliMed(k,g){
     valt=k;hilsen=`Du er med i ${laget(k).n}! Vel eit spel lenger nede, så kjem tida di på lista.`;D.close();boks.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 }
 
+// Appen på iPhone har sitt eget lager, og en lenke åpner seg i Safari og ikke her. Derfor kan invitasjonen limes inn
+function lim(){
+  const $=vindu(`<h2 id="blT">Lim inn invitasjonen</h2><form><label>Kopier lenka du har fått, og lim ho inn her<input name="l" required autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="https://bygdemoro.no/#lag="></label><p class="feil" role="alert"></p><button class="btn">Hald fram</button><button type="button" data-lukk>Avbryt</button></form>`),f=$('form');
+  f.onsubmit=e=>{e.preventDefault();if(!inn(/#\S+/.exec(f.l.value)?.[0]))$('.feil').textContent='Dette er ikkje ein invitasjon til eit bygdelag. Kopier heile lenka.'};
+}
+
 function gaaUt(){
   const x=laget(valt),$=vindu(`<h2 id="blT">Er du sikker?</h2><p>Du går ut av ${esc(x.n)}, og tidene dine forsvinn frå lista til laget. Vil du inn att, må du opne ein invitasjon på nytt.</p><p class="feil" role="alert"></p><p class="to"><button class="btn" data-lukk>Nei, bli verande</button><button id="blUt">Ja, gå ut</button></p>`);
   $('#blUt').onclick=async()=>{const b=$('#blUt');b.disabled=true;b.textContent='Går ut …';if(!await L.ut(x.k)){b.disabled=false;b.textContent='Ja, gå ut';$('.feil').textContent='Får ikkje tak i bygdelaget no. Prøv att litt seinare.';return}valt='';hilsen='';if(/^#lag=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);D.close()};
 }
 
+// Åpner invitasjonen som står i en adresse. Er han alt med, viser vi laget
+function inn(h=location.hash){const p=new URLSearchParams(String(h).slice(1)),k=p.get('lag')||'';if(!/^[a-z0-9]{8}$/.test(k))return false;if(laget(k)){L.vald=valt=k;D?.close();tegn();boks.scrollIntoView()}else bliMed(k,rens(p.get('g')).slice(0,24)||'Bygdelaget');return true}
+
 if(!L.paa)document.getElementById('saman').remove(); // toppen av siden nevner ikke bygdelag når de ikke finnes
 else{
-  boks.onclick=e=>{const b=e.target.closest('[data-gjer]');if(!b)return;({nytt,inviter:()=>inviter(),ut:gaaUt,heile(){heile=true;tegn()},vel(){L.vald=valt=b.dataset.k;hilsen='';heile=false;tegn();boks.querySelector('.faner [aria-pressed=true]').focus({preventScroll:true})}})[b.dataset.gjer]()};
+  boks.onclick=e=>{const b=e.target.closest('[data-gjer]');if(!b)return;({nytt,lim,inviter:()=>inviter(),ut:gaaUt,heile(){heile=true;tegn()},vel(){L.vald=valt=b.dataset.k;hilsen='';heile=false;tegn();boks.querySelector('.faner [aria-pressed=true]').focus({preventScroll:true})}})[b.dataset.gjer]()};
   L.lytt(()=>{if(!D?.open)tegn()});tegn();if(valt)L.hent(valt,true);if(location.hash==='#bygdelag')boks.scrollIntoView();
-  const inn=()=>{const p=new URLSearchParams(location.hash.slice(1)),k=p.get('lag')||'';if(!/^[a-z0-9]{8}$/.test(k))return;if(laget(k)){L.vald=valt=k;tegn();boks.scrollIntoView()}else bliMed(k,rens(p.get('g')).slice(0,24)||'Bygdelaget')};
-  inn();addEventListener('hashchange',inn);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&valt)L.hent(valt)});
+  
+  inn();addEventListener('hashchange',()=>inn());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&valt)L.hent(valt)});
 }
 }
