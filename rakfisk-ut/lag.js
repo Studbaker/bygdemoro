@@ -79,14 +79,14 @@ window.Folg=(()=>{
   const st=document.createElement('style');st.textContent=`
 .fb{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:0 12px;align-items:center;max-width:460px;margin-top:16px;padding:10px 10px 10px 12px;border-radius:12px;background:#fff;color:#1c1e21;font-size:15px;line-height:1.3;text-align:left;text-decoration:none;box-shadow:0 0 0 1px rgba(28,30,33,.14)}
 .fb svg{display:block;width:38px;height:38px}.fb i{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:#0866ff;color:#fff;font-style:normal;font-weight:700}
-#books .fb{margin-top:32px}.drift{max-width:52ch;margin:10px auto 0;font-size:14px;line-height:1.45;text-wrap:balance}
+#books .fb{margin-top:32px}.drift{max-width:52ch;margin:10px auto 0;font-size:14px;line-height:1.45;text-wrap:balance}.pv{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;font-size:14px;text-underline-offset:3px}
 @media(max-width:350px){.fb{grid-template-columns:30px minmax(0,1fr) auto;gap:0 9px;padding-inline:9px 8px;font-size:14.5px}.fb svg{width:30px;height:30px}.fb i{padding:0 12px}}`;document.head.append(st);
   // Har spilleren trykket på lenken én gang, blir han ikke spurt i vinnervinduet eller øverst på samlesiden igjen
   for(const h of['click','auxclick'])document.addEventListener(h,e=>{if(e.target.closest?.(`a[href="${URL}"]`))try{localStorage.setItem(KEY,1)}catch{}},true);
   const merke=`<svg viewBox="0 0 24 24" role="img" aria-label="Facebook"><path fill="#0866ff" d="M24 12.044C24 5.417 18.627.044 12 .044S0 5.417 0 12.044c0 5.628 3.874 10.35 9.101 11.647v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044Z"/></svg>`,kort=(i=0)=>`<a class="fb" href="${URL}" target="_blank" rel="noopener">${merke}<span>${TEKST[i%TEKST.length]}</span><i>Følg</i></a>`;
   return{merke,kort,get trykt(){return!!les(KEY)},
     // Nederst på siden: kortet under bøkene i spillene, og hvem som driver nettstedet
-    botn(){document.querySelector('#books .shelf')?.insertAdjacentHTML('afterend',kort());document.querySelector('footer')?.insertAdjacentHTML('beforeend',`<p class="drift">${DRIFT}</p>`)}};
+    botn(){document.querySelector('#books .shelf')?.insertAdjacentHTML('afterend',kort());document.querySelector('footer')?.insertAdjacentHTML('beforeend',`<p class="drift">${DRIFT}</p><a class="pv" href="https://bygdemoro.no/personvern/">Personvern</a>`)}};
 })();
 
 /* Appen på telefonen (samleside/app/): spillsidene viser til den samme appen, så «Legg til på Hjem-skjermen» gir Bygdemoro med geita herfra også.
@@ -106,7 +106,7 @@ window.Tel=(()=>{
   const url=window.STAT_URL;let tal={},med=!!url&&!navigator.webdriver;
   try{if(localStorage.getItem('bygdemoro-statistikk'))med=false}catch{} // Erik har åpnet statistikksiden her, så hans egne besøk telles ikke
   const tel=k=>{if(med)tal[k]=(tal[k]||0)+1};if(!med)return tel;
-  const send=()=>{if(!Object.keys(tal).length)return;const t=JSON.stringify(tal);tal={};try{if(!navigator.sendBeacon?.(url,t))fetch(url,{method:'POST',mode:'no-cors',keepalive:true,body:t}).catch(()=>{})}catch{}};
+  const send=()=>{if(!Object.keys(tal).length)return;const t=JSON.stringify(tal);tal={};try{if('keepalive'in Request.prototype)fetch(url,{method:'POST',mode:'no-cors',credentials:'omit',keepalive:true,body:t}).catch(()=>{});else navigator.sendBeacon(url,t)}catch{}}; // sendBeacon ville tatt med informasjonskapslene til Google
   document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});addEventListener('pagehide',send);
   let fra='';try{fra=new URL(document.referrer).hostname}catch{}
   const maate=performance.getEntriesByType?.('navigation')[0]?.type;

@@ -19,7 +19,9 @@ window.Gjetord=function({spill,teller=window.TELLER_URL}){
   const ok=e=>e&&typeof e.n==='string'&&e.n.trim()&&e.t>0&&e.t<360000&&e.w>0,lik=(a,b)=>!!a&&!!b&&a.toLowerCase()===b.toLowerCase();
   const topp=l=>{const sett=new Set;return l.filter(ok).sort((a,b)=>a.t-b.t||a.w-b.w).filter(e=>{const k=e.n.toLowerCase();return !sett.has(k)&&sett.add(k)}).slice(0,maks)};
   const L=window.Lag?.({spill}),fane=()=>L?.vald||'',medLag=()=>!!L?.paa&&L.lag.length>0; // fane: koden til bygdelaget som er valgt over lista, eller '' for Gjetordslista
-  const alle=o=>topp([...(mine[o]||[]),...(andre[o]||[])]),liste=o=>fane()?L.rad(o):alle(o);
+  // Har skriptet hos Google svart, gjelder lista der, så et navn som er slettet, blir borte her også. Egne tider står i tillegg når de er på vei dit, ikke kom fram (u), eller er for seine til ei full liste
+  const eigne=o=>{const s=teller&&andre[o];return(mine[o]||[]).filter(e=>!s||e.u||Date.now()-e.w<6e4||s.some(x=>lik(x.n,e.n))||s.length>=maks&&e.t>=s.at(-1).t)};
+  const alle=o=>topp([...eigne(o),...(andre[o]||[])]),liste=o=>fane()?L.rad(o):alle(o);
   // Bygdelaget har plass til alle
   const plassI=(l,t,rom=maks)=>{const i=l.findIndex(e=>t<e.t);return i>=0?i+1:l.length<rom?l.length+1:0},plass=(o,t)=>plassI(liste(o),t,fane()?99:maks);
   const faner=()=>!medLag()?'':`<div class="gjF" role="group" aria-label="Vel liste">${[['','Gjetordslista'],...L.lag.map(x=>[x.k,x.n])].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===fane()}">${esc(n)}</button>`).join('')}</div>`;
@@ -115,12 +117,19 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
     try{taImot(o,await(await fetch(teller+'?'+new URLSearchParams({spill,o}))).json())}catch{delt=false;delete hentet[o]}
     svar[o]=true;tegn();
   }
+  // Fører en tid på lista hos Google. Kommer den ikke fram, får den merket u og blir sendt på nytt neste gang spillet åpnes
+  async function send(o,e){
+    e.u=1;skriv(KEY,mine);
+    try{taImot(o,await(await fetch(teller+'?'+new URLSearchParams({spill,o,h:'tid',n:e.n,t:e.t}))).json());delete e.u;skriv(KEY,mine)}catch{delt=false}
+    tegn();return!e.u;
+  }
+  if(teller)setTimeout(async()=>{for(const o in mine)for(const e of mine[o])if(e.u&&!await send(o,e))return},2500);
   async function lagre(o,n,t){
     const e={n,t,w:Date.now()};navn=n;skriv(NAVN,n);const held=plassI(alle(o),t);mine[o]=topp([...(mine[o]||[]),e]);
     const gml=Date.now()-60*864e5;for(const k in mine)if(k[0]==='d'&&mine[k].every(x=>x.w<gml))delete mine[k]; // gamle dagsbrett ryddes
     skriv(KEY,mine);L?.synkAlle();if(!held)return; // tida teller bare i bygdelaget
-    try{if(teller){taImot(o,await(await fetch(teller+'?'+new URLSearchParams({spill,o,h:'tid',n,t}))).json());tegn()}
-      else if(db&&uid)await db.doc('tid/'+uid).set({l:mine,navn:n})}catch{delt=false;tegn()}
+    if(teller)return send(o,e);
+    try{if(db&&uid)await db.doc('tid/'+uid).set({l:mine,navn:n})}catch{delt=false;tegn()}
   }
   const klar=(async()=>{
     if(teller)return{};

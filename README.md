@@ -11,4 +11,6 @@ Gratis nettspel frå bygda, på [bygdemoro.no](https://bygdemoro.no/). Rein HTML
 - `app/`: Bygdemoro som app på telefonen. `app.js` er knappen «Få appen» på samlesida (berre på Android-telefonar) med hjelpa for Chrome og Facebook, `bygdemoro.webmanifest` er namnet, symbolet og bileta som telefonen viser. Spelsidene viser til den same appen gjennom `lag.js`.
 - `felles.js` og `felles.css`: ramma rundt dei nyaste spela (faner, klokke, råd, lagring, bøker). Same filer i alle mappene som har dei.
 - `rakfisk-ut/brett.js`: ferdige brett til Sterk, Livsfarleg, Galskap og dagens tønne. Nummeret i lista er nøkkelen på Gjetordslista, så nye brett må leggjast til sist.
+- `personvern/`: kva som blir lagra, kven som ser det, og korleis ein får det sletta. Lenkja nedst på alle sidene kjem frå `lag.js`. Endrar du kva spela lagrar eller sender, må teksten her endrast òg.
+- `404.html`, `robots.txt` og `sitemap.xml`: sida for lenkjer som ikkje finst, og hjelp til søkjemotorane. Nye spel må inn i `sitemap.xml`.
 - `statistikk/`: statistikksida til Erik. Teljaren ligg nedst i `lag.js` og sender berre tal (besøk, starta og løyste spel, klikk på boklenkjene), ingen id. Adressa til skriptet står i `STAT_URL`. Er ho tom, blir ingenting talt. Sida krev ein nøkkel som ikkje ligg her.
