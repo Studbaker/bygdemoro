@@ -27,6 +27,8 @@ button:focus-visible,summary:focus-visible,rect:focus-visible{outline:2px solid 
 .rull{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:8px 6px;text-align:right;border-top:1px solid var(--strek)}thead th{border:0;color:var(--ink2);font-size:14px;font-weight:500;vertical-align:bottom}
 th:first-child{text-align:left;font-weight:500}tfoot th,tfoot td{font-weight:700}
+#ark{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}#ark div{flex:1 1 300px}#ark h2{margin:0 0 2px}#arkS{flex-basis:100%}#arkS:empty{display:none}
+#lastned{background:var(--ink);color:var(--plan);border-color:var(--ink);padding:6px 18px}#lastned:disabled{opacity:.6;cursor:default}
 @media(max-width:480px){.kort{padding:14px 12px}th,td{padding:8px 4px;font-size:14.5px}thead th{font-size:12.5px}th:first-child{padding-left:0}td:last-child,th:last-child{padding-right:0}}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 </style>
@@ -36,6 +38,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-deco
 <h1>Statistikk for Bygdemoro</h1>
 <p class="lite" id="status" role="status">Henter tallene …</p>
 <div id="alt" hidden>
+  <section class="kort" id="ark"><div><h2>Regneark</h2><p class="lite">Tre faner: bygdelagene med medlemmer, alle spillerne med antall spill, og besøk per dag.</p></div><button id="lastned">Last ned som Excel</button><p class="lite" id="arkS" role="status"></p></section>
   <div role="group" aria-label="Velg periode" id="periode"></div>
   <div id="tall"></div>
   <section class="kort"><h2 id="grafT"></h2><div id="graf"></div><details><summary>Vis tallene i en tabell</summary><div class="rull"><table id="dagT"></table></div></details></section>
@@ -50,6 +53,7 @@ let nokkel=hash;try{nokkel=hash||localStorage.getItem(MERKE)||''}catch{}
 </script>
 <script>if(nokkel)try{localStorage.setItem(MERKE,nokkel)}catch{} // før lag.js, så Erik ikke teller seg selv</script>
 <script src="../lag.js"></script>
+<script src="regneark.js"></script>
 <script>
 const $=i=>document.getElementById(i),SPILL={rakfisk:['Rakfisk ut!','rakfisk-ut'],blandevatn:['Blandevatn','blandevatn'],ved:['Vedskjulet','vedskjulet'],jordskifte:['Jordskifte','jordskifte'],uvener:['Uvener på stølen','uvener'],hytteko:['Hyttekø på E16','hytteko'],sauer:['Sauesanking','sauesanking'],mokk:['Møkkakjellaren','mokkakjellaren'],strikk:['Strikketøyet','strikketoyet'],invasjon:['Hytteinvasjonen','hytteinvasjonen']};
 const BOK={'stemmen-sa-snu':'Stemmen sa snu',hytteforeningen:'Hytteforeningen','en-sekk-rug':'Én sekk rug'},MND=['jan.','feb.','mars','april','mai','juni','juli','aug.','sep.','okt.','nov.','des.'];
@@ -103,6 +107,7 @@ function tegn(){
     data=await(await fetch(STAT_URL+'?nokkel='+encodeURIComponent(nokkel))).json();
     if(data.feil){try{localStorage.removeItem(MERKE)}catch{}return feil('Nøkkelen i lenken stemmer ikke. Åpne den lenken du fikk, på nytt.')}
     $('alt').hidden=false;feil('Oppdatert '+new Date().toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})+'. Last siden på nytt for nye tall.');tegn();
+    $('lastned').onclick=async()=>{const k=$('lastned');k.disabled=true;k.textContent='Henter …';$('arkS').textContent='';try{$('arkS').textContent=await Regneark(data,nokkel)}catch{$('arkS').textContent='Det gikk ikke å lage filen. Last siden på nytt, og prøv igjen.'}k.disabled=false;k.textContent='Last ned som Excel'};
     let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;tegn()}});
   }catch{feil('Får ikke tak i tallene akkurat nå. Prøv igjen om litt.')}
 })();
