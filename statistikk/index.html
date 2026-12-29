@@ -87,7 +87,7 @@ function graf(l,mnd){
 function tegn(){
   $('periode').replaceChildren(...[[1,'I dag'],[7,'7 dager'],[30,'30 dager'],[0,'Alt']].map(([n,t])=>{const b=el('button',t,{'aria-pressed':n===valg});b.onclick=()=>{valg=n;tegn();$('periode').querySelector('[aria-pressed=true]').focus()};return b}));
   const{ut:l,mnd}=rekke(),d=slaa(l.map(x=>x.d)),start=/^sd?\./,lost=/^ld?\./,bok=/^k\.(ark|norli|valdresbok)/,unike=Object.values(data.dager).some(x=>x.u);
-  $('tall').replaceChildren(...[['Besøk',d.b||0],...(unike?[[valg===1?'Unike nettlesere':'Unike per dag, summert',d.u||0]]:[]),['Spill startet',sum(d,k=>start.test(k))],['Spill løst',sum(d,k=>lost.test(k))],['Klikk på boklenker',sum(d,k=>bok.test(k))]].map(([t,n])=>{const e=el('div',null,{class:'kort'});e.append(el('b',f(n)),el('span',t,{class:'lite'}));return e}));
+  $('tall').replaceChildren(...[['Besøk',d.b||0],...(unike?[[valg===1?'Unike nettlesere':'Unike per dag, summert',d.u||0]]:[]),['Spill startet',sum(d,k=>start.test(k))],['Spill løst',sum(d,k=>lost.test(k))],['Klikk på boklenker',sum(d,k=>bok.test(k))],['Klikk til Facebook',d['k.facebook']||0]].map(([t,n])=>{const e=el('div',null,{class:'kort'});e.append(el('b',f(n)),el('span',t,{class:'lite'}));return e}));
   graf(l,mnd);
   tabell($('dagT'),[mnd?'Måned':'Dag','Besøk',...(unike?['Unike']:[]),'Startet','Løst','Bokklikk'],[...l].reverse().map(x=>[x.navn,x.d.b||0,...(unike?[x.d.u||0]:[]),sum(x.d,k=>start.test(k)),sum(x.d,k=>lost.test(k)),sum(x.d,k=>bok.test(k))]));
   const g=k=>d[k]||0,rader=Object.entries(SPILL).map(([id,[navn,m]])=>[navn,g('v.'+m),g('s.'+id)+g('sd.'+id),g('l.'+id)+g('ld.'+id),g('sd.'+id),id]).filter(r=>!/strikk|invasjon/.test(r[5])||r[1]+r[2]).map(r=>r.slice(0,5)).sort((a,b)=>b[2]-a[2]||b[1]-a[1]);

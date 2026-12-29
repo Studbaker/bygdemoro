@@ -137,7 +137,7 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
   document.addEventListener('click',e=>{
     const b=e.target.closest?.('.gjF button');if(!b)return;
     const gj=b.closest('.gj');L.vald=b.dataset.k;if(!fane())hent((kort&&lag.contains(b)?kort:vises).o);tegn();gj.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})});
-  L?.lytt(()=>{navn=les(NAVN,navn);tegn()});
+  L?.lytt(()=>{navn=les(NAVN,navn);tegn()});window.Folg?.botn();
   const hentValgt=o=>fane()?L.hent():hent(o);
   // Lista på samlesiden lenker rett til en oppgave: sauesanking/#u=k0-15007. Spillet åpner den når inn er satt
   const inn=/^#u=([a-z][a-z0-9-]{1,20})$/.exec(location.hash)?.[1]||'';if(inn)history.replaceState(null,'',location.pathname+location.search);
@@ -162,6 +162,8 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
         utan.onclick=()=>{vises=null;vidare.click()};
       }
       omK.hidden=utan.hidden=true;
+      // Over boka: følg Valdresbok på Facebook. Spillet tegner #dBook på nytt hver gang, så kortet står bare når oppgaven er løst
+      const bok=document.getElementById('dBook');bok?.querySelector('.fb')?.remove();if(!window.Folg?.trykt)bok?.insertAdjacentHTML('afterbegin',window.Folg?.kort(Object.keys(loyste).length+new Date().getDate())||'');
       if(!t)return ferdig(o,0,hva,navn,'<p>På dagens tel berre den første løysinga, og berre same dagen.</p>');
       if(!plassI(alle(o),t)){
         if(!medLag()&&navn){mine[o]=topp([...(mine[o]||[]),{n:navn,t,w:Date.now()}]);skriv(KEY,mine)} // tida huskes her, i tilfelle spilleren blir med i et bygdelag

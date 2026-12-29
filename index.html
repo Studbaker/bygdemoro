@@ -42,6 +42,7 @@ header p{margin-top:8px;font-size:18px;text-wrap:balance}
 #h{background:#3b434c;color:#f4f7f9}#h .btn{background:#ffcf2e;color:#1c2126}#h a:focus-visible{outline-color:#ffcf2e}
 #sau{background:#a94e1b;color:#fff4e0}#sau .btn{background:#ffd04a;color:#2a1508}#sau a:focus-visible{outline-color:#ffd04a}
 #m{background:#a23b5e;color:#fff1ea}#m .btn{background:#ffd04a;color:#2b1018}#m a:focus-visible{outline-color:#ffd04a}
+#ny{background:#27365c;color:#f3f5fb}#ny .btn{gap:10px;background:#fff;color:#1c1e21}#ny .btn svg{width:26px;height:26px;border-radius:0}#ny a:focus-visible{outline-color:#ffd04a}
 /* Bygdelag: ruta øverst og vinduene (bygdelag.js) */
 button{font:inherit;color:inherit;cursor:pointer}button.btn,a.btn{border:0;justify-content:center;text-align:center}
 #bygdelag{scroll-margin-top:12px}#bygdelag .in{padding-bottom:24px}
@@ -79,7 +80,7 @@ footer{background:var(--ink);color:var(--cream);padding:18px 16px 26px;text-alig
 </head>
 <body>
 <header><div class="in"><h1>Bygdemoro</h1><p>Gratis spel frå bygda. Ingen har godkjent dei.</p>
-<ul class="om"><li><b>Nytt brett kvar dag</b> i alle spela, og alle spelar mot kvarandre.</li><li><b>Øvingsoppgåver</b> kan du ta når som helst.</li><li id="saman"><b>Spel åleine</b>, eller bli med i eit <b>bygdelag</b> og spel saman med venene dine.</li></ul></div></header>
+<ul class="om"><li><b>Nytt brett kvar dag</b> i alle spela, og alle spelar mot kvarandre.</li><li><b>Øvingsoppgåver</b> kan du ta når som helst.</li><li id="saman"><b>Spel åleine</b>, eller bli med i eit <b>bygdelag</b> og spel saman med venene dine.</li></ul><div id="fb"></div></div></header>
 <section id="bygdelag" hidden><div class="in"></div></section>
 <main>
 <section class="spill" id="r"><div class="in"><a class="bilde" data-l="r" tabindex="-1" aria-hidden="true"><img src="img/rakfisk.jpg" alt=""></a><div>
@@ -106,6 +107,9 @@ footer{background:var(--ink);color:var(--cream);padding:18px 16px 26px;text-alig
 <section class="spill" id="m"><div class="in"><a class="bilde" data-l="m" tabindex="-1" aria-hidden="true"><img src="img/mokkakjellaren.jpg" alt=""></a><div>
   <h2>Møkkakjellaren</h2><p class="dag" id="md"></p><p>Tre kyr må på do samstundes. Fyll radene i kjellaren, og pump møkka ut på jordet framfor hyttefolket. Gebisset til bestefar ligg der nede ein stad.</p>
   <div class="lenker"><a class="btn" data-l="m">Opne luka</a></div></div></div></section>
+<section class="spill" id="ny"><div class="in"><a class="bilde" href="https://www.facebook.com/ValdresBok" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/ny.jpg" alt=""></a><div>
+  <h2>Under presenningen</h2><p class="dag">Neste spel: ikkje heilt ferdig</p><p>Det står noko nytt på tunet. Naboen har alt vore bortom og løfta på hjørnet. Følg Valdresbok på Facebook, så får du vite det når presenningen går av.</p>
+  <div class="lenker"><a class="btn" href="https://www.facebook.com/ValdresBok" target="_blank" rel="noopener">Følg på Facebook</a></div></div></div></section>
 </main>
 <section id="bok"><div class="in"><h2>Bøker frå same bygda</h2><p style="margin-top:8px;max-width:60ch">Spela er gratis. Dei blir betalte av folk som kjøper bygdehumor-romanane til Erik Eggum.</p><div class="shelf" id="shelf"></div></div></section>
 <footer>Laga i Valdres av Erik Eggum. <a href="https://valdresbok.no/" target="_blank" rel="noopener">valdresbok.no</a></footer>
@@ -129,6 +133,9 @@ const d=new Date,nr=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()
 const $=i=>document.getElementById(i),liv=nr%2===1;
 $('rd').textContent='Dagens tønne: '+(liv?'livsfarleg':'sterk');$('bd').textContent='Dagens kjellar: '+(liv?'sterk':'livsfarleg');$('vd').textContent='Dagens skjul: '+(liv?'kvistete':'livsfarleg');$('jd').textContent='Dagens tvist: '+(liv?'rettssak':'livsfarleg');$('ud').textContent='Dagens støl: '+(liv?'livsfarleg':'krig');$('hd').textContent='Dagens kø: '+(liv?'påske':'livsfarleg');$('saud').textContent='Dagens sanking: '+(liv?'livsfarleg':'vêr');$('md').textContent='Dagens møkk: '+(liv?'okse':'livsfarleg');
 for(const a of document.querySelectorAll('[data-l]')){const k=a.dataset.l;a.href=LENKE[k];if(hosClaude){a.target='_blank';a.rel='noopener'}}
+// Valdresbok på Facebook (lag.js): kortet øverst er for den som har spilt før, til han har trykket på det
+const F=window.Folg;let kjend=false;try{kjend=!!localStorage.getItem('valdres-kallenavn')}catch{}
+if(F){F.botn();if(kjend&&!F.trykt)$('fb').innerHTML=F.kort();document.querySelector('#ny .btn').insertAdjacentHTML('afterbegin',F.merke)}
 $('shelf').innerHTML=BOOKS.map(b=>`<div class="book"><img src="img/${b.id}.jpg" alt="Omslaget til ${b.t}"><div><h3>${b.t}</h3><p>${b.s}</p><div class="links"><a href="https://valdresbok.no/" target="_blank" rel="noopener">Valdresbok.no</a><a href="${b.ark}" target="_blank" rel="noopener">Ark</a><a href="${b.norli}" target="_blank" rel="noopener">Norli</a></div></div></div>`).join('');
 }
 </script>

@@ -70,9 +70,28 @@ window.Lag=function({spill=''}={}){
     async ut(k){const n=les(NAVN,'');try{if(n&&!Array.isArray((await spor({h:'ut',lag:k,n})).m))return false}catch{return false}S.l=S.l.filter(x=>x.k!==k);if(S.vis===k)S.vis=S.l[0]?.k||'';lagre();delete data[k];try{localStorage.removeItem(DATA+k);localStorage.removeItem(SENDT+k)}catch{}meld();return true}};
 };
 
+/* Valdresbok på Facebook, og linja helt nederst. Ligger her fordi lag.js lastes på alle sidene.
+   Kortet er en vanlig lenke, så ingenting hentes fra Facebook før spilleren trykker. Facebook forbyr å gi fordeler i spillet til dem som følger siden. */
+window.Folg=(()=>{
+  const URL='https://www.facebook.com/ValdresBok',KEY='valdres-folgt',les=k=>{try{return localStorage.getItem(k)}catch{return null}};
+  const TEKST=['<b>Neste spel er på veg.</b> Følg Valdresbok, så veit du det før naboen.','<b>Bestemor har fått Facebook.</b> Følg Valdresbok, så får ho selskap.','<b>Det kjem fleire spel.</b> Følg Valdresbok, så slepp du å spørje på butikken.','<b>Naboen følgjer oss alt.</b> Han kallar det å halde auge med oss.','<b>Før vart nytt ropt ut på kyrkjebakken.</b> No må du følgje Valdresbok.'];
+  const DRIFT='Bygdemoro blir drifta av Valdresbok, eit merkenamn i Eggum AS. Heile konsernet får plass rundt kjøkkenbordet, og børsnoteringa er utsett til etter slåtten.';
+  const st=document.createElement('style');st.textContent=`
+.fb{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:0 12px;align-items:center;max-width:460px;margin-top:16px;padding:10px 10px 10px 12px;border-radius:12px;background:#fff;color:#1c1e21;font-size:15px;line-height:1.3;text-align:left;text-decoration:none;box-shadow:0 0 0 1px rgba(28,30,33,.14)}
+.fb svg{display:block;width:38px;height:38px}.fb i{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:#0866ff;color:#fff;font-style:normal;font-weight:700}
+#books .fb{margin-top:32px}.drift{max-width:52ch;margin:10px auto 0;font-size:14px;line-height:1.45;text-wrap:balance}
+@media(max-width:350px){.fb{grid-template-columns:30px minmax(0,1fr) auto;gap:0 9px;padding-inline:9px 8px;font-size:14.5px}.fb svg{width:30px;height:30px}.fb i{padding:0 12px}}`;document.head.append(st);
+  // Har spilleren trykket på lenken én gang, blir han ikke spurt i vinnervinduet eller øverst på samlesiden igjen
+  for(const h of['click','auxclick'])document.addEventListener(h,e=>{if(e.target.closest?.(`a[href="${URL}"]`))try{localStorage.setItem(KEY,1)}catch{}},true);
+  const merke=`<svg viewBox="0 0 24 24" role="img" aria-label="Facebook"><path fill="#0866ff" d="M24 12.044C24 5.417 18.627.044 12 .044S0 5.417 0 12.044c0 5.628 3.874 10.35 9.101 11.647v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044Z"/></svg>`,kort=(i=0)=>`<a class="fb" href="${URL}" target="_blank" rel="noopener">${merke}<span>${TEKST[i%TEKST.length]}</span><i>Følg</i></a>`;
+  return{merke,kort,get trykt(){return!!les(KEY)},
+    // Nederst på siden: kortet under bøkene i spillene, og hvem som driver nettstedet
+    botn(){document.querySelector('#books .shelf')?.insertAdjacentHTML('afterend',kort());document.querySelector('footer')?.insertAdjacentHTML('beforeend',`<p class="drift">${DRIFT}</p>`)}};
+})();
+
 /* Teller for statistikken til Erik (bygdemoro.no/statistikk/). Ligger her fordi lag.js lastes på alle sidene.
    Sender bare antall til skriptet statistikk-skript.txt hos Google, samlet når spilleren går videre: ingen id, og ingenting lagres i nettleseren til spilleren.
-   Tallene: b (besøk, altså kommet utenfra), v.<side> (visning), s.<spill> og l.<spill> (startet og løst, sd og ld er dagens), k.<butikk>.<bok> og k.sudokurs (klikk). */
+   Tallene: b (besøk, altså kommet utenfra), v.<side> (visning), s.<spill> og l.<spill> (startet og løst, sd og ld er dagens), k.<butikk>.<bok>, k.sudokurs og k.facebook (klikk). */
 // Adressen til skriptet. Er den tom, telles ingenting
 window.STAT_URL??=/(^|\.)bygdemoro\.no$/.test(location.hostname)?'':'';
 window.Tel=(()=>{
@@ -86,7 +105,7 @@ window.Tel=(()=>{
   if(maate!=='reload'&&maate!=='back_forward'){if(!/(^|\.)bygdemoro\.no$/.test(fra))tel('b');tel('v.'+(location.pathname.split('/')[1].replace(/[^a-z-]/g,'')||'framside'))}
   const klikk=e=>{
     const a=e.type==='auxclick'&&e.button!==1?null:e.target.closest?.('a[href]');if(!a)return;
-    const butikk=/(?:^|\.)(ark|norli|valdresbok|sudokurs)\.no$/.exec(a.hostname)?.[1],bok=/stemmen-sa-snu|hytteforeningen|en-sekk-rug/.exec(a.pathname)?.[0];
+    const butikk=/(?:^|\.)(?:(ark|norli|valdresbok|sudokurs)\.no|(facebook)\.com)$/.exec(a.hostname)?.slice(1).find(Boolean),bok=/stemmen-sa-snu|hytteforeningen|en-sekk-rug/.exec(a.pathname)?.[0];
     if(butikk)tel('k.'+butikk+(bok?'.'+bok:''))};
   document.addEventListener('click',klikk,true);document.addEventListener('auxclick',klikk,true);
   return tel;
