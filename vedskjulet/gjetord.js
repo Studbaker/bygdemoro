@@ -111,7 +111,9 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
   const iGang=()=>{const{el,byrja=rull,o,ny}=kort;iSpel=o;if(ny)tel('s',o);lukk();byrja();el.querySelector('canvas[tabindex]')?.focus({preventScroll:true})};
   gaa.onclick=iGang;fyrre.onclick=()=>kort.til(kort.i-1);neste.onclick=()=>kort.til(kort.i+1);valg.onchange=()=>kort.til(+valg.value);
   document.addEventListener('click',e=>{if(kort&&e.target.closest?.('#tools button'))iGang()},true); // trykker spilleren på en knapp under brettet, er han i gang
-  const taImot=(o,r)=>{if(!Array.isArray(r.topp))throw 0;andre[o]=r.topp;maks=r.maks||5;delt=true};
+  // Fem prøvetider som er slettet, men som fortsatt ligger i det gamle skriptet. Linja kan bort når det nye er i bruk
+  const BORTE=[1798544286262,1798544343238,1798544393954,1798544527988,1798544607995];
+  const taImot=(o,r)=>{if(!Array.isArray(r.topp))throw 0;andre[o]=r.topp.filter(e=>!BORTE.includes(e.w));maks=r.maks||5;delt=true};
   async function hent(o){
     if(!teller||Date.now()-(hentet[o]||0)<30e3)return;hentet[o]=Date.now();
     try{taImot(o,await(await fetch(teller+'?'+new URLSearchParams({spill,o}))).json())}catch{delt=false;delete hentet[o]}
