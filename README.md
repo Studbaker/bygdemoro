@@ -7,7 +7,7 @@ Gratis nettspel frå bygda, på [bygdemoro.no](https://bygdemoro.no/). Rein HTML
 - `strikketoyet/`: parkert, så det er ikkje lenkja til frå samlesida
 - `gjetord.js`: Gjetordslista, «Er du sikker?» og påbyrja oppgåver. Same fil i alle spelmappene, så endringar må kopierast til alle. Øvst står adressa til den felles lista.
 - `lag.js`: bygdelaga, som har kvar si liste i alle spela. Same fil i alle spelmappene og på samlesida. Øvst står adressa til skriptet med tidene til laga. Er ho tom, er bygdelaga gøymde.
-- `bygdelag.js`, `qr.js` og `oppgaver.js`: bygdelaga på samlesida, QR-koden og namnet på kvar oppgåve. `oppgaver.js` blir laga på nytt frå spela ved kvar opplasting.
+- `bygdelag.js`, `qr.js` og `oppgaver.js`: bygdelaga på samlesida, QR-koden og namnet på kvar oppgåve. `oppgaver.js` blir laga på nytt frå spela ved kvar opplasting. Tidene i laga, spel for spel, er berre for den som driv sida: Knappen på statistikksida opnar `/?lister`, og skriptet sjekkar nøkkelen før det gjev frå seg noko.
 - `app/`: Bygdemoro som app på telefonen. `app.js` er knappen «Få appen» på samlesida (berre på Android-telefonar) med hjelpa for Chrome og Facebook, `bygdemoro.webmanifest` er namnet, symbolet og bileta som telefonen viser. Spelsidene viser til den same appen gjennom `lag.js`.
 - `felles.js` og `felles.css`: ramma rundt dei nyaste spela (faner, klokke, råd, lagring, bøker). Same filer i alle mappene som har dei.
 - `rakfisk-ut/brett.js`: ferdige brett til Sterk, Livsfarleg, Galskap og dagens tønne. Nummeret i lista er nøkkelen på Gjetordslista, så nye brett må leggjast til sist.

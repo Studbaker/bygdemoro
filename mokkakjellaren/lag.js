@@ -54,9 +54,9 @@ window.Lag=function({spill=''}={}){
     rad:o=>rader(full(S.vis),spill+'|'+o),har:(o,n,t)=>S.l.every(x=>rader(full(x.k),spill+'|'+o).some(e=>lik(e.n,n)&&e.t<=t)),
     synkAlle(){S.l.forEach(x=>synk(x.k))},svar:k=>svarFraa(k),
     get lag(){return S.l},get nede(){return nede},get vald(){return paa&&S.l.some(x=>x.k===S.vis)?S.vis:''},set vald(k){S.vis=k;lagre();hent()},
-    // Hvem som er raskest på flest oppgaver, og hvor mange hver har løst. med(o): om oppgaven skal telles
+    // Hvem som er raskest på flest oppgaver, og hvor mange hver har løst. k: koden til laget, eller et svar fra skriptet. med(o): om oppgaven skal telles
     tavle(k,med=()=>true){
-      const r=full(k),ut=r.m.map(n=>({n,forst:0,loyst:0}));
+      const r=k.m?k:full(k),ut=r.m.map(n=>({n,forst:0,loyst:0}));
       for(const o in r.t){const l=r.t[o];let best=1e9;if(!med(o))continue;for(let i=1;i<l.length;i+=3)best=Math.min(best,l[i]);for(let i=0;i<l.length;i+=3){const x=ut[l[i]];if(x){x.loyst++;if(l[i+1]===best)x.forst++}}}
       return ut.filter(x=>x.n!=='-').sort((a,b)=>b.forst-a.forst||b.loyst-a.loyst||a.n.localeCompare(b.n,'nn'));
     },

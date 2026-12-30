@@ -1,12 +1,12 @@
-/* Bygdelag på samlesiden: lage et lag, invitere med QR-kode, SMS eller e-post, bli med, og bla i listene til lagene.
+/* Bygdelag på samlesiden: lage et lag, invitere med QR-kode, SMS eller e-post, og bli med. Den som driver siden, kan også bla i listene til alle lagene.
    Tidene kommer fra lag.js, navnet på oppgavene fra oppgaver.js og QR-koden fra qr.js. All tekst til spillerne er på nynorsk.
    Spilleren sender SMS og e-post selv, fra sin egen telefon eller PC. Siden ser verken numre eller adresser.
    Lenka til et lag er https://bygdemoro.no/#lag=<kode>&g=<navnet på laget>. Det som står etter #, blir aldri sendt til nettstedet. */
 {
-const NETT='https://bygdemoro.no/',L=Lag(),boks=document.getElementById('bygdelag'),opne=new Set(innerWidth<760?[]:['alle']),NAMN={},KJEND=k=>!!NAMN[k]||OPPGAVER[k.split('|')[0]]&&/\|d\d{8}$/.test(k);let heile=false,valt=L.vald||L.lag[0]?.k||'',hilsen='',D;
+const NETT='https://bygdemoro.no/',L=Lag(),boks=document.getElementById('bygdelag'),NAMN={},KJEND=k=>!!NAMN[k]||OPPGAVER[k.split('|')[0]]&&/\|d\d{8}$/.test(k);let heile=false,valt=L.vald||L.lag[0]?.k||'',hilsen='',D;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),rens=s=>String(s||'').replace(/\s+/g,' ').trim(),lik=(a,b)=>!!a&&!!b&&a.toLowerCase()===b.toLowerCase();
 const klokke=s=>{const h=Math.floor(s/3600),m=Math.floor(s/60)%60,q=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+q:m+':'+q};
-const og=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' og '+l.at(-1),mobil=matchMedia('(pointer:coarse)').matches,IAPP=navigator.standalone===true,laget=k=>L.lag.find(x=>x.k===k);
+const og=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' og '+l.at(-1),mobil=matchMedia('(pointer:coarse)').matches,IAPP=navigator.standalone===true,laget=k=>L.lag.find(x=>x.k===k),iDag=()=>(d=>d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate())(new Date);
 for(const s in OPPGAVER)for(const st in OPPGAVER[s].l)OPPGAVER[s].l[st].forEach((o,i)=>NAMN[s+'|'+o]=st+' '+(i+1));
 const REKKJE=Object.keys(NAMN); // nøklene i samme rekkefølge som i spillene
 
@@ -17,22 +17,40 @@ function tegn(){
   if(!x){boks.firstElementChild.innerHTML=`<div class="bl"><div><h2>Bygdelag</h2><p>Laget får si eiga liste i alle spela.</p></div>
 <ol class="steg"><li>Lag eit lag, og gje det eit namn.</li><li>Inviter med QR, SMS eller e-post.</li><li>Spel, og sjå kven som er raskast.</li></ol>
 <div><button class="btn" data-gjer="nytt">Lag eit bygdelag</button>${IAPP?'<p class="valg"><button data-gjer="lim">Har du fått ein invitasjon? Lim inn lenka her</button></p>':'<p class="lite">Har du fått ein invitasjon? Skann koden eller trykk på lenka, så er du med.</p>'}</div></div>`;return}
-  const r=L.full(valt),t=L.tavle(valt,KJEND),idag=(d=>d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate())(new Date),namn=esc(x.n);
-  const eg=t.findIndex(m=>lik(m.n,jeg)),nr=t.length<8||heile?t.map((_,i)=>i):[0,1,2,3,Math.max(4,eg)]; // et stort lag vises kort til spilleren vil se alle
-  const lister=Object.keys(OPPGAVER).map(s=>{const o=OPPGAVER[s],l=[...Object.keys(r.t).filter(k=>k.startsWith(s+'|d')&&KJEND(k)).sort().reverse(),...REKKJE.filter(k=>r.t[k]&&k.startsWith(s+'|'))];if(!l.length)return'';
-    return`<details data-s="${s}"${opne.has(s)?' open':''}><summary><b>${o.namn}</b> <span>${l.length} ${l.length===1?'liste':'lister'}</span></summary><div class="lister">${l.map(k=>{
-      const q=k.split('|')[1],dag=q[0]==='d'?+q.slice(1):0,e=L.rader(r,k),eg=e.findIndex(e=>lik(e.n,jeg)),tittel=dag?dag===idag?o.dag:`${o.dag} ${dag%100}.${Math.floor(dag/100)%100}.`:NAMN[k];
-      return`<div><h4>${dag&&dag!==idag?esc(tittel):`<a href="${o.sti}/#u=${q}">${esc(tittel)}</a>`}</h4><ol>${e.map((x,i)=>i<20||i===eg?`<li${i===eg?' class="meg"':''}><i>${i+1}</i><b>${esc(x.n)}</b><span>${klokke(x.t)}</span></li>`:'').join('')}</ol></div>`}).join('')}</div></details>`}).join('');
-  boks.firstElementChild.innerHTML=`<div class="bl med"><div><h2>${L.lag.length>1?'Bygdelaga dine':'Bygdelag'}</h2>
+  const t=L.tavle(valt,KJEND),namn=esc(x.n),eg=t.findIndex(m=>lik(m.n,jeg)),nr=t.length<8||heile?t.map((_,i)=>i):[0,1,2,3,Math.max(4,eg)]; // et stort lag vises kort til spilleren vil se alle
+  boks.firstElementChild.innerHTML=`<div class="bl"><div><h2>${L.lag.length>1?'Bygdelaga dine':'Bygdelag'}</h2>
 ${hilsen&&`<p class="hilsen" role="status">${esc(hilsen)}</p>`}
 ${L.lag.length>1?`<div class="faner" role="group" aria-label="Vel bygdelag">${L.lag.map(l=>`<button data-gjer="vel" data-k="${l.k}" aria-pressed="${l.k===valt}">${esc(l.n)}</button>`).join('')}</div>`:`<h3>${namn}</h3>`}
-<table><thead><tr><th scope="col" colspan="2">Medlem</th><th scope="col">Raskast på</th><th scope="col">Har løyst</th></tr></thead><tbody>${nr.map(i=>`<tr${i===eg?' class="meg"':''}><td>${i+1}</td><th scope="row">${esc(t[i].n)}</th><td>${t[i].forst}</td><td>${t[i].loyst}</td></tr>`).join('')}</tbody></table>${nr.length<t.length?`<p class="valg"><button data-gjer="heile">Vis alle ${t.length} i laget</button></p>`:''}
-${L.nede?'<p class="lite">Får ikkje tak i bygdelaget no. Tidene dine blir sende seinare.</p>':''}
-<button class="btn" data-gjer="inviter">Inviter til ${namn}</button><p class="lite">${t.length<2?'Du er åleine i laget enno. ':''}Du kan bruke QR-kode, SMS eller e-post.</p></div>
-<div>${lister?`<details class="alle" data-s="alle"${opne.has('alle')?' open':''}><summary><h3>Bla i listene til laget</h3><span></span></summary><p>Trykk på eit spel for å sjå tidene, og på ei oppgåve for å prøve å slå dei.</p>${lister}</details>`:'<p>Ingen i laget har løyst noko enno. Vel eit spel lenger nede, så kjem tida di på lista.</p>'}
+${tavla(t,nr,eg)}${nr.length<t.length?`<p class="valg"><button data-gjer="heile">Vis alle ${t.length} i laget</button></p>`:''}
+${L.nede?'<p class="lite">Får ikkje tak i bygdelaget no. Tidene dine blir sende seinare.</p>':''}</div>
+<div class="gjer">${t.some(m=>m.loyst)?'':'<p>Ingen i laget har løyst noko enno. Vel eit spel lenger nede, så kjem tida di på lista.</p>'}
+<button class="btn" data-gjer="inviter">Inviter til ${namn}</button><p class="lite">${t.length<2?'Du er åleine i laget enno. ':''}Du kan bruke QR-kode, SMS eller e-post.</p>
 <p class="valg"><button data-gjer="nytt">Lag eit bygdelag til</button>${IAPP?'<button data-gjer="lim">Lim inn ein invitasjon</button>':''}<button data-gjer="ut">Gå ut av ${namn}</button></p></div></div>`;
-  for(const d of boks.querySelectorAll('details'))d.ontoggle=()=>opne[d.open?'add':'delete'](d.dataset.s);
 }
+// Medlemmene i et lag. t er lagtavla, nr plassene som skal vises, og eg plassen til spilleren
+const tavla=(t,nr,eg)=>`<table><thead><tr><th scope="col" colspan="2">Medlem</th><th scope="col">Raskast på</th><th scope="col">Har løyst</th></tr></thead><tbody>${nr.map(i=>`<tr${i===eg?' class="meg"':''}><td>${i+1}</td><th scope="row">${esc(t[i].n)}</th><td>${t[i].forst}</td><td>${t[i].loyst}</td></tr>`).join('')}</tbody></table>`;
+
+// ---------- For den som driver siden ----------
+// Knappen på statistikksiden åpner /?lister. Ligger nøkkelen til statistikken i nettleseren, kommer alle lagene fram her, med tidene i hvert spill. Skriptet sjekker nøkkelen. Alle andre ser bare ruta over
+async function alleLaga(){
+  let N='';try{N=/[?&]lister\b/.test(location.search)&&localStorage.getItem('bygdemoro-statistikk')||''}catch{}if(!N)return;
+  boks.insertAdjacentHTML('afterend','<section id="lister"><div class="in"><div class="bl"><h2>Listene til bygdelaga</h2><p>Berre du ser dette, fordi du kom frå statistikken.</p><p class="svar" role="status">Hentar laga …</p><p class="valg"><a href="statistikk/">Tilbake til statistikken</a></p></div></div></section>');
+  const s=document.getElementById('lister'),svar=s.querySelector('.svar'),hent=async p=>(await fetch(LAG_URL+'?'+new URLSearchParams(p))).json(),NEDE='Får ikkje tak i bygdelaga no. Last sida på nytt om litt.';let l,sist=0;s.scrollIntoView();
+  try{l=(await hent({h:'alle',nokkel:N})).lag}catch{svar.textContent=NEDE;return}
+  if(!l){s.remove();return} // nøkkelen stemmer ikke
+  if(!l.length){svar.textContent='Ingen har laga eit bygdelag enno.';return}
+  svar.outerHTML=`<label>Vel bygdelag<select>${l.map((x,i)=>`<option value="${i}">${esc(x.navn)} (${x.m.length})</option>`).join('')}</select></label><p class="lite">${l.length>1?`Det er ${l.length} bygdelag. Det som sist var i bruk, står øvst.`:'Det er eitt bygdelag.'}</p><div class="svar"></div>`;
+  const vel=s.querySelector('select'),flate=s.querySelector('.svar'),vis=async()=>{
+    const x=l[vel.value],nr=++sist;let r;flate.innerHTML='<p role="status">Hentar tidene …</p>';try{r=await hent({lag:x.kode})}catch{}if(nr!==sist)return;if(!r?.t){flate.innerHTML=`<p role="status">${NEDE}</p>`;return}
+    const t=L.tavle(r,KJEND),jeg=L.navn(),d=new Date(Date.UTC(2026,0,1+x.brukt));
+    flate.innerHTML=tavla(t,t.map((_,i)=>i),t.findIndex(m=>lik(m.n,jeg)))+(x.brukt?`<p class="lite">Sist i bruk ${d.getUTCDate()}.${d.getUTCMonth()+1}.${d.getUTCFullYear()}.</p>`:'')+(listene(r,jeg)||'<p>Ingen i laget har løyst noko enno.</p>')};
+  vel.onchange=vis;vis();
+}
+// Tidene i et lag, spill for spill
+const listene=(r,jeg)=>Object.keys(OPPGAVER).map(s=>{const o=OPPGAVER[s],l=[...Object.keys(r.t).filter(k=>k.startsWith(s+'|d')&&KJEND(k)).sort().reverse(),...REKKJE.filter(k=>r.t[k]&&k.startsWith(s+'|'))];if(!l.length)return'';
+  return`<details data-s="${s}"><summary><b>${o.namn}</b> <span>${l.length} ${l.length===1?'liste':'lister'}</span></summary><div class="lister">${l.map(k=>{
+    const q=k.split('|')[1],dag=q[0]==='d'?+q.slice(1):0,tittel=dag?dag===iDag()?o.dag:`${o.dag} ${dag%100}.${Math.floor(dag/100)%100}.`:NAMN[k];
+    return`<div><h4>${dag&&dag!==iDag()?esc(tittel):`<a href="${o.sti}/#u=${q}">${esc(tittel)}</a>`}</h4><ol>${L.rader(r,k).map((x,i)=>`<li${lik(x.n,jeg)?' class="meg"':''}><i>${i+1}</i><b>${esc(x.n)}</b><span>${klokke(x.t)}</span></li>`).join('')}</ol></div>`}).join('')}</div></details>`}).join('');
 
 // ---------- Vinduene ----------
 function vindu(html){
@@ -97,7 +115,6 @@ if(!L.paa)document.getElementById('saman').remove(); // toppen av siden nevner i
 else{
   boks.onclick=e=>{const b=e.target.closest('[data-gjer]');if(!b)return;({nytt,lim,inviter:()=>inviter(),ut:gaaUt,heile(){heile=true;tegn()},vel(){L.vald=valt=b.dataset.k;hilsen='';heile=false;tegn();boks.querySelector('.faner [aria-pressed=true]').focus({preventScroll:true})}})[b.dataset.gjer]()};
   L.lytt(()=>{if(!D?.open)tegn()});tegn();if(valt)L.hent(valt,true);if(location.hash==='#bygdelag')boks.scrollIntoView();
-  
-  inn();addEventListener('hashchange',()=>inn());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&valt)L.hent(valt)});
+  inn();alleLaga();addEventListener('hashchange',()=>inn());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&valt)L.hent(valt)});
 }
 }

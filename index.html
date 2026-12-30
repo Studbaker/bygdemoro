@@ -59,17 +59,19 @@ button{font:inherit;color:inherit;cursor:pointer}button.btn,a.btn{border:0;justi
 .faner{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.faner button{min-height:44px;padding:6px 14px;border:0;border-radius:8px;background:none;box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}.faner button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
 .bl table{width:100%;margin-top:12px;border-collapse:collapse;font-variant-numeric:tabular-nums}.bl thead th{padding:4px 8px;font-size:14px;font-weight:600;text-align:right;white-space:nowrap}.bl thead th:first-child{text-align:left}
 .bl tbody td,.bl tbody th{padding:8px;border-top:1px solid rgba(34,40,47,.25);text-align:right}.bl tbody th{width:100%;text-align:left;overflow-wrap:anywhere}.bl tbody td:first-child{font-family:var(--slab)}.bl .meg{background:rgba(245,189,59,.5)}
-.bl details{border-top:1px solid rgba(34,40,47,.25)}.bl .alle h3{margin:0}.bl .alle>p{margin:2px 0 10px}.bl summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}.bl summary::-webkit-details-marker{display:none}.bl summary span{font-size:15px}.bl summary span::after{content:'▾';margin-left:8px}.bl details[open]>summary span::after{content:'▴'}
+.bl details{border-top:1px solid rgba(34,40,47,.25)}.bl summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}.bl summary::-webkit-details-marker{display:none}.bl summary span{font-size:15px}.bl summary span::after{content:'▾';margin-left:8px}.bl details[open]>summary span::after{content:'▴'}
 .lister{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px 24px;padding:2px 0 16px}.lister h4{margin:0;font-size:17px}.lister h4 a{display:inline-flex;align-items:center;min-height:44px;color:#8f2b20;text-underline-offset:3px}
 .lister ol{list-style:none;margin:0;padding:0}.lister li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:5px 8px;border-radius:6px;font-size:16px;font-variant-numeric:tabular-nums}.lister i{font-style:normal}.lister b{overflow-wrap:anywhere}
-.valg{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:10px}.valg button{min-height:44px;padding:0;border:0;background:none;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.valg{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:10px}.valg button,.valg a{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+/* Listene til alle lagene, bare for den som driver siden (bygdelag.js) */
+#lister{scroll-margin-top:12px}#lister .in{padding-bottom:28px}#lister .bl{display:block}#lister label{display:block;margin-top:14px;font-weight:600}#lister select{display:block;width:100%;max-width:440px;height:48px;margin-top:4px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font:700 17px Bitter,Georgia,serif}#lister table{max-width:560px}#lister table~details:first-of-type{margin-top:16px}#lister .svar>p{margin-top:12px}
 #blD{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;border:0;border-radius:14px;padding:20px 18px;background:#fffaf0;color:var(--ink)}#blD::backdrop{background:rgba(20,24,30,.72)}
 #blD h2{font-size:27px;overflow-wrap:anywhere}#blD p{margin-top:8px}#blD h3{margin-top:18px;font-size:20px}#blD .lite{font-size:15px}
 #blD label{display:block;margin-top:12px;font-weight:600}#blD input{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font:700 17px Bitter,Georgia,serif}#blD ::placeholder{font-weight:400;color:#6b6257;opacity:1}
 #blD form .btn,#blD>.btn{width:100%;margin-top:12px}#blD button:not(.btn){min-height:48px;padding:8px 14px;border:0;border-radius:8px;background:none;box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}#blD form button:not(.btn){width:100%;margin-top:8px}
 #blD .qr{width:min(240px,70vw);margin:12px auto 0;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(34,40,47,.3)}#blD .qr svg{display:block;width:100%;height:auto}
 #blNye{text-align:center;font-weight:700;color:#1d6b32}#blD .feil{color:#8f2b20;font-weight:600}#blD .feil:empty{display:none}#blD .to{display:flex;gap:8px;margin-top:18px}#blD .to>*{flex:1 1 0}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #22282f;outline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.valg a:focus-visible{outline:3px solid #22282f;outline-offset:3px}
 #bok .in{padding-block:36px 44px}
 #bok h2{font-size:clamp(26px,6vw,36px)}
 .shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;margin-top:22px}
@@ -79,7 +81,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .links{display:flex;flex-wrap:wrap;gap:0 16px}
 .links a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:#8f2b20;text-underline-offset:3px}
 footer{background:var(--ink);color:var(--cream);padding:18px 16px 26px;text-align:center;font-size:15px}
-@media(min-width:760px){header .in{padding-block:30px 26px}.om{grid-auto-flow:column;grid-auto-columns:1fr;gap:36px;margin-top:18px}#bygdelag .in{padding-bottom:32px}.bl{grid-template-columns:1fr 1fr;gap:20px 44px;padding:26px 28px}.bl>.steg{grid-row:1/3;grid-column:2;align-content:center}.spill .in{grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding-block:44px}.spill:nth-of-type(even) .bilde{order:2}}
+@media(min-width:760px){header .in{padding-block:30px 26px}.om{grid-auto-flow:column;grid-auto-columns:1fr;gap:36px;margin-top:18px}#bygdelag .in{padding-bottom:32px}.bl{grid-template-columns:1fr 1fr;gap:20px 44px;padding:26px 28px}.bl>.steg{grid-row:1/3;grid-column:2;align-content:center}.bl>.gjer{align-self:center}.spill .in{grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding-block:44px}.spill:nth-of-type(even) .bilde{order:2}}
 </style>
 </head>
 <body>
