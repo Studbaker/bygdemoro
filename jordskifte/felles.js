@@ -8,6 +8,7 @@
      rad()          råd fra bestemor: {t:tekst, gratis:true hvis rådet ikke skal koste noe}. Uten denne har spillet ingen Bestemor-knapp
      knappar        egne knapper: {id,t:innhold,fn,av():slått av?,tekst()}. Med oppe:true og namn står knappen ved klokka i stedet for under brettet
      opning()       det som står i beskjeden når oppgaven begynner, i stedet for start[styrke]. Kan utelates
+     flytta         {nummer:nøkkel} for brett som er flyttet til en annen styrke, men har med seg nøkkelen med tidene på Gjetordslista. Kan utelates
      vunne()        {t:overskrift, p:tekst, del:linje i delt resultat, bok:nummer, bilde:lerret} */
 window.Spel=function(o){
   const SHARE_URL='https://bygdemoro.no/'+o.mappe+'/';
@@ -50,7 +51,7 @@ window.Spel=function(o){
   // Dagens oppgave er sterk eller livsfarleg annenhver dag. o.par flytter takten, så ikke alle spill er like harde samme dag
   const dagStr=k=>(dagNr(k)+(o.par||0))%2?2:3;
   const brettet=g=>{if(g.mode==='day'){const s=dagStr(g.key),l=o.dag[s-2];return[s,l[Math.floor(dagNr(g.key)/2)%l.length]]}const l=o.liste[g.s];return[g.s,l[g.i%l.length]]};
-  const oppg=(g=G)=>{if(g.mode==='day')return'd'+g.key;const[s,d]=brettet(g);return'k'+s+'-'+(Array.isArray(d)?d[0]:d)};
+  const oppg=(g=G)=>{if(g.mode==='day')return'd'+g.key;const[s,d]=brettet(g),n=Array.isArray(d)?d[0]:d;return o.flytta?.[n]||'k'+s+'-'+n};
   const oppgNavn=()=>G.mode==='day'?o.dagNamn+', '+dayTxt(G.key):STR[G.s]+' '+(G.i+1);
   const stopp=()=>G.over||G.slutt;
   let bag={};const pick=(k,l)=>{if(!bag[k]?.length)bag[k]=l.map((_,i)=>i).sort(()=>Math.random()-.5);return l[bag[k].pop()]};
