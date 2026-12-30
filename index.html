@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Bygdemoro</title>
-<meta name="claude:search" content="Samleside på nynorsk for gratis nettspel med Valdres-tema og nytt brett kvar dag: Rakfisk ut! (pilspel med fisk i tønne), Blandevatn (hellespel), Hyttekø på E16 (skyv bilane), Vedskjulet (stable ved), Jordskifte (grensekrangel), Uvener på stølen (kyr), Sauesanking (gjetarhund) og Møkkakjellaren (fallspel med kyr). Ein kan spele åleine eller lage eit bygdelag og invitere vener med QR-kode, SMS eller e-post. Fargerike band, eitt for kvart spel, tørr bygdehumor, og humorbøker frå Valdres nedst.">
-<meta name="description" content="Gratis spel frå bygda, med nytt brett kvar dag. Spel åleine eller i bygdelag med venene dine. Rakfisk, hyttekø, ved, grensekrangel, sure kyr, sauer og møkk.">
+<meta name="claude:search" content="Samleside på nynorsk for gratis nettspel med Valdres-tema og nytt brett kvar dag: Rakfisk ut! (pilspel med fisk i tønne), Blandevatn (hellespel), Hyttekø på E16 (skyv bilane), Vedskjulet (stable ved), Jordskifte (grensekrangel), Uvener på stølen (kyr), Sauesanking (gjetarhund), Møkkakjellaren (fallspel med kyr) og Bygdesjakk (sjakk mot datamaskina). Ein kan spele åleine eller lage eit bygdelag og invitere vener med QR-kode, SMS eller e-post. Fargerike band, eitt for kvart spel, tørr bygdehumor, og humorbøker frå Valdres nedst.">
+<meta name="description" content="Gratis spel frå bygda, med nytt brett kvar dag. Spel åleine eller i bygdelag med venene dine. Rakfisk, hyttekø, ved, grensekrangel, sure kyr, sauer, møkk og sjakk.">
 <meta property="og:title" content="Bygdemoro">
-<meta property="og:description" content="Gratis spel frå bygda, med nytt brett kvar dag. Spel åleine eller i bygdelag med venene dine. Rakfisk, hyttekø, ved, grensekrangel, sure kyr, sauer og møkk.">
+<meta property="og:description" content="Gratis spel frå bygda, med nytt brett kvar dag. Spel åleine eller i bygdelag med venene dine. Rakfisk, hyttekø, ved, grensekrangel, sure kyr, sauer, møkk og sjakk.">
 <meta property="og:url" content="https://bygdemoro.no/">
 <meta property="og:image" content="https://bygdemoro.no/img/rakfisk.jpg">
 <meta property="og:locale" content="nn_NO">
@@ -46,6 +46,7 @@ header p{margin-top:8px;font-size:18px;text-wrap:balance}
 #h{background:#3b434c;color:#f4f7f9}#h .btn{background:#ffcf2e;color:#1c2126}#h a:focus-visible{outline-color:#ffcf2e}
 #sau{background:#a94e1b;color:#fff4e0}#sau .btn{background:#ffd04a;color:#2a1508}#sau a:focus-visible{outline-color:#ffd04a}
 #m{background:#a23b5e;color:#fff1ea}#m .btn{background:#ffd04a;color:#2b1018}#m a:focus-visible{outline-color:#ffd04a}
+#sj{background:#8e231f;color:#fff3dc}#sj .btn{background:#ffc93c;color:#2a120a}#sj a:focus-visible{outline-color:#ffc93c}
 #ny{background:#27365c;color:#f3f5fb}#ny .btn{gap:10px;background:#fff;color:#1c1e21}#ny .btn svg{width:26px;height:26px;border-radius:0}#ny a:focus-visible{outline-color:#ffd04a}
 /* Bygdelag: ruta øverst og vinduene (bygdelag.js) */
 button{font:inherit;color:inherit;cursor:pointer}button.btn,a.btn{border:0;justify-content:center;text-align:center}
@@ -113,6 +114,9 @@ footer{background:var(--ink);color:var(--cream);padding:18px 16px 26px;text-alig
 <section class="spill" id="m"><div class="in"><a class="bilde" data-l="m" tabindex="-1" aria-hidden="true"><img src="img/mokkakjellaren.jpg" alt=""></a><div>
   <h2>Møkkakjellaren</h2><p class="dag" id="md"></p><p>Tre kyr må på do samstundes. Fyll radene i kjellaren, og pump møkka ut på jordet framfor hyttefolket. Gebisset til bestefar ligg der nede ein stad.</p>
   <div class="lenker"><a class="btn" data-l="m">Opne luka</a></div></div></div></section>
+<section class="spill" id="sj"><div class="in"><a class="bilde" data-l="sj" tabindex="-1" aria-hidden="true"><img src="img/bygdesjakk.jpg" alt=""></a><div>
+  <h2>Bygdesjakk</h2><p class="dag" id="sjd"></p><p>Spel sjakk mot seks frå bygda. Ungen på nabogarden kan nesten reglane. Bestemor strikkar medan ho ventar på deg, og ho er livsfarleg.</p>
+  <div class="lenker"><a class="btn" data-l="sj">Set opp brettet</a></div></div></div></section>
 <section class="spill" id="ny"><div class="in"><a class="bilde" href="https://www.facebook.com/ValdresBok" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/ny.jpg" alt=""></a><div>
   <h2>Under presenningen</h2><p class="dag">Neste spel: ikkje heilt ferdig</p><p>Det står noko nytt på tunet. Naboen har alt vore bortom og løfta på hjørnet. Følg Valdresbok på Facebook, så får du vite det når presenningen går av.</p>
   <div class="lenker"><a class="btn" href="https://www.facebook.com/ValdresBok" target="_blank" rel="noopener">Følg på Facebook</a></div></div></div></section>
@@ -135,10 +139,10 @@ const BOOKS=[
   ark:'https://www.ark.no/produkt/en-sekk-rug-9788284517940',norli:'https://www.norli.no/boker/skjonnlitteratur/romaner/en-sekk-rug-9788284517940'}];
 // På egen nettside ligger spillene i hver sin mappe ved siden av denne siden.
 const hosClaude=!!window.claude||/claude/.test(location.hostname);
-const LENKE={r:hosClaude?'https://claude.ai/artifact/TP6uCtLZgTwahMx3s7pdx8':'rakfisk-ut/',b:hosClaude?'https://claude.ai/artifact/LiRXFEvV9kJN6wvCZConxE':'blandevatn/',v:hosClaude?'https://claude.ai/artifact/J2RzoA6PrgBwdrJDcqM5KW':'vedskjulet/',j:hosClaude?'https://claude.ai/artifact/16xAJYmJdMfdXhKLUjgsSK':'jordskifte/',u:hosClaude?'https://claude.ai/artifact/EVCWH42cKg81vyGP2LhFWx':'uvener/',h:hosClaude?'https://claude.ai/artifact/X25TaWUbXeLY2F2hwUjeTL':'hytteko/',sau:hosClaude?'https://claude.ai/artifact/TfqQiWtG7KPUsf3o5b55v5':'sauesanking/',m:hosClaude?'https://claude.ai/artifact/2z7imGwbFUmuosUDQr9xKp':'mokkakjellaren/'};
+const LENKE={r:hosClaude?'https://claude.ai/artifact/TP6uCtLZgTwahMx3s7pdx8':'rakfisk-ut/',b:hosClaude?'https://claude.ai/artifact/LiRXFEvV9kJN6wvCZConxE':'blandevatn/',v:hosClaude?'https://claude.ai/artifact/J2RzoA6PrgBwdrJDcqM5KW':'vedskjulet/',j:hosClaude?'https://claude.ai/artifact/16xAJYmJdMfdXhKLUjgsSK':'jordskifte/',u:hosClaude?'https://claude.ai/artifact/EVCWH42cKg81vyGP2LhFWx':'uvener/',h:hosClaude?'https://claude.ai/artifact/X25TaWUbXeLY2F2hwUjeTL':'hytteko/',sau:hosClaude?'https://claude.ai/artifact/TfqQiWtG7KPUsf3o5b55v5':'sauesanking/',m:hosClaude?'https://claude.ai/artifact/2z7imGwbFUmuosUDQr9xKp':'mokkakjellaren/',sj:hosClaude?'https://claude.ai/artifact/XdPNQBwqadoCmsHt8cuNtq':'bygdesjakk/'};
 const d=new Date,nr=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 const $=i=>document.getElementById(i),liv=nr%2===1;
-$('rd').textContent='Dagens tønne: '+(liv?'livsfarleg':'sterk');$('bd').textContent='Dagens kjellar: '+(liv?'sterk':'livsfarleg');$('vd').textContent='Dagens skjul: '+(liv?'kvistete':'livsfarleg');$('jd').textContent='Dagens tvist: '+(liv?'rettssak':'livsfarleg');$('ud').textContent='Dagens støl: '+(liv?'livsfarleg':'krig');$('hd').textContent='Dagens kø: '+(liv?'påske':'livsfarleg');$('saud').textContent='Dagens sanking: '+(liv?'livsfarleg':'vêr');$('md').textContent='Dagens møkk: '+(liv?'okse':'livsfarleg');
+$('rd').textContent='Dagens tønne: '+(liv?'livsfarleg':'sterk');$('bd').textContent='Dagens kjellar: '+(liv?'sterk':'livsfarleg');$('vd').textContent='Dagens skjul: '+(liv?'kvistete':'livsfarleg');$('jd').textContent='Dagens tvist: '+(liv?'rettssak':'livsfarleg');$('ud').textContent='Dagens støl: '+(liv?'livsfarleg':'krig');$('hd').textContent='Dagens kø: '+(liv?'påske':'livsfarleg');$('saud').textContent='Dagens sanking: '+(liv?'livsfarleg':'vêr');$('md').textContent='Dagens møkk: '+(liv?'okse':'livsfarleg');$('sjd').textContent='Dagens nøtt: '+(liv?'steinnøtt':'livsfarleg');
 // Som app kan siden bli liggende åpen til neste dag. Da hentes den på nytt, så dagens brett stemmer
 if(!hosClaude)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==d.toDateString())location.reload()});
 for(const a of document.querySelectorAll('[data-l]')){const k=a.dataset.l;a.href=LENKE[k];if(hosClaude){a.target='_blank';a.rel='noopener'}}

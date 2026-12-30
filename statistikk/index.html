@@ -56,7 +56,7 @@ let nokkel=hash;try{nokkel=hash||localStorage.getItem(MERKE)||''}catch{}
 <script src="../lag.js"></script>
 <script src="regneark.js"></script>
 <script>
-const $=i=>document.getElementById(i),SPILL={rakfisk:['Rakfisk ut!','rakfisk-ut'],blandevatn:['Blandevatn','blandevatn'],hytteko:['Hyttekø på E16','hytteko'],ved:['Vedskjulet','vedskjulet'],jordskifte:['Jordskifte','jordskifte'],uvener:['Uvener på stølen','uvener'],sauer:['Sauesanking','sauesanking'],mokk:['Møkkakjellaren','mokkakjellaren'],strikk:['Strikketøyet','strikketoyet'],invasjon:['Hytteinvasjonen','hytteinvasjonen']};
+const $=i=>document.getElementById(i),SPILL={rakfisk:['Rakfisk ut!','rakfisk-ut'],blandevatn:['Blandevatn','blandevatn'],hytteko:['Hyttekø på E16','hytteko'],ved:['Vedskjulet','vedskjulet'],jordskifte:['Jordskifte','jordskifte'],uvener:['Uvener på stølen','uvener'],sauer:['Sauesanking','sauesanking'],mokk:['Møkkakjellaren','mokkakjellaren'],sjakk:['Bygdesjakk','bygdesjakk'],strikk:['Strikketøyet','strikketoyet'],invasjon:['Hytteinvasjonen','hytteinvasjonen']};
 const BOK={'stemmen-sa-snu':'Stemmen sa snu',hytteforeningen:'Hytteforeningen','en-sekk-rug':'Én sekk rug'},MND=['jan.','feb.','mars','april','mai','juni','juli','aug.','sep.','okt.','nov.','des.'];
 const f=n=>Math.round(n).toLocaleString('nb-NO'),sum=(d,test)=>Object.entries(d).reduce((s,[k,n])=>s+(test(k)?n:0),0);
 const slaa=l=>{const ut={};for(const d of l)for(const k in d)ut[k]=(ut[k]||0)+d[k];return ut};
