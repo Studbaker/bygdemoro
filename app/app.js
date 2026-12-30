@@ -35,7 +35,7 @@ const inn=new URLSearchParams(location.hash.slice(1)),framme=inn.has('app');if(f
 // ---------- Knappen og vinduet ----------
 let hending=null,knapp,D,sagt=false;
 const st=document.createElement('style');st.textContent=`
-.harapp{position:relative}.harapp>p{padding-right:92px}
+.harapp{position:relative}#app:not([hidden])~p{padding-right:92px}@media(max-width:759px){#app:not([hidden])~p{margin-top:12px}#app:not([hidden])~.om{margin-top:22px}}
 #app{position:absolute;right:18px;top:20px;width:82px;padding:0;border:0;background:none;display:grid;justify-items:center;gap:6px}#app[hidden]{display:none}
 #app img{display:block;width:62px;height:62px;border-radius:14px;transform-origin:50% 90%}#app span{width:100%;padding:6px 0;border-radius:8px;background:#22282f;color:#fff3dc;font-size:15px;font-weight:700;line-height:1.3}
 @media(max-width:350px){#app{justify-items:end}#app img{width:44px;height:44px;border-radius:10px}}@media(min-width:760px){#app{top:28px;width:96px}#app img{width:76px;height:76px;border-radius:17px}}
@@ -68,7 +68,7 @@ function hjelp(){
 
 if(kan){
   document.head.append(st);const topp=document.querySelector('header .in');topp.classList.add('harapp');
-  knapp=document.createElement('button');knapp.id='app';knapp.type='button';knapp.setAttribute('aria-label','Få appen. Legg Bygdemoro på telefonen');knapp.innerHTML='<img src="app/ikon-192.png" alt=""><span>Få appen</span>';knapp.hidden=!!les(FLAGG);knapp.onclick=hjelp;topp.append(knapp);
+  knapp=document.createElement('button');knapp.id='app';knapp.type='button';knapp.setAttribute('aria-label','Få appen. Legg Bygdemoro på telefonen');knapp.innerHTML='<img src="app/ikon-192.png" alt=""><span>Få appen</span>';knapp.hidden=!!les(FLAGG);knapp.onclick=hjelp;topp.querySelector('h1').after(knapp);
   // Hendelsen kommer bare når appen ikke er på telefonen, ofte først etter et halvt minutt. Står oppskriften åpen da, får den en knapp i stedet
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();hending=e;skriv(FLAGG,0);knapp.hidden=false;const m=D?.open&&D.querySelector('.maate');if(m){m.innerHTML='<button class="btn">Legg til no</button>';m.firstChild.onclick=legg}});
   addEventListener('appinstalled',ferdig);
