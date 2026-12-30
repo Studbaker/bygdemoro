@@ -3,7 +3,7 @@
 Gratis nettspel frå bygda, på [bygdemoro.no](https://bygdemoro.no/). Rein HTML utan bygging: kvar mappe er eitt spel.
 
 - `index.html`: samlesida
-- `rakfisk-ut/`, `blandevatn/`, `vedskjulet/`, `jordskifte/`, `uvener/`, `hytteko/`, `sauesanking/`, `mokkakjellaren/`: spela
+- `rakfisk-ut/`, `blandevatn/`, `hytteko/`, `vedskjulet/`, `jordskifte/`, `uvener/`, `sauesanking/`, `mokkakjellaren/`: spela
 - `strikketoyet/`: parkert, så det er ikkje lenkja til frå samlesida
 - `gjetord.js`: Gjetordslista, «Er du sikker?» og påbyrja oppgåver. Same fil i alle spelmappene, så endringar må kopierast til alle. Øvst står adressa til den felles lista.
 - `lag.js`: bygdelaga, som har kvar si liste i alle spela. Same fil i alle spelmappene og på samlesida. Øvst står adressa til skriptet med tidene til laga. Er ho tom, er bygdelaga gøymde.
