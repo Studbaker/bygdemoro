@@ -84,7 +84,7 @@ window.Spel=function(o){
   }
   // ---------- Slutten på en oppgave ----------
   let act,shareTxt='';
-  const visD=(h,p,knapp,fn,del,bok)=>{$('dT').textContent=h;$('dP').textContent=p;$('dMain').textContent=knapp;act=fn;$('dShare').hidden=!del;$('dShare').textContent='Kopier resultatet';shareTxt=del||'';$('dBook').innerHTML=bok;$('gj').innerHTML='';$('dBilde').innerHTML='';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
+  const visD=(h,p,knapp,fn,del,bok)=>{$('dT').textContent=h;$('dP').textContent=p;$('dMain').textContent=knapp;act=fn;$('dShare').hidden=!del;$('dShare').textContent=Del.namn;shareTxt=del||'';$('dBook').innerHTML=bok;$('gj').innerHTML='';$('dBilde').innerHTML='';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
   function seier(){
     delete A.paa[oppg()];G.over=G.vunne=true;const dag=G.mode==='day',tid=dag&&(A.done[G.key]||G.key!==day())?0:Math.max(1,G.sec);
     if(dag&&!A.done[G.key]){A.done={[G.key]:G.sec};A.streak=dagNr(G.key)-dagNr(A.last||20000101)===1?A.streak+1:1;A.last=G.key}
@@ -92,7 +92,7 @@ window.Spel=function(o){
     save();ui();[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.3,'sine',.13,i*.13));
     const v=o.vunne(),bi=v.bok??(dag?G.key:G.i)%3;
     visD(v.t,`${v.p}${o.rad&&G.hints?` Bestemor hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''}${dag?' '+o.iMorgon:''}`,dag?o.ovKnapp:o.nesteKnapp,()=>start('lev'),
-      `${o.namn}, ${dag?o.dagNamn.toLowerCase()+' '+dayTxt(G.key)+', '+STR[F.s].toLowerCase():oppgNavn()}\n${v.del} på ${clock(G.sec)}${o.rad&&G.hints?'\n👵 × '+G.hints:''}\n${SHARE_URL}`,bookHTML(BOOKS[bi],o.bokwin[bi]));
+      Del.tekst(o.id,oppg(),[`${o.namn}, ${dag?o.dagNamn.toLowerCase()+' '+dayTxt(G.key)+', '+STR[F.s].toLowerCase():oppgNavn()}`,`${v.del} på ${clock(G.sec)}`,o.rad&&G.hints?'👵 × '+G.hints:''],SHARE_URL),bookHTML(BOOKS[bi],o.bokwin[bi]));
     if(v.bilde)$('dBilde').append(v.bilde);
     gjet.resultat($('gj'),oppg(),tid,dag?o.dagNamn.toLowerCase():oppgNavn());gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]})); // lista til neste oppgave er klar når spilleren går videre
   }
@@ -113,7 +113,7 @@ window.Spel=function(o){
   for(const k of o.knappar||[])$(k.id).onclick=()=>{if(!stopp()||k.alltid){k.fn();ui()}};
   $('dMain').onclick=()=>{$('dlg').close();act()};$('dClose').onclick=()=>$('dlg').close();
   $('dlg').addEventListener('close',()=>{if(G.over&&!G.vunne)igjen()});
-  $('dShare').onclick=async()=>{try{await navigator.clipboard.writeText(shareTxt);$('dShare').textContent='Kopiert'}catch{$('dShare').textContent='Fekk ikkje kopiert'}};
+  $('dShare').onclick=()=>Del.send($('dShare'),shareTxt,o.id);
   if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://claude.ai/artifact/TqDAsRLuXTzwmsVrieYexL';$('hjem').target='_blank'}
   setInterval(()=>{if(!stopp()&&!document.hidden&&!document.querySelector('dialog[open]')){G.sec++;$('tid').textContent=clock(G.sec);if(G.sec%5===0)save()}},1000);
   addEventListener('pagehide',()=>F.lagre());
@@ -121,7 +121,7 @@ window.Spel=function(o){
   F.byrja=()=>{
     try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
     // Listene på samlesiden lenker rett til en oppgave
-    const dit=u=>u==='d'+day()?(start('day'),true):o.liste.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
+    const dit=u=>/^d\d{8}$/.test(u)?(start('day'),true):o.liste.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
     const c=A.cur;if(!gjet.inn||!dit(gjet.inn))c&&c.v===o.v&&!c.over&&A.paa[oppg(c)]&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
     let W=$('brett').clientWidth;new ResizeObserver(()=>{const w=$('brett').clientWidth;if(w&&w!==W){W=w;o.plan(w);o.teikn()}}).observe($('brett'));
   };

@@ -571,11 +571,11 @@ function slutta(gitt){const e=gitt?'gitt':SP.slutt();if(!e)return false;nrT++;P.
   if(v)[523,659,784,1047].forEach((h,i)=>F.tone(h,h*1.01,.3,'sine',.13,i*.13));else if(!u)F.tone(300,70,.6,'sawtooth',.07);window.Tel?.('l.sjakk');const id=P.m.length;
   setTimeout(()=>{if(P.slutt!==e||P.m.length!==id||!parti())return;const trekk=Math.ceil(P.m.length/2),hj=P.hjelp?` Bestemor hjelpte deg ${P.hjelp===1?'éin gong':P.hjelp+' gonger'}.`:'',i=(r[0]+r[1]+r[2])%3;
     $('pDB').innerHTML=BILETE[P.mot];$('pT').textContent=v?`Du slo ${P.mot?f.k.toLowerCase():'ungen'}!`:u?'Uavgjort':gitt?'Du gav opp':'Sjakkmatt';$('pP').textContent=`${u?UAV[e]:v?`Matt på ${trekk} trekk.`:gitt?'Det er lov. Det blir berre snakka om i nokre veker.':`${f.k} sette deg matt på ${trekk} trekk.`}${hj} De står ${r[0]} – ${r[2]}${r[1]?`, og ${r[1]} uavgjort`:''}.`;
-    $('pDel').textContent='Kopier resultatet';delTxt=`Bygdesjakk\n${v?'Eg slo':u?'Eg spelte uavgjort mot':'Eg tapte for'} ${f.n.toLowerCase()} på ${trekk} trekk${P.hjelp?'\n👵 × '+P.hjelp:''}\nhttps://bygdemoro.no/bygdesjakk/`;
+    $('pDel').textContent=Del.namn;delTxt=`Bygdesjakk\n${v?'Eg slo':u?'Eg spelte uavgjort mot':'Eg tapte for'} ${f.n.toLowerCase()} på ${trekk} trekk${P.hjelp?'\n👵 × '+P.hjelp:''}\n${v?'Greier du det?':'Kan du gjere det betre?'}\nhttps://bygdemoro.no/bygdesjakk/`;
     const b=document.querySelectorAll('#books .book')[i].cloneNode(true);$('pBok').replaceChildren(b);const h=b.querySelector('h3'),p=b.querySelector('p'),n=document.createElement('b');n.textContent=h.textContent+'. ';p.prepend(n);h.textContent=v?'Vinnarar les bøker':u?'Noko de kan bli samde om':'Noko å lese før omkampen';pD.showModal();pD.scrollTop=0},rolig?300:1100);return true}
 let delTxt='';
 $('pOm').onclick=()=>{pD.close();nytt(P.mot)};$('pBy').onclick=()=>{pD.close();heim()};$('pLukk').onclick=()=>pD.close();
-$('pDel').onclick=async()=>{try{await navigator.clipboard.writeText(delTxt);$('pDel').textContent='Kopiert'}catch{$('pDel').textContent='Fekk ikkje kopiert'}};
+$('pDel').onclick=()=>Del.send($('pDel'),delTxt,'sjakk');
 function heim(){nrT++;P.mot=-1;P.m=[];P.slutt='';lagreP();teiknP();if($('vel').getBoundingClientRect().top<0)$('vel').scrollIntoView()}
 $('farge').onclick=e=>{const b=e.target.closest('button');if(b){P.farge=+b.dataset.i;lagreP();teiknP()}};
 $('folk').onclick=e=>{const b=e.target.closest('button');if(b)nytt(+b.dataset.i)};

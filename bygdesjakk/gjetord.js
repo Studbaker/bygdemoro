@@ -186,6 +186,32 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
     }};
 };
 
+// Deling av resultatet. Spillet lager linjene om oppgaven, og her kommer en tørr replikk, utfordringen og lenka rett til samme brett.
+// På telefonen åpnes delemenyen der. På PC, og der menyen ikke finnes, blir teksten kopiert.
+window.Del=(()=>{
+  // Replikkene må stemme for alle brett i spillet, og stå på egne bein for en som ikke har spilt
+  const REPLIKK={
+    rakfisk:['Naboen har opna vindauget att.','Lukta heldt seg innanfor kommunegrensa.','Tønna er tom. Jakka må brennast.'],
+    blandevatn:['Bestemor har smakt på alt. Ho er her enno.','Kaffien er skild frå motorolja. Onkel merkar ingen skilnad.','Onkel har fått kjellarforbod.'],
+    ved:['Naboen kom og målte. Han gjekk utan eit ord.','Stabelen min står. Naboen sin lener seg.','No kan vinteren berre kome.'],
+    jordskifte:['Alle er like misnøgde. Slik ser rettferd ut.','Gjerdet står. Krangelen også.','Det tok berre nokre hundre år.'],
+    uvener:['Ingen av kyrne helsar.','Kyrne er samde om éin ting: avstand.','Fred på stølen, i alle fall til mjølkinga.'],
+    hytteko:['Alle kom fram. No manglar berre brøytinga.','Bilbergaren fekk ingenting å gjere.','Framme på hytta. Nøkkelen ligg heime.'],
+    sauer:['Hunden vil ha betre løn.','Éin av sauene var ikkje min.','Alle er heime. Det har aldri skjedd før.'],
+    mokk:['Jordet takkar. Hyttefolket klagar.','Kyrne har alt byrja på neste omgang.','Bestefar spør ikkje kvar gebisset låg.'],
+    sjakk:['Kongen har gitt frå seg hytta.','Dei snakkar om meg på butikken.','Bonden vil ha æra for det.']};
+  const meny=()=>!!navigator.share&&self===top&&matchMedia('(pointer:coarse)').matches;
+  return{
+    get namn(){return meny()?'Del resultatet':'Kopier resultatet'},
+    // o: nøkkelen til oppgaven. Mottakeren får samme brett, og er dagens gått ut, får han det nye
+    tekst(spill,o,linjer,url){const l=REPLIKK[spill]||[],i=[...o].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);return[...linjer,l[i%l.length],'Greier du det raskare?',url+'#u='+o].filter(Boolean).join('\n')},
+    async send(knapp,tekst,spill){
+      const talt=()=>window.Tel?.('del.'+spill);
+      if(meny())try{await navigator.share({text:tekst});return talt()}catch(e){if(e?.name==='AbortError')return} // lukket menyen uten å dele
+      try{await navigator.clipboard.writeText(tekst);knapp.textContent='Kopiert';talt()}catch{knapp.textContent='Fekk ikkje kopiert'}
+    }};
+})();
+
 // Spør før spilleren mister noe. «Nei» er den trygge knappen, og den som er valgt når vinduet åpner.
 window.Sikker=(tekst,ja)=>{
   let d=document.getElementById('sikD');

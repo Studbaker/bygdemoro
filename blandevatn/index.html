@@ -323,7 +323,7 @@ function seier(){
   $('dT').textContent=d<0?'Ny rekord i kjellaren!':'Kjellaren er sortert!';
   $('dP').textContent=`${clock(G.sec)} og ${G.n} trekk. Rekorden til bestemor er ${M.par}. ${dom}${G.hints?` Ho hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''}${dag?' Ny kjellar i morgon.':''}`;
   $('dMain').textContent=dag?'Øv i kjellaren':'Neste kjellar';act=()=>{$('dlg').close();start('lev')};
-  shareTxt=`Blandevatn, ${dag?'dagens kjellar '+dayTxt(G.key):STR[M.s]+' '+(G.i+1)}\n⏱ ${clock(G.sec)}\n🍾 ${G.n} trekk (bestemor: ${M.par})${G.hints?'\n👵 × '+G.hints:''}${SHARE_URL?'\n'+SHARE_URL:''}`;$('dShare').textContent='Kopier resultatet';
+  shareTxt=Del.tekst('blandevatn',oppg(),[`Blandevatn, ${dag?'dagens kjellar '+dayTxt(G.key):STR[M.s]+' '+(G.i+1)}`,`⏱ ${clock(G.sec)}`,`🍾 ${G.n} trekk (bestemor: ${M.par})`,G.hints?'👵 × '+G.hints:''],SHARE_URL);$('dShare').textContent=Del.namn;
   const b=BOOKS[(dag?G.key:G.i)%3];$('dBook').innerHTML=bookHTML(b,b.win);$('gj').innerHTML='';gjet.resultat($('gj'),oppg(),teller,dag?'dagens kjellar':oppgNavn());gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]}));$('dlg').showModal();$('dlg').scrollTop=0;
 }
 
@@ -343,14 +343,14 @@ if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://clau
 setInterval(()=>{if(!G.over&&!won(B,M.h)&&!document.hidden&&!document.querySelector('dialog[open]')){G.sec++;$('tid').textContent=clock(G.sec);if(G.sec%5===0)save()}},1000);
 addEventListener('pagehide',save); // klokka skal ikke gå tilbake når siden lastes på nytt
 $('dMain').onclick=()=>act();$('dClose').onclick=()=>$('dlg').close();
-$('dShare').onclick=async()=>{try{await navigator.clipboard.writeText(shareTxt);$('dShare').textContent='Kopiert'}catch{$('dShare').textContent='Fekk ikkje kopiert'}};
+$('dShare').onclick=()=>Del.send($('dShare'),shareTxt,'blandevatn');
 addEventListener('resize',draw);
 $('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
 // Heimlaga fikk lettere brett 30.12.2026, så alle starter på det første. Ti brett er flyttet derfra til starten av Sterk. Påbegynte brett ligger i A.paa under nøkkelen sin og blir med dit de er flyttet
 if(A.heim!==2){A.heim=2;A.at[1]=0;if(A.at[2])A.at[2]+=10;if(A.cur?.mode==='lev')A.cur=null}
 // Listene på samlesiden lenker rett til en oppgave
-const dit=u=>u==='d'+day()?(start('day'),true):LISTE.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
+const dit=u=>/^d\d{8}$/.test(u)?(start('day'),true):LISTE.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
 const c=A.cur;if(!gjet.inn||!dit(gjet.inn))c&&c.v===1&&!c.over&&(c.mode!=='day'||c.key===day())&&A.paa[oppg(c)]?start(c.mode,c):start('lev');
 window.__b={trykk,solve,make,LISTE,DAG,won,get B(){return B},get M(){return M},get G(){return G},get busy(){return V.length>0},get V(){return V}};
 }

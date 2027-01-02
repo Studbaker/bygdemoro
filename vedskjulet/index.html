@@ -281,7 +281,7 @@ function legge(k,x,y){
 const stopp=()=>G.over||G.sluttet;
 const bookHTML=(b,h)=>`<div class="book"><img src="img/${b.id}.jpg" alt="Omslaget til ${esc(b.t)}"><div><h3>${esc(h||b.t)}</h3><p>${h?`<b>${esc(b.t)}.</b> `:''}${esc(b.s)}</p><div class="links"><a href="https://valdresbok.no/" target="_blank" rel="noopener">Valdresbok.no</a><a href="${b.ark}" target="_blank" rel="noopener">Ark</a><a href="${b.norli}" target="_blank" rel="noopener">Norli</a></div></div></div>`;
 let act,shareTxt='';
-const visD=(h,p,knapp,fn,del,bok)=>{$('dT').textContent=h;$('dP').textContent=p;$('dMain').textContent=knapp;act=fn;$('dShare').hidden=!del;$('dShare').textContent='Kopier resultatet';shareTxt=del||'';$('dBook').innerHTML=bok;$('gj').innerHTML='';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
+const visD=(h,p,knapp,fn,del,bok)=>{$('dT').textContent=h;$('dP').textContent=p;$('dMain').textContent=knapp;act=fn;$('dShare').hidden=!del;$('dShare').textContent=Del.namn;shareTxt=del||'';$('dBook').innerHTML=bok;$('gj').innerHTML='';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
 const bok=()=>BOOKS[(G.mode==='day'?G.key:G.i)%3];
 function seier(){
   delete A.paa[oppg()];
@@ -290,7 +290,7 @@ function seier(){
   if(!dag&&A.s===G.s&&A.at[G.s]===G.i)A.at[G.s]=(G.i+1)%LISTE[G.s].length;
   save();ui();[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.3,'sine',.13,i*.13));
   const navn=oppgNavn(),t=`${mal()} rader brende på ${clock(G.sec)}, med ${G.log.length} vedstykke.${G.hints?` Bestemor hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''} ${dag?'Ny ved i morgon.':'Naboen nikkar. Det er sjeldan vare.'}`;
-  visD('Vinteren er berga!',t,dag?'Øv i skjulet':'Neste skjul',()=>start('lev'),`Vedskjulet, ${dag?'dagens skjul '+dayTxt(G.key)+', '+STR[M.s].toLowerCase():navn}\n🪵 ${mal()} rader på ${clock(G.sec)}${G.hints?'\n👵 × '+G.hints:''}${SHARE_URL?'\n'+SHARE_URL:''}`,bookHTML(bok(),bok().win));
+  visD('Vinteren er berga!',t,dag?'Øv i skjulet':'Neste skjul',()=>start('lev'),Del.tekst('ved',oppg(),[`Vedskjulet, ${dag?'dagens skjul '+dayTxt(G.key)+', '+STR[M.s].toLowerCase():navn}`,`🪵 ${mal()} rader på ${clock(G.sec)}`,G.hints?'👵 × '+G.hints:''],SHARE_URL),bookHTML(bok(),bok().win));
   gjet.resultat($('gj'),oppg(),tid,dag?'dagens skjul':navn);gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]}));
 }
 function fullt(){G.over=true;ui();save();tone(300,70,.6,'sawtooth',.07);visD('Skjulet er fullt',`${n} av ${mal()} rader vart brende, og resten passar ingen stader. Naboen har sett det. Klokka går vidare når du prøver att.`,'Rydd og prøv att',igjen,'',bookHTML(bok(),'Medan du ventar på vedkløyvaren'))}
@@ -334,7 +334,7 @@ $('str').onclick=e=>{const q=e.target.closest('button');if(q){A.s=+q.dataset.i;s
 $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+'. Kvart råd frå bestemor kostar 30 sekund.');
 $('dMain').onclick=()=>{$('dlg').close();act()};$('dClose').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{if(G.over&&!G.vant)igjen()});
-$('dShare').onclick=async()=>{try{await navigator.clipboard.writeText(shareTxt);$('dShare').textContent='Kopiert'}catch{$('dShare').textContent='Fekk ikkje kopiert'}};
+$('dShare').onclick=()=>Del.send($('dShare'),shareTxt,'ved');
 if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://claude.ai/artifact/TqDAsRLuXTzwmsVrieYexL';$('hjem').target='_blank'}
 setInterval(()=>{if(!stopp()&&!document.hidden&&!document.querySelector('dialog[open]')){G.sec++;$('tid').textContent=clock(G.sec);if(G.sec%5===0)save()}},1000);
 addEventListener('pagehide',save); // klokka skal ikke gå tilbake når siden lastes på nytt
@@ -342,7 +342,7 @@ $('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)A={...A,...s}}catch{}
 if(!A.nye){A.nye=1;A.at=[0,0,0,0]} // nye og lettere brett 29.12.2026, så alle begynner på det første i hver styrke
 // Listene på samlesiden lenker rett til en oppgave
-const dit=u=>u==='d'+day()?(start('day'),true):LISTE.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
+const dit=u=>/^d\d{8}$/.test(u)?(start('day'),true):LISTE.some((l,s)=>l.some((_,i)=>oppg({mode:'lev',s,i})===u&&(A.s=s,A.at[s]=i,start('lev'),true)));
 const c=A.cur;if(!gjet.inn||!dit(gjet.inn))c&&c.v===3&&!c.over&&(c.mode!=='day'||c.key===day())?start(c.mode,c):start('lev');
 new ResizeObserver(()=>{if(cv.clientWidth!==W)layout()}).observe(cv);
 window.__v={finnVei,make,rekke,LISTE,DAG,SLAG,legge,kurven,get S(){return S},get O(){return O},get b(){return b},get n(){return n},get G(){return G},vei:()=>finnVei(b,runde*3,brukt,n,Q.ved,mal())};

@@ -541,7 +541,7 @@ const rows=l=>l.length>40?['🐟 × '+l.replace(/x/g,'').length+(l.includes('x')
 let act,shareTxt='',teller=0; // teller: tiden som kan komme på lista
 function show(t,p,log,main,fn,share){
   $('dT').textContent=t;$('dP').textContent=p;$('row').innerHTML=rows(log).join('<br>');
-  $('dMain').textContent=main;act=fn;$('dShare').hidden=!share;$('dShare').textContent='Kopier resultatet';shareTxt=share||'';
+  $('dMain').textContent=main;act=fn;$('dShare').hidden=!share;$('dShare').textContent=Del.namn;shareTxt=share||'';
   const b=BOOKS[(G.mode==='day'?G.key:G.level-1)%3];$('dBook').innerHTML=bookHTML(b,share?b.win:'Medan lukta legg seg');
   $('gj').innerHTML='';if(share)gjet.resultat($('gj'),oppg(),teller,G.mode==='day'?'dagens tønne':navn(G.level));
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;if(share)gjet.hent(oppg({mode:'lev',level:A.level})); // lista til neste tønne er klar når spilleren går videre
@@ -549,7 +549,7 @@ function show(t,p,log,main,fn,share){
 const crashes=n=>n===0?'utan eit einaste krasj':n===1?'med eitt krasj':'med '+n+' krasj';
 function dayResult(r,k){
   const p=`${RANK[r.miss]}. Dagens tønne er tømd på ${clock(r.sec)}, ${crashes(r.miss)}${r.tries>1?', på forsøk '+r.tries:''}.${A.streak>1?' '+A.streak+' dagar på rad.':''} Ny tønne i morgon.${cntTxt()}`;
-  const sh=['Rakfisk ut! '+dayTxt(k)+', '+(dagLiv(k)?'livsfarleg':'sterk'),RANK[r.miss].toLowerCase()+', '+clock(r.sec)+(r.tries>1?', forsøk '+r.tries:'')+(r.hints?', hjelp av bestemor':''),...rows(r.log),SHARE_URL].filter(Boolean).join('\n');
+  const sh=Del.tekst('rakfisk','d'+k,['Rakfisk ut! '+dayTxt(k)+', '+(dagLiv(k)?'livsfarleg':'sterk'),RANK[r.miss].toLowerCase()+', '+clock(r.sec)+(r.tries>1?', forsøk '+r.tries:'')+(r.hints?', hjelp av bestemor':''),...rows(r.log)],SHARE_URL);
   show('Tønna er tom!',p,r.log,'Ta ei øvingstønne',()=>start('lev'),sh);
 }
 function win(){
@@ -564,7 +564,7 @@ function win(){
   }else{
     const l=G.level,neste=l<SISTE?l+1:LV[4];A.at[rung(l)]=l;A.level=neste;save();ui();
     show('Tønna er tom!',`${RANK[r.miss]}. ${navn(l)} vart tømd på ${clock(r.sec)}, ${crashes(r.miss)}.`,r.log,'Opne '+navn(neste),()=>start('lev'),
-      ['Rakfisk ut! '+navn(l),RANK[r.miss].toLowerCase()+', '+clock(r.sec),...rows(r.log),SHARE_URL].filter(Boolean).join('\n'));
+      Del.tekst('rakfisk',nokkel(l),['Rakfisk ut! '+navn(l),RANK[r.miss].toLowerCase()+', '+clock(r.sec),...rows(r.log)],SHARE_URL));
   }
 }
 function lose(){show('Bygda er evakuert',`Tre krasj, og lukta har nådd kommunegrensa. Det var ${B.fish.length-gone.size} fisk att.`,G.log,'Prøv same tønna att',retry,'')}
@@ -590,10 +590,7 @@ $('hsBtn').onclick=()=>gjet.vis(oppg(),oppgNavn()+'. Kvart råd frå bestemor ko
 $('dMain').onclick=()=>{$('dlg').close();act()};
 $('dClose').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{if(G.over&&G.miss>=3)retry()});
-$('dShare').onclick=async()=>{
-  try{if(navigator.share&&self===top&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:shareTxt});return}}catch{return}
-  try{await navigator.clipboard.writeText(shareTxt);$('dShare').textContent='Kopiert. Lim det inn der det trengst.'}catch{$('dShare').textContent='Fekk ikkje kopiert her'}
-};
+$('dShare').onclick=()=>Del.send($('dShare'),shareTxt,'rakfisk');
 $('shelf').innerHTML=BOOKS.map(b=>bookHTML(b)).join('');
 if(window.claude||/claude/.test(location.hostname)){$('hjem').href='https://claude.ai/artifact/TqDAsRLuXTzwmsVrieYexL';$('hjem').target='_blank'}
 setInterval(()=>{if(G&&!G.over&&!document.hidden&&!document.querySelector('dialog[open]')){G.sec++;$('tid').textContent=clock(G.sec);if(G.sec%5===0)save()}},1000);
@@ -609,7 +606,7 @@ function boot(d){
   const finst=g=>g?.mode!=='lev'||(g.level=nivaa(g.o??=foer(g.level))); // en påbegynt tønne. 0 når brettet er tatt ut
   if(!finst(A.cur))A.cur=null;for(const k in A.paa)if(!finst(A.paa[k]))delete A.paa[k];
   // Listene på samlesiden lenker rett til en tønne
-  const dit=u=>{if(u==='d'+day())return A.done[day()]?$('tDay').onclick():start('day'),true;const level=nivaa(u);if(level&&nokkel(level)===u){A.level=level;start('lev');return true}};
+  const dit=u=>{if(/^d\d{8}$/.test(u))return A.done[day()]?$('tDay').onclick():start('day'),true;const level=nivaa(u);if(level&&nokkel(level)===u){A.level=level;start('lev');return true}};
   const c=A.cur;
   if(gjet.inn&&dit(gjet.inn));else if(c&&!c.over&&c.v===8&&(c.mode==='lev'||c.key===day()))start(c.mode,c);else if(A.level>1&&!A.done[day()])start('day');else start('lev');
   const ro=new ResizeObserver(()=>{if(cv.clientWidth!==W)layout()});ro.observe(cv);cntInit();
