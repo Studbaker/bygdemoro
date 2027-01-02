@@ -180,7 +180,7 @@ const make=(mode,s,i,key)=>{let l=LISTE[s];if(mode==='day'){s=dagStr(key);l=DAG[
 
 // ---------- Tilstand ----------
 const $=i=>document.getElementById(i),KEY='vedskjulet-1';
-let A={s:0,at:[0,0,0,0],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,M,Q,b,farge,n,runde,brukt,valg=-1,mark=null,brann=[],fall=null,drag=null; // fall: hvilken rad hver rad falt fra, og når
+let A={s:0,at:[0,0,0,0],sound:true,done:{},cur:null,paa:{}},G,M,Q,b,farge,n,runde,brukt,valg=-1,mark=null,brann=[],fall=null,drag=null; // fall: hvilken rad hver rad falt fra, og når
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -286,10 +286,10 @@ const bok=()=>BOOKS[(G.mode==='day'?G.key:G.i)%3];
 function seier(){
   delete A.paa[oppg()];
   G.over=G.vant=true;const dag=G.mode==='day',tid=dag&&(A.done[G.key]||G.key!==day())?0:Math.max(1,G.sec);
-  if(dag&&!A.done[G.key]){A.done={[G.key]:G.sec};A.streak=dagNr(G.key)-dagNr(A.last||20000101)===1?A.streak+1:1;A.last=G.key}
+  if(dag&&!A.done[G.key]){A.done={[G.key]:G.sec}}
   if(!dag&&A.s===G.s&&A.at[G.s]===G.i)A.at[G.s]=(G.i+1)%LISTE[G.s].length;
   save();ui();[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.3,'sine',.13,i*.13));
-  const navn=oppgNavn(),t=`${mal()} rader brende på ${clock(G.sec)}, med ${G.log.length} vedstykke.${G.hints?` Bestemor hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''} ${dag?'Ny ved i morgon.':'Naboen nikkar. Det er sjeldan vare.'}`;
+  const navn=oppgNavn(),t=`${mal()} rader brende på ${clock(G.sec)}, med ${G.log.length} vedstykke.${G.hints?` Bestemor hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''} ${dag?'Ny ved i morgon.':'Naboen nikkar. Det er sjeldan vare.'}`;
   visD('Vinteren er berga!',t,dag?'Øv i skjulet':'Neste skjul',()=>start('lev'),Del.tekst('ved',oppg(),[`Vedskjulet, ${dag?'dagens skjul '+dayTxt(G.key)+', '+STR[M.s].toLowerCase():navn}`,`🪵 ${mal()} rader på ${clock(G.sec)}`,G.hints?'👵 × '+G.hints:''],SHARE_URL),bookHTML(bok(),bok().win));
   gjet.resultat($('gj'),oppg(),tid,dag?'dagens skjul':navn);gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]}));
 }

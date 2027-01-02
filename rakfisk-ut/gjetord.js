@@ -164,9 +164,10 @@ dialog:has(#gjN) .acts .main{background:none;color:inherit;box-shadow:inset 0 0 
     // Etter en løst oppgave: hele lista, med spillerens plass. Holder tiden, spør spillet om kallenavn. t=0 betyr at tiden ikke teller.
     resultat(el,o,t,hva){
       if(iSpel===o){iSpel='';tel('l',o)}
+      el.parentNode.querySelector('.rk')?.remove();if(o[0]==='d')el.insertAdjacentHTML('beforebegin',window.Rekke?.loyst(o)||'');
       el.classList.add('gj');vises={el};if(t){hent(o);if(fane())L.hent()}if(o[0]!=='d'){loyste[o]=1;skriv(KEY+'-loyst',loyste)}
       if(!omK.parentNode){
-        const v=el.closest('dialog'),vidare=v.querySelector('.acts .main');vidare.after(omK,utan);v.addEventListener('close',()=>{if(!v.open)omK.hidden=utan.hidden=true});
+        const v=el.closest('dialog'),vidare=v.querySelector('.acts .main');vidare.after(omK,utan);v.addEventListener('close',()=>{if(!v.open){omK.hidden=utan.hidden=true;v.querySelector('.rk')?.remove()}});
         v.addEventListener('click',e=>{if(e.target.closest('.acts .main')&&vises?.felt?.i.isConnected)noter()},true); // før spillet selv går videre
         utan.onclick=()=>{vises=null;vidare.click()};
       }

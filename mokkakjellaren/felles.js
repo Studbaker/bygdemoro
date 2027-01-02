@@ -42,7 +42,7 @@ window.Spel=function(o){
   const st=document.createElement('style');st.textContent='#reglar{margin:14px 16px 0;font-size:15px;line-height:1.45}';document.head.append(st);
 
   // ---------- Tilstand ----------
-  let A={s:0,at:[0,0,0,0],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,fast=false,ac;
+  let A={s:0,at:[0,0,0,0],sound:true,done:{},cur:null,paa:{}},G,fast=false,ac;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}};
   const day=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
@@ -87,11 +87,11 @@ window.Spel=function(o){
   const visD=(h,p,knapp,fn,del,bok)=>{$('dT').textContent=h;$('dP').textContent=p;$('dMain').textContent=knapp;act=fn;$('dShare').hidden=!del;$('dShare').textContent=Del.namn;shareTxt=del||'';$('dBook').innerHTML=bok;$('gj').innerHTML='';$('dBilde').innerHTML='';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
   function seier(){
     delete A.paa[oppg()];G.over=G.vunne=true;const dag=G.mode==='day',tid=dag&&(A.done[G.key]||G.key!==day())?0:Math.max(1,G.sec);
-    if(dag&&!A.done[G.key]){A.done={[G.key]:G.sec};A.streak=dagNr(G.key)-dagNr(A.last||20000101)===1?A.streak+1:1;A.last=G.key}
+    if(dag&&!A.done[G.key]){A.done={[G.key]:G.sec}}
     if(!dag&&A.s===G.s&&A.at[G.s]===G.i)A.at[G.s]=(G.i+1)%o.liste[G.s].length;
     save();ui();[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.3,'sine',.13,i*.13));
     const v=o.vunne(),bi=v.bok??(dag?G.key:G.i)%3;
-    visD(v.t,`${v.p}${o.rad&&G.hints?` Bestemor hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''}${dag?' '+o.iMorgon:''}`,dag?o.ovKnapp:o.nesteKnapp,()=>start('lev'),
+    visD(v.t,`${v.p}${o.rad&&G.hints?` Bestemor hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag?' '+o.iMorgon:''}`,dag?o.ovKnapp:o.nesteKnapp,()=>start('lev'),
       Del.tekst(o.id,oppg(),[`${o.namn}, ${dag?o.dagNamn.toLowerCase()+' '+dayTxt(G.key)+', '+STR[F.s].toLowerCase():oppgNavn()}`,`${v.del} på ${clock(G.sec)}`,o.rad&&G.hints?'👵 × '+G.hints:''],SHARE_URL),bookHTML(BOOKS[bi],o.bokwin[bi]));
     if(v.bilde)$('dBilde').append(v.bilde);
     gjet.resultat($('gj'),oppg(),tid,dag?o.dagNamn.toLowerCase():oppgNavn());gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]})); // lista til neste oppgave er klar når spilleren går videre

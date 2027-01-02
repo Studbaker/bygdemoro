@@ -165,7 +165,7 @@ function make(mode,s,i,key){
 
 // ---------- Tilstand ----------
 const $=i=>document.getElementById(i),KEY='blandevatn-1',svg=$('b');
-let A={s:0,at:[0,0,0,0],sound:true,bok:false,done:{},streak:0,last:0,cur:null,paa:{}},G,M,B,U=[],sett,sel=-1,V=[],raf=0; // V: hellinger som vises nå. Brettet B er alltid ferdig helt.
+let A={s:0,at:[0,0,0,0],sound:true,bok:false,done:{},cur:null,paa:{}},G,M,B,U=[],sett,sel=-1,V=[],raf=0; // V: hellinger som vises nå. Brettet B er alltid ferdig helt.
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -317,11 +317,11 @@ let act,shareTxt='';
 function seier(){
   delete A.paa[oppg()];
   const teller=G.mode==='day'&&(A.done[G.key]||G.key!==day())?0:Math.max(1,G.sec),dag=G.mode==='day',d=G.n-M.par,dom=d<0?'Du slo bestemor. Det blir stille på søndag.':d===0?'Akkurat som bestemor. Ho kallar det flaks.':d<8?'Bestemor var raskare, men ho har hatt kjellaren sidan 1961.':'Bestemor rakk å koke kaffi imens.';
-  if(dag&&!A.done[G.key]){A.done[G.key]=G.n;A.streak=dagNr(G.key)-dagNr(A.last||20000101)===1?A.streak+1:1;A.last=G.key}
+  if(dag&&!A.done[G.key]){A.done[G.key]=G.n}
   if(!dag&&A.s===G.s&&A.at[G.s]===G.i){A.at[G.s]=(G.i+1)%LISTE[G.s].length;if(G.s<1&&A.at[G.s]===0)A.s=1}
   save();[0,.12,.24,.4].forEach((t,i)=>tone([523,659,784,1047][i],[523,659,784,1047][i]*1.01,.3,'sine',.13,t));
   $('dT').textContent=d<0?'Ny rekord i kjellaren!':'Kjellaren er sortert!';
-  $('dP').textContent=`${clock(G.sec)} og ${G.n} trekk. Rekorden til bestemor er ${M.par}. ${dom}${G.hints?` Ho hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag&&A.streak>1?` ${A.streak} dagar på rad.`:''}${dag?' Ny kjellar i morgon.':''}`;
+  $('dP').textContent=`${clock(G.sec)} og ${G.n} trekk. Rekorden til bestemor er ${M.par}. ${dom}${G.hints?` Ho hjelpte deg ${G.hints===1?'éin gong':G.hints+' gonger'}.`:''}${dag?' Ny kjellar i morgon.':''}`;
   $('dMain').textContent=dag?'Øv i kjellaren':'Neste kjellar';act=()=>{$('dlg').close();start('lev')};
   shareTxt=Del.tekst('blandevatn',oppg(),[`Blandevatn, ${dag?'dagens kjellar '+dayTxt(G.key):STR[M.s]+' '+(G.i+1)}`,`⏱ ${clock(G.sec)}`,`🍾 ${G.n} trekk (bestemor: ${M.par})`,G.hints?'👵 × '+G.hints:''],SHARE_URL);$('dShare').textContent=Del.namn;
   const b=BOOKS[(dag?G.key:G.i)%3];$('dBook').innerHTML=bookHTML(b,b.win);$('gj').innerHTML='';gjet.resultat($('gj'),oppg(),teller,dag?'dagens kjellar':oppgNavn());gjet.hent(oppg({mode:'lev',s:A.s,i:A.at[A.s]}));$('dlg').showModal();$('dlg').scrollTop=0;

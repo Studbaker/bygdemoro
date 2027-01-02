@@ -89,6 +89,56 @@ window.Folg=(()=>{
     botn(){document.querySelector('#books .shelf')?.insertAdjacentHTML('afterend',kort());document.querySelector('footer')?.insertAdjacentHTML('beforeend',`<p class="drift">${DRIFT}</p><a class="pv" href="https://bygdemoro.no/personvern/">Personvern</a>`)}};
 })();
 
+/* Dager på rad: én felles rekke for alle spillene. Den øker første gang spilleren løser dagens brett i et av dem, og begynner på nytt når en dag går uten.
+   Ligger bare i nettleseren (valdres-rekke): {n: dager på rad, d: siste dag som nummer, m: mappa til spillet han løste sist}.
+   loyst() gir raden til vinnervinduet, og framside() det som står øverst på samlesiden. Titlene og boktekstene er lette å endre her. */
+window.Rekke=(()=>{
+  const KEY='valdres-rekke',BUTIKK={
+    hytteforeningen:['https://www.ark.no/produkt/hytteforeningen-som-erklaerte-seg-selvstendig-9788284517155','https://www.norli.no/boker/skjonnlitteratur/romaner/hytteforeningen-som-erklaerte-seg-selvstendig-9788284517155'],
+    'stemmen-sa-snu':['https://www.ark.no/produkt/stemmen-sa-snu-9788284516745','https://www.norli.no/boker/skjonnlitteratur/romaner/stemmen-sa-snu-9788284516745'],
+    'en-sekk-rug':['https://www.ark.no/produkt/en-sekk-rug-9788284517940','https://www.norli.no/boker/skjonnlitteratur/romaner/en-sekk-rug-9788284517940']};
+  // [dager, tittel, hva tittelen vil si, bok, boktittel, teksten om boka]
+  const TITLAR=[
+    [7,'Fast inventar','Folk har byrja å rekne med deg.','hytteforeningen','Hytteforeningen som erklærte seg selvstendig','Ei brøyterekning på 4 380 kroner blir ikkje betalt. Same vinteren får fjorten hytter grunnlov, flagg, valuta og grensestasjon. Berre ikkje brøytt veg.'],
+    [30,'Bygdeoriginal','Ungane peikar når du går forbi.','stemmen-sa-snu','Stemmen sa snu','Ein pensjonert beitekonsulent leiger seks geiter med GPS-klave. Geitene trur det er Gud som snakkar. Det er nesten rett.'],
+    [100,'Freda kulturminne','No kan ingen flytte deg utan løyve frå fylket.','en-sekk-rug','Én sekk rug','Nord-Aurdal og Sør-Aurdal har vore uvener sidan 1740, då kongen sende éin sekk rug. Begge bygdene veit at dei andre stal han.'],
+    [365,'Bautastein','Du har stått i eit heilt år. Det gror mose på nordsida.','hytteforeningen','Hytteforeningen som erklærte seg selvstendig','Fjorten hytter. Éin veg. Null brøyting.']];
+  const nr=k=>Math.round(Date.UTC(Math.floor(k/1e4),Math.floor(k/100)%100-1,k%100)/864e5),key=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()},idag=()=>nr(key());
+  const les=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},skriv=x=>{try{localStorage.setItem(KEY,JSON.stringify(x))}catch{}},dagar=n=>n===1?'1 dag':n+' dagar';
+  // Første gang: rekka settes sammen av dagene spilleren alt har løst, i alle spillene til sammen
+  const gamle=()=>{
+    const sett=new Set;
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),x=les(k);if(!x||typeof x!=='object')continue;
+      if(/^gjetord-[a-z]+$/.test(k)){for(const o in x)if(/^d20\d{6}$/.test(o))sett.add(nr(+o.slice(1)))}
+      else if(/-1$/.test(k)&&x.last>20000000)for(let j=0;j<Math.max(1,Math.min(999,x.streak|0));j++)sett.add(nr(x.last)-j)}}catch{}
+    const d=Math.max(0,...[...sett].filter(x=>x<=idag()));let n=0;while(d&&sett.has(d-n))n++;return{n,d,m:''}};
+  const hent=()=>{let x=les(KEY);if(!(x?.n>=0&&x.d>=0)){x=gamle();skriv(x)}return x};hent();
+  const naa=()=>{const x=hent(),sidan=idag()-x.d;return{...x,ferdig:sidan<=0,brote:sidan>1}},tittel=n=>TITLAR.filter(t=>t[0]<=n).at(-1),neste=n=>TITLAR.find(t=>t[0]>n);
+  const mot=n=>{const t=neste(n);return t?`${dagar(t[0]-n)} til, så blir du «${t[1]}».`:''};
+  const st=document.createElement('style');st.textContent=`
+.rk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;margin-top:12px;padding:8px 12px;border-radius:10px;background:#22282f;color:#fff3dc;font-size:15px;line-height:1.35}
+.rk>b{font:400 34px/1 var(--slab,Georgia,serif);color:#f5bd3b}.rk strong{display:block;font-size:17px}#dlg .rk p,.rk p{margin:0}
+.rk .rkB{grid-column:1/3;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,243,220,.3)}.rk .rkB a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px;color:#f5bd3b;font-weight:700;text-underline-offset:3px}
+#rk .rk{max-width:560px;margin-top:16px;padding:14px 16px;border-radius:14px;gap:0 16px;font-size:16px}#rk .rk>b{font-size:48px}#rk strong{font-size:20px}#rk .btn{grid-column:1/3;justify-self:start;margin-top:12px;background:#f5bd3b;color:#22282f}`;document.head.append(st);
+  const rute=(n,t,p,meir='')=>`<div class="rk"><b>${n}</b><p><strong>${t}</strong>${p}</p>${meir}</div>`;
+  return{get naa(){return naa()},
+    // o: d + datoen til dagens brett. Gårsdagens teller også, for den som ble ferdig like etter midnatt. Gir '' når dagen alt er talt
+    loyst(o,mappe=location.pathname.split('/').at(-2)||''){
+      const x=hent(),d=nr(+o.slice(1));if(d<=x.d||d>idag()||d<idag()-1)return'';
+      const n=d-x.d===1?x.n+1:1;skriv({n,d,m:/^[a-z0-9-]+$/.test(mappe)?mappe:''});
+      const t=TITLAR.find(t=>t[0]===n);if(!t)return rute(n,n===1?'dag så langt':'dagar på rad',n===1?'Løys dagens i kva spel du vil i morgon, så blir det 2.':mot(n)||`Du er «${tittel(n)[1]}».`);
+      const[ark,norli]=BUTIKK[t[3]];return rute(n,`dagar på rad. Du er «${t[1]}»!`,t[2],`<div class="rkB"><p><b>${t[4]}.</b> ${t[5]}</p><a href="https://valdresbok.no/" target="_blank" rel="noopener">Valdresbok.no</a><a href="${ark}" target="_blank" rel="noopener">Ark</a><a href="${norli}" target="_blank" rel="noopener">Norli</a></div>`);
+    },
+    // Den som aldri har løst dagens brett, ser ingenting. En kort rekke som er brutt, er ikke verdt å nevne
+    framside(){
+      const x=naa();if(!x.n||x.brote&&x.n<2)return'';
+      const knapp=x.ferdig?'':`<a class="btn" href="${x.m||'rakfisk-ut'}/#u=d${key()}">Ta dagens brett</a>`;
+      if(x.brote)return rute(0,'dagar på rad',`Rekkja di stansa på ${dagar(x.n)}. Løys eitt av dagens brett, så er du i gang att.`,knapp);
+      const t=tittel(x.n),namn=`${x.n===1?'dag så langt':'dagar på rad'}${t?`. Du er «${t[1]}»`:''}`;
+      return rute(x.n,namn,x.ferdig?`Dagens er i boks. ${mot(x.n)||'Kom att i morgon.'}`:`Løys eitt av dagens brett i dag, så blir det ${x.n+1}.`,knapp);
+    }};
+})();
+
 /* Appen på telefonen (samleside/app/): spillsidene viser til den samme appen, så «Legg til på Hjem-skjermen» gir Bygdemoro med geita herfra også.
    Knappen står bare på samlesiden. Chrome kan ellers legge sitt eget tilbud over brettet, og det stopper vi her. */
 if(/(^|\.)bygdemoro\.no$/.test(location.hostname)&&!document.querySelector('link[rel=manifest]')){

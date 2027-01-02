@@ -221,7 +221,7 @@ const navn=l=>STR[rung(l)]+' '+(l-LV[rung(l)]+1),liv=()=>G.mode==='day'?dagLiv(G
 
 // ---------- Tilstand ----------
 const $=i=>document.getElementById(i),KEY='rakfisk-ut-1';
-let A={level:1,at:[],sound:true,done:{},streak:0,last:0,cur:null,paa:{}},G,B,gone,anim=new Map,shake=new Map,hintF=-1,hintT=0,sel=-1,sikt=-1,raf=0;
+let A={level:1,at:[],sound:true,done:{},cur:null,paa:{}},G,B,gone,anim=new Map,shake=new Map,hintF=-1,hintT=0,sel=-1,sikt=-1,raf=0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,NAER=matchMedia('(pointer:coarse)').matches?'Med to fingrar ser du nærare.':'Trykk på pluss for å sjå nærare.';
 const save=()=>{A.nk=[A.level,...A.at].map(l=>l?nokkel(l):0);try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}}; // nk: nøklene til level og at, se boot
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -548,7 +548,7 @@ function show(t,p,log,main,fn,share){
 }
 const crashes=n=>n===0?'utan eit einaste krasj':n===1?'med eitt krasj':'med '+n+' krasj';
 function dayResult(r,k){
-  const p=`${RANK[r.miss]}. Dagens tønne er tømd på ${clock(r.sec)}, ${crashes(r.miss)}${r.tries>1?', på forsøk '+r.tries:''}.${A.streak>1?' '+A.streak+' dagar på rad.':''} Ny tønne i morgon.${cntTxt()}`;
+  const p=`${RANK[r.miss]}. Dagens tønne er tømd på ${clock(r.sec)}, ${crashes(r.miss)}${r.tries>1?', på forsøk '+r.tries:''}. Ny tønne i morgon.${cntTxt()}`;
   const sh=Del.tekst('rakfisk','d'+k,['Rakfisk ut! '+dayTxt(k)+', '+(dagLiv(k)?'livsfarleg':'sterk'),RANK[r.miss].toLowerCase()+', '+clock(r.sec)+(r.tries>1?', forsøk '+r.tries:'')+(r.hints?', hjelp av bestemor':''),...rows(r.log)],SHARE_URL);
   show('Tønna er tom!',p,r.log,'Ta ei øvingstønne',()=>start('lev'),sh);
 }
@@ -558,8 +558,7 @@ function win(){
   const r={miss:G.miss,sec:G.sec,tries:G.tries,hints:G.hints,log:G.log};
   teller=G.mode==='day'&&(A.done[G.key]||G.key!==day())?0:Math.max(1,G.sec);
   if(G.mode==='day'){
-    if(!A.done[G.key]){const y=new Date(Math.floor(G.key/1e4),Math.floor(G.key/100)%100-1,G.key%100-1),yk=y.getFullYear()*1e4+(y.getMonth()+1)*100+y.getDate();
-      A.streak=A.last===yk?A.streak+1:1;A.last=G.key;A.done={[G.key]:r};if(G.key===day())cntSend('klart')}
+    if(!A.done[G.key]){A.done={[G.key]:r};if(G.key===day())cntSend('klart')}
     save();dayResult(A.done[G.key],G.key);
   }else{
     const l=G.level,neste=l<SISTE?l+1:LV[4];A.at[rung(l)]=l;A.level=neste;save();ui();

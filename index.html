@@ -87,7 +87,7 @@ footer{background:var(--ink);color:var(--cream);padding:18px 16px 26px;text-alig
 </head>
 <body>
 <header><div class="in"><h1>Bygdemoro</h1><p>Gratis spel frå bygda.</p>
-<ul class="om"><li><b>Nytt brett kvar dag</b> i alle spela, og alle spelar mot kvarandre.</li><li><b>Øvingsoppgåver</b> kan du ta når som helst.</li><li id="saman"><b>Spel åleine</b>, eller bli med i eit <b>bygdelag</b> og spel saman med venene dine.</li></ul><div id="fb"></div></div></header>
+<ul class="om"><li><b>Nytt brett kvar dag</b> i alle spela, og alle spelar mot kvarandre.</li><li><b>Øvingsoppgåver</b> kan du ta når som helst.</li><li id="saman"><b>Spel åleine</b>, eller bli med i eit <b>bygdelag</b> og spel saman med venene dine.</li></ul><div id="rk"></div><div id="fb"></div></div></header>
 <section id="bygdelag" hidden><div class="in"></div></section>
 <main>
 <section class="spill" id="r"><div class="in"><a class="bilde" data-l="r" tabindex="-1" aria-hidden="true"><img src="img/rakfisk.jpg" alt=""></a><div>
@@ -148,6 +148,8 @@ if(!hosClaude)document.addEventListener('visibilitychange',()=>{if(!document.hid
 for(const a of document.querySelectorAll('[data-l]')){const k=a.dataset.l;a.href=LENKE[k];if(hosClaude){a.target='_blank';a.rel='noopener'}}
 // Valdresbok på Facebook (lag.js): kortet øverst er for den som har spilt før, til han har trykket på det
 const F=window.Folg;let kjend=false;try{kjend=!!localStorage.getItem('valdres-kallenavn')}catch{}
+// Dager på rad. Tegnes på nytt når spilleren kommer tilbake fra et spill, eller til en ny dag
+const rekke=()=>{$('rk').innerHTML=window.Rekke?.framside()||''};rekke();addEventListener('pageshow',rekke);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rekke()});
 if(F){F.botn();if(kjend&&!F.trykt)$('fb').innerHTML=F.kort();document.querySelector('#ny .btn').insertAdjacentHTML('afterbegin',F.merke)}
 $('shelf').innerHTML=BOOKS.map(b=>`<div class="book"><img src="img/${b.id}.jpg" alt="Omslaget til ${b.t}"><div><h3>${b.t}</h3><p>${b.s}</p><div class="links"><a href="https://valdresbok.no/" target="_blank" rel="noopener">Valdresbok.no</a><a href="${b.ark}" target="_blank" rel="noopener">Ark</a><a href="${b.norli}" target="_blank" rel="noopener">Norli</a></div></div></div>`).join('');
 }
